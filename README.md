@@ -8,7 +8,7 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 **源码版**配好本地 AI 后，可以为每道题准备开场问题、递进提示和变式练习。新增的[可选辅导工具](#源码版可选辅导工具windows)还能把核对好的讲稿做成中文配音微课，用本机听写记录孩子的思路，或经家长授权连接 MCP 助手。需要查资料时，可手动联网检索腾讯 IMA 知识库。这四项工具默认关闭，尚未打包进 v1.1.0。
 
-[下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
+[最新源码更新日志](CHANGELOG.md) · [下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
 
 **[v1.1.0 · 应用中心与更新公告](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.1.0)**　2026 年 12 月 14 日
 
