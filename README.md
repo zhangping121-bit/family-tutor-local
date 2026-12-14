@@ -1,16 +1,20 @@
 # AI 家教｜AI 家庭辅导工作台
 
+**每天晚上只有两小时，怎么陪孩子把一道错题讲明白？**
+
+AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅导工作台。把孩子的试卷和参考答案导进电脑，按题号找到卡住的那道题。今晚陪他理清思路，周末再把几次考试里的错题放在一起，让他独立试一遍。
+
+**Windows 免安装版 v1.1.0** 支持自动分题、答案匹配、原卷对照和跨卷复练。试卷和学习记录保存在本机。
+
+**源码版**配好本地 AI 后，可以为每道题准备开场问题、递进提示和变式练习。新增的[可选辅导工具](#源码版可选辅导工具windows)还能把核对好的讲稿做成中文配音微课，用本机听写记录孩子的思路，或经家长授权连接 MCP 助手。需要查资料时，可手动联网检索腾讯 IMA 知识库。这四项工具默认关闭，尚未打包进 v1.1.0。
+
+[下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
+
 **[v1.1.0 · 应用中心与更新公告](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.1.0)**　2026 年 12 月 14 日
 
 [下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [更新日志](CHANGELOG.md) · [校验下载文件](SHA256SUMS.txt) · [开发者说明](#开发者说明)
 
 把常用入口放进自己的菜单，打开专注计时或草稿纸，回到题目继续做。顶部铃铛可以离线查看版本记录。**从 v1.0.0 升级**时请先备份，关闭旧版控制台，把新包完整解压到新文件夹后再启动。默认数据目录和数据库结构保持不变。
-
-**用孩子自己的试卷，帮家长想好怎么问、提示到哪一步、过几天再练什么。**
-
-AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版可以整理试卷、配对答案、跨卷复练错题。使用源码版并配置本地 AI 后，还能为每道题准备引导问题、分步讲解和变式练习。
-
-[下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
 
 ## 开发初衷
 
