@@ -99,6 +99,7 @@ function draw(){
   else await api('rebuild',JSON.stringify({book:b.id,n:q.n,text:text.value,answer:ans.value,p:+page.value,start:q.start??0,end:q.end??1,verified17}))
   await load()
  }
+ window.lessonButton?.(a,b,q)
  const h=add(a,'details','');add(h,'summary','答案与本地 AI 讲解')
  add(h,'p',q.answer||'未匹配到答案')
  if(q.ai)for(const [k,v] of Object.entries(q.ai))add(h,'p',k+' · '+v)
@@ -181,5 +182,5 @@ api('updates').then(data=>{
  $('edition').textContent=data.version
  shortcuts.setReleases(data.releases)
 })
-</script></html>
+</script><script src="/extensions.js"></script></html>
 

@@ -22,3 +22,10 @@
 !START-HERE.txt
 !SHA256SUMS.txt
 !demo.mp4
+!extensions.py
+!extensions.js
+!knowledge.py
+!lessons.py
+!tutor_mcp.py
+!test_extensions.py
+!start-tools.cmd

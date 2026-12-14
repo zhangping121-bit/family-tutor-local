@@ -34,9 +34,16 @@ with closing(con()) as c:
  update tasks set state='wait' where state='busy';""");c.commit()
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1'])
+EXTRAS=os.getenv('TUTOR_EXTRAS')=='1' and not getattr(sys,'frozen',False)
+if EXTRAS:
+ from extensions import app as extensions_app
+ app.mount('/extras',extensions_app)
+@app.get('/extensions.js')
+def extensions_js():
+ return FileResponse(ROOT/'extensions.js',media_type='text/javascript') if EXTRAS else Response('',media_type='text/javascript')
 @app.middleware('http')
 async def safe(req:Request,nxt):
- if req.headers.get('host')!=ORIGIN.split('//')[1] or (req.method!='GET' and (req.headers.get('origin')!=ORIGIN or req.headers.get('x-tutor')!='local')):return Response(status_code=403)
+ if req.headers.get('host')!=ORIGIN.split('//')[1] or (req.method!='GET' and req.url.path!='/extras/stdio' and (req.headers.get('origin')!=ORIGIN or req.headers.get('x-tutor')!='local')):return Response(status_code=403)
  if req.headers.get('sec-fetch-site')=='cross-site' and req.url.path!='/':return Response(status_code=403)
  r=await nxt(req);r.headers['X-Content-Type-Options']='nosniff';r.headers['X-Frame-Options']='SAMEORIGIN';r.headers['Cache-Control']='no-store'
  return r
