@@ -10,7 +10,7 @@
 
 AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版可以整理试卷、配对答案、跨卷复练错题。使用源码版并配置本地 AI 后，还能为每道题准备引导问题、分步讲解和变式练习。
 
-[下载与安装](#windows-免安装版) · [看 32 秒演示](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [联系与反馈](#联系与反馈)
+[下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
 
 ## 开发初衷
 
