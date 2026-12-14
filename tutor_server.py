@@ -41,7 +41,21 @@ async def safe(req:Request,nxt):
 @app.get('/')
 def main():return FileResponse(ROOT/'classroom.html')
 @app.get('/api/health')
-def health():return {'app':'family-tutor-local','ready':True}
+def health():
+ return {'app':'family-tutor-local','ready':True,'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
+
+def require_space(size):
+ if shutil.disk_usage(DATA).free < size:
+  raise HTTPException(507,f'{DATA.drive} 可用空间不足，请腾出空间后重试。')
+
+def disk_full(e):
+ return getattr(e,'sqlite_errorcode',None)==sqlite3.SQLITE_FULL or getattr(e,'errno',None)==28 or getattr(e,'winerror',None)==112
+
+@app.exception_handler(sqlite3.OperationalError)
+async def write_error(req,e):
+ if not disk_full(e):raise e
+ return JSONResponse({'detail':f'{DATA.drive} 已满，记录暂未保存。请腾出空间后重试。'},status_code=507)
+
 @app.get('/api/img/{id}')
 def img(id:str):
  with closing(con()) as c:r=c.execute('select raw from files where id=?',(id,)).fetchone()
@@ -85,9 +99,15 @@ def event(data:dict):
  return True
 @app.get('/api/backup')
 def backup():
+ require_space(DB.stat().st_size+1048576)
  dst=DATA/'备份';dst.mkdir(exist_ok=True)
  p=dst/(time.strftime('%Y%m%d-%H%M%S')+'-'+str(time.time_ns()%1000000)+'.sqlite3')
- with closing(con()) as c,closing(sqlite3.connect(p)) as target:c.backup(target)
+ try:
+  with closing(con()) as c,closing(sqlite3.connect(p)) as target:c.backup(target)
+ except (OSError,sqlite3.Error) as e:
+  p.unlink(missing_ok=True)
+  if disk_full(e):raise HTTPException(507,'磁盘空间不足，备份未完成。') from e
+  raise
  return FileResponse(p,filename=p.name,media_type='application/octet-stream')
 parse_lock=threading.Lock();ocr=None
 def read_ocr(im):
@@ -135,6 +155,8 @@ def cache_doc(c,fs):
  if not fs:return ''
  k=h(''.join(h(b) for n,b in fs).encode()) if len(fs)>1 else h(fs[0][1])
  if c.execute('select 1 from docs where id=?',(k,)).fetchone():return k
+ required=sum(len(b) for _,b in fs if not c.execute('select 1 from files where id=?',(h(b),)).fetchone())
+ require_space(required+1048576)
  rows=[];pages=[]
  for name,b in fs:
   with c:c.execute('insert or ignore into files values(?,?)',(h(b),b))
@@ -206,7 +228,10 @@ def ingest(papers:list[UploadFile]=File(...),answers:list[UploadFile]=File(defau
      match=c.execute('select data from resources where id=?',(rid,)).fetchone()
      if match and json.loads(match[0])['subject']==attr.get('subject'):kid=rid
 
-  except Exception as e:traceback.print_exc();raise HTTPException(422,'文档读取失败。请检查是否加密或改用清晰的 PDF 或图片。') from e
+  except HTTPException:raise
+  except Exception as e:
+   if disk_full(e):raise HTTPException(507,'磁盘已满，请腾出空间后重试。') from e
+   raise HTTPException(422,'文档读取失败，请检查文档或 OCR 依赖。') from e
   bid=h((pid+'+'+kid).encode())
   existing=c.execute('select id from books where id=?',(bid,)).fetchone()
   if not kid and existing is None:existing=c.execute('select id from books where paper=? order by created desc limit 1',(pid,)).fetchone()
@@ -234,7 +259,10 @@ def resource(answers:list[UploadFile]=File(...),metadata:str=Form('{}')):
   fs.append((f.filename,b))
  with parse_lock,closing(con()) as c,c:
   try:k=cache_doc(c,fs)
-  except Exception:raise HTTPException(422,'答案读取失败，请换用清晰 PDF 或图片。')
+  except HTTPException:raise
+  except Exception as e:
+   if disk_full(e):raise HTTPException(507,'磁盘已满，请腾出空间后重试。') from e
+   raise HTTPException(422,'答案读取失败，请检查文档或 OCR 依赖。') from e
   rows,pages=getdoc(c,k)
   d=dict(id=k,subject=subject,name=Path(fs[0][0]).stem[:150],grade=attr.get('grade','七年级'),term=attr.get('term','上学期'),kind=attr.get('kind','其他'),week=attr.get('week',''),pages=pages,cards=[],multiple=sum(1 for lines in rows for y,t in lines if re.match(r'^1[、.．]',t))>1)
   c.execute('insert or ignore into resources values(?,?)',(k,j(d)))
@@ -253,6 +281,9 @@ def rebuild(data:dict):
   attr=json.loads(meta[0]) if meta else {}
   v.update(subject=attr.get('subject','数学'),grade=attr.get('grade','七年级'))
   v.pop('ai',None);v.pop('error',None);addtask(c,bid,v)
+  if 'verified17' in data:
+   attr[str(n)]={**attr.get(str(n),{}),'verified17':str(data['verified17'])[:40]}
+   c.execute('insert or replace into saved values(?,?)',(bid,j(attr)))
  wake.set()
  return True
 
@@ -285,17 +316,41 @@ def generate(q):
   v.update(概念='等式两边同时加、减同一个数，或同乘、同除一个非零数，等式仍成立。',开场问题='哪一项含有 x？要先消掉哪一个常数？',生活实例='天平两边同样重。两边同时拿走同样重的物品，天平还平衡吗？',推导=f'两边同时{move}，得到 {k}x＝{z-b}；再同时除以 {k}，得到 x＝{ans}；代回原式，左边等于 {z}，与右边相等',结论='x＝'+ans,易错='等式左右两边必须做相同的运算。最后一步除以未知数前的系数。')
  if ('中点' in t and '厘米' in t and 'AB' in t):v['生活实例']='把一条纸带的两端对齐后对折，展开时，折痕把纸带分成几段？两段一样长吗？'
  return v
+worker_thread=None
+worker_status='idle'
 def worker():
+ global worker_status
+ result=None
  while True:
-  with closing(con()) as c:
-   with c:
+  try:
+   if result is not None:
+    # If storage went offline, retry this write without generating twice.
+    with closing(con()) as c,c:
+     c.execute("update tasks set info=?,state=? where id=? and updated=? and state='busy'",result)
+    result=None
+   with closing(con()) as c,c:
     r=c.execute("select * from tasks where state='wait' order by updated,num limit 1").fetchone()
-    if r:c.execute("update tasks set state='busy' where id=? and updated=?",(r['id'],r['updated']))
-   if not r:wake.wait(3);wake.clear();continue
-   entry=json.loads(r['info']);state='ready'
-   try:entry['ai']=generate(entry)
-   except Exception as ex:traceback.print_exc();entry['error']='生成未完成，可核对识别结果后重试';state='error'
-   with c:c.execute('update tasks set info=?,state=? where id=? and updated=?',(j(entry),state,r['id'],r['updated']))
+    if r and not c.execute("update tasks set state='busy' where id=? and updated=? and state='wait'",(r['id'],r['updated'])).rowcount:continue
+   if not r:
+    worker_status='idle'
+    wake.wait(3);wake.clear();continue
+  except (sqlite3.Error,OSError) as ex:
+   if worker_status!='storage':
+    try:logging.warning('备课暂时无法读写课程库，自动重试 %s',ex)
+    except OSError:pass
+   worker_status='storage'
+   time.sleep(5)
+   continue
+  worker_status='preparing'
+  entry=json.loads(r['info'])
+  state='ready'
+  try:entry['ai']=generate(entry)
+  except Exception:
+   state='error';entry['error']='生成未完成，可核对识别结果后重试'
+   try:traceback.print_exc()
+   except OSError:pass
+  result=(j(entry),state,r['id'],r['updated'])
+
 @app.post('/api/first')
 def first(data:dict):
  with closing(con()) as c,c:c.execute("update tasks set updated=? where book=? and num=? and state='wait'",(-time.time(),data['book'],int(data['n'])))
@@ -303,6 +358,7 @@ def first(data:dict):
 if __name__=='__main__':
  if any((BASE/'models').glob('*.gguf')):
   with closing(con()) as c,c:c.execute("update tasks set state='wait' where state in ('busy','error')")
-  threading.Thread(target=worker,daemon=True).start()
+  worker_thread=threading.Thread(target=worker,daemon=True)
+  worker_thread.start()
  uvicorn.run(app,host='127.0.0.1',port=PORT,log_level='warning',access_log=False)
 

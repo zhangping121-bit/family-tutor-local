@@ -6,25 +6,32 @@ article,form{background:white;padding:22px;border-radius:12px;margin:16px 0}
 button,select,input{font:inherit;max-width:100%;border:0;padding:7px;border-radius:6px;background:#ebf1ee;box-sizing:border-box}
 button{cursor:pointer;background:#145742;color:white;padding:8px 16px}button+button{margin-left:10px;background:#974625}
 label,input{display:block;max-width:100%}img{width:100%}small{color:#53665c}p{white-space:pre-wrap}
+textarea{width:100%;box-sizing:border-box;font:inherit;min-height:6em}
+select,input{max-width:100%}summary{padding:6px 0}button{margin-block:4px}
+#tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#tools input{min-width:0;flex:1}article{scroll-margin-top:10px}
 </style>
 <header><h1>家庭自习室</h1><a href="/api/backup">备份学习记录与原卷 ↓</a></header>
-<details open id="panel"><summary>导入试卷 · PDF / DOCX / 图片</summary>
+<small id="health"></small><details open id="panel"><summary>导入试卷 · PDF / DOCX / 图片</summary>
 <form id="upload"><label>试卷<input type=file name=papers multiple required></label><label>答案（可选）<input type=file name=answers multiple></label>
 <label>科目 <select id="subject"></select></label><label>年级 <select id="grade"></select></label><button>导入并分题</button></form></details>
 <nav><select id="book" onchange="draw()"></select><label><input style="display:inline" type=checkbox id="miss" onchange="draw()"> 只看错题</label><button onclick="load()">刷新讲解</button></nav>
-<p role=status id="msg"></p><main id="list"></main>
+<div id="tools"><input id="query" type=search placeholder="搜索题干、卷名或知识点" oninput="draw()"><label><input style="display:inline" type=checkbox id="pending" onchange="draw()"> 待核对</label><button id="drill">复练当前错题</button></div><p id="round"></p><p role=status id="msg"></p><main id="list"></main>
 <script>
 const $=id=>document.getElementById(id)
 for(const s of '数学 语文 英语 生物 地理 历史 道法 物理 化学'.split(' '))$('subject').add(new Option(s))
 for(const s of ['七年级','八年级','九年级'])$('grade').add(new Option(s))
 let state
 async function api(path,body){
- const r=await fetch('/api/'+path,body?{method:'POST',headers:{'X-Tutor':'local'},body}:{})
+ const r=await fetch('/api/'+path,body?{method:'POST',headers:{'X-Tutor':'local',...(typeof body==='string'?{'Content-Type':'application/json'}:{})},body}:{})
+ if(r.status===507)throw Error((await r.json()).detail)
  if(!r.ok)throw Error('操作失败，请检查文件、OCR 依赖或服务状态。')
  return r.json()
 }
 window.onunhandledrejection=e=>$('msg').textContent=e.reason.message
 async function load(id=$('book').value){
+ const health=await api('health')
+ $('health').textContent='课程库 '+health.libraryMB+' MB · 剩余 '+health.freeMB+' MB · 本地讲解'+({off:'未开启',idle:'空闲',storage:'等待存储恢复',preparing:'生成中'}[health.worker]||'状态未知')
  state=await api('state')
  $('book').replaceChildren(new Option('全部试卷',''))
  for(const b of state.books)$('book').add(new Option(b.name,b.id))
@@ -37,7 +44,7 @@ $('upload').onsubmit=async e=>{
  const f=new FormData(e.target),btn=e.target.querySelector('button')
  f.set('metadata',JSON.stringify({grade:$('grade').value,subject:$('subject').value}))
  btn.disabled=true;$('msg').textContent='正在本机分题…'
- try{const r=await api('import',f);$('miss').checked=false;await load(r.id);e.target.reset()}finally{btn.disabled=false}
+ try{const r=await api('import',f);$('miss').checked=false;await load(r.id);e.target.reset();document.querySelectorAll('.queue').forEach(x=>x.replaceChildren());$('query').value='';$('pending').checked=false;draw()}finally{btn.disabled=false}
 }
 function add(el,tag,s){let n=document.createElement(tag);n.textContent=s;el.append(n);return n}
 function draw(){
@@ -47,11 +54,35 @@ function draw(){
  for(const q of b.items){
  const bad=state.progress[b.id]?.[q.n]?.wrong
  if($('miss').checked&&!bad)continue
+ const verified=state.progress[b.id]?.[q.n]?.verified17
+ if($('pending').checked&&verified)continue
+ if(![b.name,q.text,q.ai?.知识点].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))continue
  const a=add(root,'article','')
+ a.item={b,q,bad}
+ add(a,'small',verified?'已核对 · ':'待核对 · ')
  add(a,'small',b.name+' · 第 '+q.n+' 题'+(bad?' · 待复习':''))
  add(a,'p',q.text||'请查看原卷')
  const d=add(a,'details','');add(d,'summary','对照原卷')
  const im=add(d,'img','');im.loading='lazy';im.src=b.pages[q.p-1]
+ const edit=add(a,'details','')
+ add(edit,'summary','核对题干和答案')
+ const text=add(add(edit,'label','题干'),'textarea',q.text)
+ const ans=add(add(edit,'label','答案'),'textarea',q.answer||'')
+ const page=add(add(edit,'label','原卷页码'),'select','')
+ b.pages.forEach((url,i)=>page.add(new Option(i+1,i+1,false,i+1===q.p)))
+ page.onchange=()=>{im.src=b.pages[+page.value-1];d.open=true}
+ if(b.keys.length){
+  const k=add(edit,'details','');add(k,'summary','查看答案原页')
+  for(const src of b.keys){const pic=add(k,'img','');pic.loading='lazy';pic.src=src}
+ }
+ add(edit,'button','保存核对结果').onclick=async()=>{
+  if(!text.value.trim())return alert('请填写题干')
+  const verified17=new Date().toISOString()
+  if(text.value===q.text&&ans.value===(q.answer||'')&&+page.value===q.p)
+   await api('progress',JSON.stringify({[b.id]:{[q.n]:{verified17}}}))
+  else await api('rebuild',JSON.stringify({book:b.id,n:q.n,text:text.value,answer:ans.value,p:+page.value,start:q.start??0,end:q.end??1,verified17}))
+  await load()
+ }
  const h=add(a,'details','');add(h,'summary','答案与本地 AI 讲解')
  add(h,'p',q.answer||'未匹配到答案')
  if(q.ai)for(const [k,v] of Object.entries(q.ai))add(h,'p',k+' · '+v)
@@ -64,5 +95,50 @@ function draw(){
  }}
  $('msg').textContent=state.books.length?'共 '+root.children.length+' 题':'导入第一份试卷，开始练习。文件和进度保存在本机。'
 }
+for(const input of document.querySelectorAll('input[type=file]')){
+ const queue=add(input.parentElement,'div','');queue.className='queue'
+ input.onchange=()=>{
+  const files=[...input.files]
+  function render(){
+   queue.replaceChildren()
+   const dt=new DataTransfer()
+   files.forEach((file,i)=>{
+    dt.items.add(file)
+    const row=add(queue,'div',file.name+' ')
+    if(file.type.startsWith('image/')){
+     const pic=add(row,'img','');pic.onload=()=>URL.revokeObjectURL(pic.src);pic.src=URL.createObjectURL(file);pic.style.width='70px'
+    }
+    for(const [title,offset] of [['上移',-1],['下移',1],['移除',0]]){
+     if(!files[i+offset])continue
+     const btn=add(row,'button',title);btn.type='button'
+     btn.onclick=e=>{e.preventDefault();files.splice(i,1);if(offset)files.splice(i+offset,0,file);render()}
+    }
+   })
+   input.files=dt.files
+  }
+  render()
+ }
+}
+$('drill').onclick=()=>{
+ const items=[...$('list').children].map(a=>a.item).filter(x=>x.bad)
+ const box=$('round');let i=0,ok=0
+ function step(){
+  box.replaceChildren()
+  if(!items.length){box.textContent='当前范围没有错题';return}
+  if(i===items.length){box.textContent='本轮共 '+i+' 题，掌握 '+ok+' 题，仍需复习 '+(i-ok)+' 题';load();return}
+  const {b,q}=items[i]
+  add(box,'strong','本轮 '+(i+1)+' / '+items.length+' · '+b.name)
+  add(box,'p',q.text)
+  const d=add(box,'details','');add(d,'summary','核对原卷与答案')
+  add(d,'img','').src=b.pages[q.p-1];add(d,'p',q.answer||q.ai?.结论||'请对照原卷自行核对')
+  for(const [label,wrong] of [['独立答对',false],['还需复习',true]])add(box,'button',label).onclick=async()=>{
+   const buttons=box.querySelectorAll('button');buttons.forEach(b=>b.disabled=true)
+   try{await api('progress',JSON.stringify({[b.id]:{[q.n]:{wrong}}}));if(!wrong)ok++;i++;step()}
+   finally{buttons.forEach(b=>b.disabled=false)}
+  }
+ }
+ step()
+}
 load()
 </script></html>
+
