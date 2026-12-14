@@ -4,25 +4,22 @@
 
 AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅导工作台。把孩子的试卷和参考答案导进电脑，按题号找到卡住的那道题。今晚陪他理清思路，周末再把几次考试里的错题放在一起，让他独立试一遍。
 
-**12 月 15 日 · 主分支源码更新**　应用中心新增「课文背诵」和「积分与心愿」。粘贴一段英语或文言文，先听、再看提示背，最后录下来自己听。上次还要家长提醒的错题，这次自己做出来了，孩子就能领到一枚勋章。
+**[下载 Windows x64 免安装版 v1.2.0](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/FamilyTutor-Windows-x64.zip)** · [版本说明](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.2.0) · [校验文件](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/SHA256SUMS.txt) · [下载源码](https://github.com/zhangping121-bit/family-tutor-local/archive/refs/heads/main.zip)
 
-[下载最新源码](https://github.com/zhangping121-bit/family-tutor-local/archive/refs/heads/main.zip) · [启动方式](#在-windows-上启动) · [背诵和积分怎么用](#背诵和积分怎么用)　这两项应用不需要本地大模型，尚未打包进 v1.1.0。
+**12 月 15 日更新**　现在能直接看到整张卷子学了几题、还有几题要复练。应用中心新增两个工具，都可以在免安装版里使用。
 
-**Windows 免安装版 v1.1.0** 支持自动分题、答案匹配、原卷对照和跨卷复练。试卷和学习记录保存在本机。
+- **课文背诵**　贴一段英语或文言文，先听朗读，再放慢跟读。遮住几个词试着背，最后录下来，和孩子一起听听漏了哪一句。
+- **积分与心愿**　每天打卡、独立做对以前的错题都能得分。和孩子约好一个小心愿，攒够了就兑换。解锁的勋章还能做成海报。
 
-**源码版**配好本地 AI 后，可以为每道题准备开场问题、递进提示和变式练习。新增的[可选辅导工具](#源码版可选辅导工具windows)还能把核对好的讲稿做成中文配音微课，用本机听写记录孩子的思路，或经家长授权连接 MCP 助手。需要查资料时，可手动联网检索腾讯 IMA 知识库。这四项工具默认关闭，尚未打包进 v1.1.0。
+[背诵和积分怎么用](#背诵和积分怎么用) · [新版截图](#新版截图) · [下载与安装](#windows-免安装版) · [更新日志](CHANGELOG.md) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4)
 
-[新版截图](#新版截图) · [最新源码更新日志](CHANGELOG.md) · [下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
+**源码版**配好本地 AI 后，可以为每道题准备开场问题、递进提示和变式练习。[配音微课、本机听写、MCP 助手和腾讯 IMA 知识库检索](#源码版可选辅导工具windows)这四项工具默认关闭，仅在源码版中提供。
 
-**[v1.1.0 · 应用中心与更新公告](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.1.0)**　2026 年 12 月 14 日
-
-[下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [更新日志](CHANGELOG.md) · [校验下载文件](SHA256SUMS.txt) · [开发者说明](#开发者说明)
-
-把常用入口放进自己的菜单，打开专注计时或草稿纸，回到题目继续做。顶部铃铛可以离线查看版本记录。**从 v1.0.0 升级**时请先备份，关闭旧版控制台，把新包完整解压到新文件夹后再启动。默认数据目录和数据库结构保持不变。
+[已实现功能](#已实现功能) · [未来规划](#未来规划) · [源码启动](#在-windows-上启动) · [开发者说明](#开发者说明) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
 
 ## 新版截图
 
-共 30 张实机截图，使用模拟试卷和临时数据。点击下方各组标题展开。01 和 15–19、22 来自 12 月 15 日的开发版，其余来自上一次源码更新。配音微课、听写、MCP 和 IMA 需用 `start-tools.cmd` 启用，免安装包暂不含这四项工具。
+共 30 张实机截图，使用模拟试卷和临时数据。点击下方各组标题展开。首页和更新公告来自 v1.2.0 免安装版，其他截图取自相应功能上线时的公开源码版。配音微课、听写、MCP 和 IMA 需用 `start-tools.cmd` 启用，免安装包暂不含这四项工具。
 
 **01　家庭自习室首页**
 
@@ -245,10 +242,13 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 | 讲清原因 | 查看知识点、解题技巧、分步推导和易错点 | 本地 AI |
 | 检验理解 | 用变式题、口头检测题和改变条件后的探究题检查理解，附参考解答 | 本地 AI |
 | 集中复练 | 手动标记错题，按单卷或跨卷复练。每题自评，结束后查看已掌握和待复习数量 | 基础版 |
+| 了解进度 | 按整卷统计已自评题数和待复练题数 | 基础版 |
+| 练习背诵 | 英语和文言文朗读、遮字提示、背诵录像与回放 | 基础版 |
+| 培养习惯 | 每日打卡、复练积分、成长勋章、海报和心愿兑换 | 基础版 |
 
 ### 背诵和积分怎么用
 
-下载主分支源码，用 Windows 上的 `start.cmd` 启动。点「应用中心」，老用户可以在「更多应用」里找到新工具，点加号放到自己的菜单里。
+启动 v1.2.0 免安装版或源码版，点「应用中心」，老用户可以在「更多应用」里找到新工具，点加号放到自己的菜单里。
 
 - **课文背诵**　选择英语或文言文，粘贴自己的课文。先朗读，再用 0.8 倍速跟读。「提示背诵」会遮住部分单词或汉字，卡住时点一个空格查看，最后试试「完全遮住」。朗读只用浏览器提供的本机语音，缺少对应语音包时仍可看提示。
 - **背诵录像**　点击才申请摄像头和麦克风。最多三分钟，可在当前窗口回放和下载。关窗会清除临时课文和未下载的录像，不会把音视频发给服务器。请妥善保管下载到本机的孩子录像。
@@ -270,7 +270,7 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 ### 源码版可选辅导工具（Windows）
 
-下载主分支源码，双击 start-tools.cmd。普通 start.cmd 默认关闭这些工具，已发布的 v1.1.0 压缩包不含这些新增功能。
+下载主分支源码，双击 start-tools.cmd。普通 start.cmd 默认关闭这些工具，Windows 免安装包不含这四项工具。
 
 - **讲题微课**　在题目下展开「制作配音微课」，核对讲稿，每行一页。使用 Windows 中文语音和 FFmpeg 生成带配音的静态幻灯片 MP4。将 FFmpeg 加入 PATH 或设置 TUTOR_FFMPEG 为可执行文件完整路径。视频保存在数据目录的 lessons 子目录，可能含答案，不随数据库备份。原卷插图不会自动加入。
 - **中文听写**　在「辅导工具」中允许麦克风，口述最多 30 秒的笔记，可用来搜索题目。需安装 Windows 中文语音识别组件。录音交给本机识别，笔记在刷新后清空。
@@ -316,13 +316,15 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 ## Windows 免安装版
 
-[下载 v1.1.0 Windows x64 压缩包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [v1.0.0 基础流程演示](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [校验值](SHA256SUMS.txt)
+[下载 v1.2.0 Windows x64 压缩包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/FamilyTutor-Windows-x64.zip) · [v1.0.0 基础流程演示](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/SHA256SUMS.txt)
 
-解压整个 ZIP，保留同级的 _internal 文件夹，双击 **FamilyTutor.exe**。无需安装 Python。浏览器会自动打开，若未打开可访问 http://127.0.0.1:17933/ 。关闭控制台即可停止服务。程序未做数字签名，请核对下载来源和 SHA-256。
+**从旧版升级**　先点击「备份学习记录与原卷」，关闭旧版控制台，再将新版解压到新文件夹。继续使用原数据目录，若设置过 `TUTOR_DATA`，请保留原设置。
+
+解压整个 ZIP，保留同级的 `_internal` 文件夹，双击 **FamilyTutor.exe**。无需安装 Python。浏览器会自动打开，若未打开可访问 http://127.0.0.1:17933/ 。关闭控制台即可停止服务。程序未做数字签名，请核对下载来源和 SHA-256。
 
 | 版本 | 适合的使用方式 |
 | --- | --- |
-| Windows x64 基础版 | 文字 PDF、DOCX、分题、核对、错题复练和备份。请使用文字层完整的文档，忽略页面中图片和 AI 入口 |
+| Windows x64 基础版 | 文字 PDF、DOCX、分题、核对、错题复练、课文背诵、积分与心愿、进度和备份 |
 | Python 源码版 | 可另配 OCR 和本地 AI，安装步骤见下文 |
 
 ## 快速体验

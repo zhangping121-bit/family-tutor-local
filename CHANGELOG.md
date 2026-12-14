@@ -1,8 +1,10 @@
 # AI 家教更新日志
 
-## 主分支源码 · 2026-12-15 · 课文背诵和学习奖励
+## [v1.2.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.2.0) · 2026-12-15 · 课文背诵、积分与心愿、学习进度
 
-**v1.2.0-dev 开发版**，尚未发布新的 Windows 安装包。更新前先备份，关闭旧版再启动源码版。程序自动在本机数据库中添加打卡、复练积分和心愿记录表。
+[下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/FamilyTutor-Windows-x64.zip) · [核对 SHA-256](https://github.com/zhangping121-bit/family-tutor-local/blob/v1.2.0/SHA256SUMS.txt)
+
+**从旧版升级**　先点击「备份学习记录与原卷」，关闭旧版控制台，再将新版完整解压到新文件夹，双击 `FamilyTutor.exe`。沿用原来的数据目录，首次启动会自动添加打卡、积分和心愿记录表。旧版自评记录会计入进度，历史积分不补发。
 
 - 应用中心新增「课文背诵」。可换成自己的英语或文言文，支持本机朗读、慢速跟读、提示背诵、核对原文和本机录像。关窗前请下载要保留的录像。
 - 「积分与心愿」支持每日打卡、错题独立答对奖励、六枚成长勋章、海报下载和心愿兑换。同一题每天只奖励一次，多窗口同时兑换也会核对余额。
@@ -11,7 +13,7 @@
 
 ## 源码更新 · 2026-12-14 · 四项可选辅导工具
 
-[查看代码变更](https://github.com/zhangping121-bit/family-tutor-local/commit/1991d8c) · **尚未打包进 Windows v1.1.0**。下载主分支源码，在 Windows 上双击 `start-tools.cmd` 启用。普通 `start.cmd` 默认关闭这些工具。
+[查看代码变更](https://github.com/zhangping121-bit/family-tutor-local/commit/1991d8c) · **仅限源码版**。下载主分支源码，在 Windows 上双击 `start-tools.cmd` 启用。普通 `start.cmd` 默认关闭这些工具。
 
 - **讲题微课**　展开题目下的「制作配音微课」，核对讲稿后生成带中文配音的幻灯片 MP4。需要 Windows 中文语音和 FFmpeg。视频单独保存在数据目录的 `lessons` 文件夹，请另行备份。
 - **本机听写**　在「辅导工具」中口述最长 30 秒的笔记，可用听写结果搜索题目。需要 Windows 中文语音识别组件，刷新页面会清空笔记。
