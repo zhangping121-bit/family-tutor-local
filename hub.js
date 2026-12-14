@@ -234,5 +234,5 @@ window.StudyHub = (() => {
     }
     return {mount,openHub,bell,showNews,setReleases,markRead}
   }
-  return {create}
+  return {create, dialog}
 })()

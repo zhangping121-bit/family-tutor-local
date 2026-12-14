@@ -7,6 +7,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from PIL import Image,ImageOps,ImageFont,ImageDraw
 import pymupdf as pdf
 import uvicorn
+import study
 ROOT=Path(__file__).resolve().parent
 RELEASES=json.loads((ROOT/'releases.json').read_text(encoding='utf-8-sig'))
 VERSION=RELEASES[0]['version']
@@ -51,6 +52,9 @@ async def safe(req:Request,nxt):
 def main():return FileResponse(ROOT/'classroom.html')
 @app.get('/hub.css')
 def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
+study.install(app, con)
+@app.get('/study.js')
+def study_js():return FileResponse(ROOT/'study.js',media_type='text/javascript')
 @app.get('/hub.js')
 def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
 @app.get('/api/updates')

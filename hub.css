@@ -86,3 +86,16 @@ button.hubUnread::after{content:"";position:absolute;right:5px;top:4px;border:2p
   #app13 #top13{gap:3px;padding-inline:5px}
   #app13 #top13 button.hubBell{border:0;width:37px}
 }
+
+#studyProgress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#studyProgress progress{accent-color:#14624e;flex:1;min-width:100px}
+.studyApp .studyLine,.studyApp form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0;padding:10px 0;border-top:1px solid var(--hub-line)}
+.studyApp .studyLine>:first-child,.studyApp form>input{flex:1;min-width:130px}
+.studyApp small{display:block}
+.studyApp button{font:inherit;padding:6px 11px;margin:4px 6px 4px 0;background:var(--hub-accent)}
+.studyApp button:disabled{opacity:.58;cursor:default}
+.studyApp select,.studyApp textarea,.studyApp video{max-width:100%;margin:10px 0}
+.studyApp video:not([hidden]){display:block;max-height:36vh}
+.studyApp [role=status]{margin:0;color:#944218}
+.studyApp .reciteHint{font-size:19px;line-height:2}
+.studyApp .reciteHint button{background:#e8f1ec;color:#14624e;padding:0 5px;margin:1px}
