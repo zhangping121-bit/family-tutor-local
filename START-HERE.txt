@@ -1,0 +1,7 @@
+家庭自习室 · Windows x64 基础版
+先解压整个文件夹，保留 _internal，双击 FamilyTutor.exe。
+浏览器未自动打开时访问 http://127.0.0.1:17933/
+选 demo.pdf 和 answers.pdf 试用。退出时关闭黑色控制台窗口。
+支持文字 PDF 与 DOCX。照片识别及本地模型请按 README 使用源码版。
+数据在当前用户目录 .family-tutor-local，备份含原卷，请勿公开。
+源码及许可 https://github.com/zhangping121-bit/family-tutor-local
