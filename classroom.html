@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>家庭自习室</title>
+<style>
+body{max-width:900px;margin:auto;padding:4vw;background:#f6f5ee;color:#193933;font:17px/1.8 system-ui;overflow-wrap:anywhere}
+header,nav,form{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}a,summary{color:#14624e;cursor:pointer}
+article,form{background:white;padding:22px;border-radius:12px;margin:16px 0}
+button,select,input{font:inherit;max-width:100%;border:0;padding:7px;border-radius:6px;background:#ebf1ee;box-sizing:border-box}
+button{cursor:pointer;background:#145742;color:white;padding:8px 16px}button+button{margin-left:10px;background:#974625}
+label,input{display:block;max-width:100%}img{width:100%}small{color:#53665c}p{white-space:pre-wrap}
+</style>
+<header><h1>家庭自习室</h1><a href="/api/backup">备份学习记录与原卷 ↓</a></header>
+<details open id="panel"><summary>导入试卷 · PDF / DOCX / 图片</summary>
+<form id="upload"><label>试卷<input type=file name=papers multiple required></label><label>答案（可选）<input type=file name=answers multiple></label>
+<label>科目 <select id="subject"></select></label><label>年级 <select id="grade"></select></label><button>导入并分题</button></form></details>
+<nav><select id="book" onchange="draw()"></select><label><input style="display:inline" type=checkbox id="miss" onchange="draw()"> 只看错题</label><button onclick="load()">刷新讲解</button></nav>
+<p role=status id="msg"></p><main id="list"></main>
+<script>
+const $=id=>document.getElementById(id)
+for(const s of '数学 语文 英语 生物 地理 历史 道法 物理 化学'.split(' '))$('subject').add(new Option(s))
+for(const s of ['七年级','八年级','九年级'])$('grade').add(new Option(s))
+let state
+async function api(path,body){
+ const r=await fetch('/api/'+path,body?{method:'POST',headers:{'X-Tutor':'local'},body}:{})
+ if(!r.ok)throw Error('操作失败，请检查文件、OCR 依赖或服务状态。')
+ return r.json()
+}
+window.onunhandledrejection=e=>$('msg').textContent=e.reason.message
+async function load(id=$('book').value){
+ state=await api('state')
+ $('book').replaceChildren(new Option('全部试卷',''))
+ for(const b of state.books)$('book').add(new Option(b.name,b.id))
+ $('book').value=id
+ $('panel').open=!state.books.length
+ draw()
+}
+$('upload').onsubmit=async e=>{
+ e.preventDefault()
+ const f=new FormData(e.target),btn=e.target.querySelector('button')
+ f.set('metadata',JSON.stringify({grade:$('grade').value,subject:$('subject').value}))
+ btn.disabled=true;$('msg').textContent='正在本机分题…'
+ try{const r=await api('import',f);$('miss').checked=false;await load(r.id);e.target.reset()}finally{btn.disabled=false}
+}
+function add(el,tag,s){let n=document.createElement(tag);n.textContent=s;el.append(n);return n}
+function draw(){
+ const root=$('list');root.replaceChildren()
+ for(const b of state.books){
+ if($('book').value&&b.id!==$('book').value)continue
+ for(const q of b.items){
+ const bad=state.progress[b.id]?.[q.n]?.wrong
+ if($('miss').checked&&!bad)continue
+ const a=add(root,'article','')
+ add(a,'small',b.name+' · 第 '+q.n+' 题'+(bad?' · 待复习':''))
+ add(a,'p',q.text||'请查看原卷')
+ const d=add(a,'details','');add(d,'summary','对照原卷')
+ const im=add(d,'img','');im.loading='lazy';im.src=b.pages[q.p-1]
+ const h=add(a,'details','');add(h,'summary','答案与本地 AI 讲解')
+ add(h,'p',q.answer||'未匹配到答案')
+ if(q.ai)for(const [k,v] of Object.entries(q.ai))add(h,'p',k+' · '+v)
+ else add(h,'small',q.error||'启用本地模型后，等待生成并刷新讲解。请核对原卷。')
+ add(a,'br','')
+ for(const [s,wrong] of [['已掌握',false],['加入错题',true]])add(a,'button',s).onclick=async()=>{
+ await api('progress',JSON.stringify({[b.id]:{[q.n]:{wrong}}}))
+ await load()
+ }
+ }}
+ $('msg').textContent=state.books.length?'共 '+root.children.length+' 题':'导入第一份试卷，开始练习。文件和进度保存在本机。'
+}
+load()
+</script></html>

@@ -1,0 +1,8 @@
+*
+!.gitignore
+!LICENSE
+!README.md
+!classroom.html
+!tutor_server.py
+!requirements.txt
+!test_local.py
