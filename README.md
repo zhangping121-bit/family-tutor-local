@@ -59,12 +59,13 @@ Windows 安装 Python 3.11 或 3.12（含 py 启动器）后，解压项目，�
 
 ## 联系与反馈
 
+- **私下联系与商务合作**　[1565657464@qq.com](mailto:1565657464@qq.com)
 - **问题与缺陷**　请在 [GitHub Issues](https://github.com/zhangping121-bit/family-tutor-local/issues) 提交问题。
 - **使用交流与功能建议**　欢迎来 [GitHub Discussions](https://github.com/zhangping121-bit/family-tutor-local/discussions) 交流。使用问题选 Q&A，功能建议选 Ideas。
 
 提交 Issue 时，请附上操作系统和软件版本、导入的文件类型（文字 PDF、扫描件、DOCX 或图片）、是否安装 OCR 和本地模型，以及复现步骤。如有报错，请贴出已去除个人信息的错误提示。
 
-**隐私提醒**　两个入口的内容均公开。请勿上传含学生姓名、学校、成绩的试卷截图或数据库备份。建议用模拟题复现问题。
+**隐私提醒**　Issues 和 Discussions 的内容均公开。请勿上传含学生姓名、学校、成绩的试卷截图或数据库备份。建议用模拟题复现问题。
 
 ## 本机扩展版界面预览
 
