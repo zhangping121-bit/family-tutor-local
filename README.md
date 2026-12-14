@@ -8,13 +8,43 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 **源码版**配好本地 AI 后，可以为每道题准备开场问题、递进提示和变式练习。新增的[可选辅导工具](#源码版可选辅导工具windows)还能把核对好的讲稿做成中文配音微课，用本机听写记录孩子的思路，或经家长授权连接 MCP 助手。需要查资料时，可手动联网检索腾讯 IMA 知识库。这四项工具默认关闭，尚未打包进 v1.1.0。
 
-[最新源码更新日志](CHANGELOG.md) · [下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
+[新版截图](#新版截图) · [最新源码更新日志](CHANGELOG.md) · [下载与安装](#windows-免安装版) · [看 32 秒基础版演示（v1.0.0）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [已实现功能](#已实现功能) · [未来规划](#未来规划) · [交流辅导经验与资源](https://github.com/zhangping121-bit/family-tutor-local/discussions) · [联系与反馈](#联系与反馈)
 
 **[v1.1.0 · 应用中心与更新公告](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.1.0)**　2026 年 12 月 14 日
 
 [下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [更新日志](CHANGELOG.md) · [校验下载文件](SHA256SUMS.txt) · [开发者说明](#开发者说明)
 
 把常用入口放进自己的菜单，打开专注计时或草稿纸，回到题目继续做。顶部铃铛可以离线查看版本记录。**从 v1.0.0 升级**时请先备份，关闭旧版控制台，把新包完整解压到新文件夹后再启动。默认数据目录和数据库结构保持不变。
+
+## 新版截图
+
+以下是用模拟试卷运行主分支源码的实机截图。页面仍显示 v1.1.0，新增的四项工具需运行 `start-tools.cmd` 开启，已发布的免安装包不含这些工具。
+
+![家庭自习室首页，试题下方可制作配音微课，右上角可打开辅导工具](latest-home.png)
+
+<details>
+<summary>讲题微课 · 从三行讲稿到一段带中文配音的视频</summary>
+
+![一元一次方程的讲稿与实际生成的 MP4 播放画面](latest-lesson.png)
+
+</details>
+
+<details>
+<summary>辅导工具 · 中文听写、MCP 授权与腾讯 IMA 检索</summary>
+
+**中文听写**　示例笔记为手动输入，可用笔记搜索题目。
+
+![中文听写和笔记搜索](latest-speech.png)
+
+**MCP 助手**　演示客户端正在等待家长授权。
+
+![确认或断开本机助手](latest-agent.png)
+
+**腾讯 IMA**　连接前的配置界面，未使用真实账号。
+
+![腾讯 IMA 连接和关键词查询入口](latest-ima.png)
+
+</details>
 
 ## 开发初衷
 
