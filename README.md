@@ -1,5 +1,11 @@
 # AI 家教｜AI 家庭辅导工作台
 
+**[v1.1.0 · 应用中心与更新公告](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.1.0)**　2026 年 12 月 14 日
+
+[下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [更新日志](CHANGELOG.md) · [校验下载文件](SHA256SUMS.txt) · [开发者说明](#开发者说明)
+
+把常用入口放进自己的菜单，打开专注计时或草稿纸，回到题目继续做。顶部铃铛可以离线查看版本记录。**从 v1.0.0 升级**时请先备份，关闭旧版控制台，把新包完整解压到新文件夹后再启动。默认数据目录和数据库结构保持不变。
+
 **用孩子自己的试卷，帮家长想好怎么问、提示到哪一步、过几天再练什么。**
 
 AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版可以整理试卷、配对答案、跨卷复练错题。使用源码版并配置本地 AI 后，还能为每道题准备引导问题、分步讲解和变式练习。
@@ -55,6 +61,15 @@ AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版
 
 以下是 GitHub 公开版的功能。表中标注「本地 AI」的项目需要使用源码版并另配模型。
 
+![公开版 v1.1.0 应用中心](apps-v1.1.png)
+
+<details>
+<summary>查看更新公告界面</summary>
+
+![公开版 v1.1.0 更新公告](updates-v1.1.png)
+
+</details>
+
 | 辅导环节 | 功能 | 使用条件 |
 | --- | --- | --- |
 | 准备试卷 | 导入文字 PDF 或 DOCX，调整文件顺序，按题号拆题、匹配答案。找不到题号时按页展示 | 基础版 |
@@ -65,6 +80,9 @@ AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版
 | 集中复练 | 手动标记错题，按单卷或跨卷复练。每题自评，结束后查看已掌握和待复习数量 | 基础版 |
 
 ### 资料与本机管理
+
+- **应用中心**　点卡片进入工具，点加号加入「我的菜单」，点叉号移除快捷方式。提供导入试卷、搜索题目、待核对、错题本、错题复练、备份记录、专注计时和草稿纸。
+- **版本公告**　第一次打开新版时，铃铛显示红点。点开即可查看版本记录。公告随安装包提供，启动时无需访问 GitHub。菜单和已读标记保存在当前浏览器，计时与草稿仅在当前网页有效。
 
 - **找题与核对**　筛选待核对的题目，修正原卷页码，也可按 AI 已生成的知识点搜索。
 - **保存与备份**　自动保存错题标记，可下载包含原卷、答案和学习记录的 SQLite 数据库。
@@ -108,7 +126,7 @@ AI 家教（Family Tutor Local）在家庭电脑上运行。Windows 免安装版
 
 ## Windows 免安装版
 
-[下载 Windows x64 压缩包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/FamilyTutor-Windows-x64.zip) · [32 秒演示视频](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [校验值](SHA256SUMS.txt)
+[下载 v1.1.0 Windows x64 压缩包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.1.0/FamilyTutor-Windows-x64.zip) · [v1.0.0 基础流程演示](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.0.0/demo.mp4) · [校验值](SHA256SUMS.txt)
 
 解压整个 ZIP，保留同级的 _internal 文件夹，双击 **FamilyTutor.exe**。无需安装 Python。浏览器会自动打开，若未打开可访问 http://127.0.0.1:17933/ 。关闭控制台即可停止服务。程序未做数字签名，请核对下载来源和 SHA-256。
 
@@ -265,7 +283,13 @@ py -3 -m venv .venv
 
 在 Windows x64 的独立 Python 3.12 虚拟环境里安装 requirements.txt 和 pyinstaller==6.22.3，运行 build-windows.ps1。脚本会重建 dist/FamilyTutor 并输出 ZIP，请勿将个人资料存放在构建目录。构建不包含模型、OCR 和个人数据。
 
-## 更新记录
+## 开发者说明
 
-- v1.0.0 发布 Windows x64 便携包、实机分步演示、校验文件与构建脚本。
-- 此前已支持导入排序、题干校对、搜索、分轮复练及磁盘空间检查。
+服务启动时读取 [releases.json](releases.json)，第一条记录决定当前版本。启动后可在本机访问以下只读接口。
+
+| 接口 | 返回内容 |
+| --- | --- |
+| [GET /api/health](http://127.0.0.1:17933/api/health) | `version`、后台任务状态和磁盘余量 |
+| [GET /api/updates](http://127.0.0.1:17933/api/updates) | 当前 `version` 及从新到旧的 `releases` 数组，每条含版本号、日期、标题和改动列表 |
+
+维护新版时，将新版本放到数组开头，保留旧记录，同步 [CHANGELOG.md](CHANGELOG.md) 和下载链接。重启后运行 `python test_local.py` 核对版本、静态资源、分题和错题标记。构建后请在新目录解压并复测，再更新校验文件。菜单和公告使用本机资源，浏览器不会自动下载安装新版。

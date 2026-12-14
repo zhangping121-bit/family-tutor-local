@@ -16,7 +16,7 @@ def launch():
         time.sleep(.25)
 
 if __name__=='__main__':
-    print('Family Tutor Local |',app.ORIGIN,'| Ctrl+C to stop',flush=True)
+    print('Family Tutor Local',app.VERSION,'|',app.ORIGIN,'| Ctrl+C to stop',flush=True)
     if os.getenv('TUTOR_NO_BROWSER')!='1':
         threading.Thread(target=launch,daemon=True).start()
     if ready():

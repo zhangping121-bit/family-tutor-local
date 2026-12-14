@@ -8,6 +8,13 @@ with tempfile.TemporaryDirectory() as folder:
     import tutor_server as t
     client=TestClient(t.app,base_url=t.ORIGIN)
     headers={"origin":t.ORIGIN,"x-tutor":"local"}
+    news=client.get("/api/updates").json()
+    assert news["version"]==news["releases"][0]["version"]==client.get("/api/health").json()["version"]
+    assert len(set(r["version"] for r in news["releases"]))==len(news["releases"])
+    assert all(r["date"] and r["changes"] and r["title"] for r in news["releases"])
+    for key in ("hub.css","hub.js"):
+        assert client.get("/"+key).status_code==200
+    assert client.get("/releases.json").status_code==404
     assert not client.get("/api/state").json()["books"]
     doc=pymupdf.open()
     page=doc.new_page()

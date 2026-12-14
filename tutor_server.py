@@ -8,6 +8,8 @@ from PIL import Image,ImageOps,ImageFont,ImageDraw
 import pymupdf as pdf
 import uvicorn
 ROOT=Path(__file__).resolve().parent
+RELEASES=json.loads((ROOT/'releases.json').read_text(encoding='utf-8-sig'))
+VERSION=RELEASES[0]['version']
 BASE=ROOT
 DATA=Path(os.getenv('TUTOR_DATA',Path.home()/'.family-tutor-local'))
 DATA.mkdir(exist_ok=True,parents=True)
@@ -40,9 +42,15 @@ async def safe(req:Request,nxt):
  return r
 @app.get('/')
 def main():return FileResponse(ROOT/'classroom.html')
+@app.get('/hub.css')
+def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
+@app.get('/hub.js')
+def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
+@app.get('/api/updates')
+def updates():return {'version':VERSION,'releases':RELEASES}
 @app.get('/api/health')
 def health():
- return {'app':'family-tutor-local','ready':True,'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
+ return {'app':'family-tutor-local','version':VERSION,'ready':True,'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
 
 def require_space(size):
  if shutil.disk_usage(DATA).free < size:

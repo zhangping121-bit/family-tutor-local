@@ -2,6 +2,12 @@
 !.gitignore
 !LICENSE
 !README.md
+!CHANGELOG.md
+!hub.css
+!hub.js
+!releases.json
+!apps-v1.1.png
+!updates-v1.1.png
 !classroom.html
 !tutor_server.py
 !requirements.txt
