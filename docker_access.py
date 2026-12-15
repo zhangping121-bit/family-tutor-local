@@ -151,7 +151,8 @@ def install_ocr():
         target = Path(temp) / 'packages'
         subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-cache-dir', '--only-binary=:all:',
                         '--target', str(target), 'rapidocr-onnxruntime==1.4.4', 'onnxruntime==1.22.1',
-                        'opencv-python==4.11.0.86', 'numpy==2.2.6'], check=True)
+                        'opencv-python==4.11.0.86', 'numpy==2.2.6'], check=True,
+                       env=dict(os.environ, TMPDIR=temp))
         (target / '.ready').touch()
         target.rename(OCR_ROOT)
     print('已将 OCR 安装到独立卷，请重启 tutor 服务。')
