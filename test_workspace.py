@@ -76,6 +76,7 @@ def exercise(page, client):
     assert not errors, errors
     check_charts(page)
     check_player(page)
+    check_medals(page)
     assert not errors, errors
     print(len(keys), "routes with empty and populated profiles, lesson, progress and study tools OK")
 
@@ -182,6 +183,104 @@ def check_player(page):
     page.locator('#tabs36 [data-tab="history"]').click()
     assert page.locator('.srow36').count() == 1
     print('Self-imported video, position, notes, chapters and favorites OK',flush=True)
+
+def check_medals(page):
+    from PIL import Image
+
+    # Synthetic records only. Repeating a question must not upgrade its medal twice.
+    page.evaluate("""() => {
+        const data = get11('coach29')
+        get11('medal23').earned0 = Date.now() - 10 * 86400000
+        let ts = Date.now() - 9 * 86400000
+        function hit(i, seq, type, help = false) {
+            const uid = 'demo' + i
+            data['ev:' + uid + ':' + seq] = {
+                uid, seq, ts: ts++, id: 'item' + (i % 10), subject: '数学', title: '模拟练习',
+                mode: 'parent', grade: help ? 'hint' : 'ok', level29: 0, type, help,
+                q: 'private-question-' + type, answer: 'private-answer'
+            }
+        }
+        for (let i=0; i<11; i++) {
+            if (i === 0) hit(i, 0, 'test', true)
+            hit(i, 1, 'tell')
+            if (i < 6) hit(i, 2, 'test')
+            if (i < 3) hit(i, 3, 'transfer')
+        }
+        ts += 8 * 86400000
+        hit(0, 4, 'review')
+        save()
+    }""")
+    page.evaluate("()=>writes")
+    levels = page.evaluate("medals37.list().filter(r=>r.i>=10).map(r=>[r.count,r.level])")
+    assert levels == [[10,4], [6,3], [1,1], [3,2], [1,1], [1,1]], levels
+    balance = page.evaluate("reward23.account().balance")
+    assert balance > 0
+    page.evaluate("badge23.open()")
+    page.click('#medals23 [data-select37="10"]')
+    page.click('[data-rank37="2"]')
+    assert not page.locator("[data-primary37]").is_visible()
+    page.click('[data-do="restore"]')
+    page.click('[data-do="wear"]')
+    page.evaluate("()=>writes")
+    page.evaluate("openPath13('dashboard')")
+    page.reload()
+    page.wait_for_function("navReady13")
+    page.click("#pin37")
+    assert page.locator('#medals23 [data-select37="0"]').is_visible()
+    assert page.evaluate("reward23.account().balance") == balance
+
+    def check_download(button, size, transparent=False):
+        with page.expect_download() as dl:
+            page.click(button)
+        with Image.open(dl.value.path()) as im:
+            assert im.format == "PNG" and im.size == size, im.size
+            if transparent:
+                assert im.getchannel("A").getextrema() == (0, 255)
+            im.load()
+
+    check_download('[data-do="icon"]', (1200, 1200), True)
+    page.click('[data-do="poster"]')
+    page.click('#poster23 [data-theme="1"]')
+    page.click('#poster23 [data-shape="1"]')
+    page.check('#poster23 [data-pure] input')
+    check_download('#png23', (1080, 1920))
+    page.click('#poster23 [data-close]')
+    page.click('[data-do="collection"]')
+    page.click('#poster23 [data-theme="2"]')
+    page.click('#poster23 [data-shape="2"]')
+    page.check('#poster23 [data-hd]')
+    check_download('#png23', (2160, 2160))
+    page.click('#poster23 [data-close]')
+
+    # Check the actual text painted into the image, including after changing themes.
+    page.evaluate("""() => {
+        window.trace37 = []
+        const proto = CanvasRenderingContext2D.prototype
+        window.original37 = proto.fillText
+        proto.fillText = function(text, ...args) {
+            trace37.push(String(text))
+            return original37.call(this, text, ...args)
+        }
+        medals37.report({row:{score:92, max:100, subject:'数学', date:'2026-10-16'},
+            delta:{same:true, mark:'+5 分', prev:{score:87, max:100, date:'2026-10-09'}}})
+    }""")
+    page.click('#report23 [data-theme="0"]')
+    assert not page.is_checked("#reveal23")
+    text = page.evaluate("trace37.join('')")
+    assert '+5 分' in text and '87 /' not in text and '92 /' not in text, text
+    page.check("#reveal23")
+    assert page.evaluate("trace37.join('').includes('87 / 100') && trace37.join('').includes('92 / 100')")
+    page.click('#report23 [data-close]')
+    page.evaluate("""() => {
+        trace37.length = 0
+        medals37.learn(get11('coach29')['ev:demo0:4'], 1, '2026-10-16')
+    }""")
+    text = page.evaluate("trace37.join('')")
+    assert '家长核对' in text and 'private-' not in text, text
+    page.click('#gain37 [data-close]')
+    page.evaluate("() => { CanvasRenderingContext2D.prototype.fillText = original37 }")
+    print("Medal tiers, unique items, persistence, PNG downloads and poster privacy OK")
+
 
 def check_files(client):
     for ext, data, expected in documents():

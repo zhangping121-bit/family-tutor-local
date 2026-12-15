@@ -4,7 +4,7 @@
 
 AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅导工作台。把孩子的试卷和参考答案导进电脑，按题号找到卡住的那道题。今晚陪他理清思路，周末再把几次考试里的错题放在一起，让他独立试一遍。
 
-**[下载 Windows 安装版 v2.1.0 · x64](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.1.0/FamilyTutor-Setup-x64.exe)**　[校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.1.0/SHA256SUMS.txt)　[更新日志](CHANGELOG.md)
+**[下载 Windows 安装版 v2.2.0 · x64](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.2.0/FamilyTutor-Setup-x64.exe)**　[校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.2.0/SHA256SUMS.txt)　[更新日志](CHANGELOG.md)
 
 **把孩子今晚的卷子，变成家长能用的备课材料。** 我把家里用的看板、讲题页、错题复习、学科资料、应用中心和设置整理到了安装版里。第一次打开，资料库是空的。可以从一张卷子开始，也可以只粘贴一道题。
 
@@ -16,7 +16,11 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 安装版无需另装 Python。**不附赠题库、教材、课程图片、音视频或模型。** 不接模型也能使用分题、引导卡、错题、复习和自备资料。个性化讲解和追问需要自己配置本机模型。
 
-## v2.1.0 怎么用
+## v2.2.0 怎么用
+
+**上次需要我提醒，这次他自己改对了。** 在「学习概览」点「我的勋章」，可以看到孩子在哪一步有了进步。六枚勋章分别记录讲得清、独立过关、自己改对、换题也会、隔天想起和隔周仍会。每一类都按不同学习项计数，达到 1、3、6、10 项逐阶升级。同一道题反复做，在同一类里只算一次。
+
+孩子可以挑一枚勋章戴在首页，也可以写一句话，把勋章做成海报或手机壁纸。旧勋章收在纪念系列，兑换心愿不影响已经获得的勋章。进步海报会标明学生自评或家长核对，成绩海报默认隐藏两次原始分数。
 
 **今晚讲哪道题？** 打开学习概览，切换最近 7、14 或 30 天，点击某一天看学习记录。图中分别统计练过的题和独立答对的题。同一道题一天内练了几次，只计最后一次记录。
 
@@ -28,7 +32,7 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 ## 界面与操作记录
 
-首页和下方标明 v2.1.0 的截图取自新版，使用临时模拟记录。其余为早期公开版的操作示例，入口以新版为准。安装包不含这些截图或演示内容。
+第 18 张展示 v2.2.0 的勋章墙。首页和标明 v2.1.0 的截图取自上一版，均使用临时模拟记录。其余为早期公开版的操作示例，入口以新版为准。安装包不含这些截图或演示内容。
 
 <details>
 <summary>02–05　导入、排序与分题</summary>
@@ -117,9 +121,9 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 ![应用中心](latest-17.png)
 
-**18　学习积分与成长勋章**
+**18　我的勋章 · v2.2.0**
 
-![学习积分与成长勋章](latest-18.png)
+![六类学习勋章、四阶进度与收藏海报入口](latest-18.png)
 
 **19　添加和兑换心愿**
 
@@ -318,7 +322,7 @@ AI 家教（Family Tutor Local）是我给儿子辅导作业时做的家庭辅�
 
 ## Windows 安装版
 
-**[下载 Windows 安装版 v2.1.0 · x64](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.1.0/FamilyTutor-Setup-x64.exe)**　[校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.1.0/SHA256SUMS.txt)　[更新日志](CHANGELOG.md)
+**[下载 Windows 安装版 v2.2.0 · x64](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.2.0/FamilyTutor-Setup-x64.exe)**　[校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.2.0/SHA256SUMS.txt)　[更新日志](CHANGELOG.md)
 
 1. 下载 **FamilyTutor-Setup-x64.exe**，双击安装。默认安装在当前用户目录，创建开始菜单入口，桌面快捷方式可选。
 2. 从「AI家教（开源版）」启动。程序在本机打开默认浏览器，地址为 http://127.0.0.1:17933/ 。

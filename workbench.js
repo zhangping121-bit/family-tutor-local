@@ -3649,7 +3649,7 @@ const reward23 = (() => {
   }
 
   // Replaying the event ledger makes retries idempotent. Legacy receipts never run through the new rules.
-  function earned29(store = get11('coach29')) {
+  function earned29(store = get11('coach29'), onGrant) {
     const log = Object.entries(store)
       .filter(([k, e]) => k.startsWith('ev:') && e)
       .map(([, e]) => e)
@@ -3661,6 +3661,7 @@ const reward23 = (() => {
       badges = {}
     const grant = (name, e) => {
       badges[name] ??= e.ts
+      onGrant?.(name, e)
     }
     for (const e of log) {
       const date = fmt(new Date(e.ts))
@@ -3919,11 +3920,11 @@ const reward23 = (() => {
     }
     ui11(
       'wishPage23',
-      `<div class="tools11"><h1>成长记录与心愿</h1><button onclick="openPath13('study')">今日学习</button></div>
+      `<div class="tools11"><h1>成长记录与心愿</h1><button onclick="badge23.open()">我的勋章</button><button onclick="openPath13('study')">今日学习</button></div>
    <div class="book23"><div class="days23"><h2>可用 ${balance} 星</h2><span>待确认冻结 ${frozen} 星　今日获得 ${earned} 星　累计获得 ${received} 星</span></div>
    ${design35.earned(earned)}<p id="rules24">${student24.rules()}</p>
    <details><summary>证据星怎么算</summary><p>独立复述并独立通过检测得 2 星，隔天独立回忆得 1 星。同题同日这两项只取首次，掌握后独立通过不同的变式另得 1 星。学生独立登录按 1.5 倍，家庭每天最多 12 星。切换身份不会重新结算。</p>
-   <p>打开、打卡、单点“答对”和借助提示都不发星。家长核对或学生自评后保留原答。旧证据星按原值保留，兑换只用可用星，已获得的徽章永久保留。</p></details>
+   <p>打开、打卡、单点“答对”和借助提示都不发星。家长核对或学生自评后保留原答。旧证据星按原值保留，兑换只用可用星，已获得的勋章永久保留。</p></details>
    <h2>我的心愿</h2><form id="wishForm23" class="row">
    <input required name="wish" maxlength="40" placeholder="例如，一起挑一本书" aria-label="心愿"><label>需要 <input required name="cost" type="number" min="1" step="1" max="10000" value="3"> 星</label>
    <button class="green">添加心愿</button><button type="button" id="small29">试试 3 星小心愿</button></form>
@@ -3949,6 +3950,7 @@ const reward23 = (() => {
      )
      .join('')}</details></div>`,
     )
+    medals37.mount()
     $('wishForm23').onsubmit = (e) => {
       e.preventDefault()
       const f = new FormData(e.target)
@@ -3975,6 +3977,912 @@ const reward23 = (() => {
 })()
 
 ids11.medal23 = '784dd90a7346c565bc40cab8fc22087e8c50be409aebc1390af438dded1213a4'
+// Original enamel emblems. Each part is rendered as paths at export resolution.
+const emblem37 = (() => {
+  const paints = [
+    ['#adfcff', '#2ce6ff', '#2482fa', '#111f69', '#07102b'],
+    ['#fff8a7', '#ffc333', '#ff551c', '#9e1426', '#260b19'],
+    ['#ffface', '#ffe08a', '#df902b', '#754320', '#181421'],
+    ['#b3fffb', '#3debb7', '#159f91', '#174463', '#07192a'],
+    ['#ffd2ff', '#d88bff', '#8e53fe', '#492285', '#190d30'],
+    ['#ffeeab', '#fc9373', '#ff3874', '#982151', '#29122a'],
+  ]
+  const order = [2, 0, 4, 1, 3, 0, 5, 4, 2, 1, 0, 2, 1, 4, 3, 5]
+  const names = [
+    '启航号',
+    '北极星',
+    '落日峰',
+    '日冕',
+    '晶核',
+    '破晓',
+    '回旋镖',
+    '轨道',
+    '金钻',
+    '荣耀杯',
+    '苍穹之翼',
+    '闪电核心',
+    '烈焰重生',
+    '极地狼',
+    '星环引力',
+    '赤龙之心',
+  ]
+  function pen(g) {
+    function grad(x, y, a, b, ...cs) {
+      const l = g.createLinearGradient(x, y, a, b)
+      cs.forEach((v, i) => l.addColorStop(i / (cs.length - 1), v))
+      return l
+    }
+    function glow(x, y, r, c) {
+      const l = g.createRadialGradient(x, y, 0, x, y, r)
+      l.addColorStop(0, c)
+      l.addColorStop(1, c.slice(0, 7) + '00')
+      g.fillStyle = l
+      g.fillRect(x - r, y - r, 2 * r, 2 * r)
+    }
+    function path(d, f, s, w = 1) {
+      const p = typeof d === 'string' ? new Path2D(d) : d
+      if (f) {
+        g.fillStyle = f
+        g.fill(p)
+      }
+      if (s) {
+        g.strokeStyle = s
+        g.lineWidth = w
+        g.stroke(p)
+      }
+    }
+    function poly(a, ...c) {
+      path('M' + a.join(' ') + 'Z', ...c)
+    }
+    function ring(x, y, r, f, s, w = 1) {
+      const p = new Path2D()
+      p.arc(x, y, r, 0, Math.PI * 2)
+      path(p, f, s, w)
+    }
+    return { grad, glow, path, poly, ring }
+  }
+  function draw(g, { i, level = 1 }, x, y, size, skin = -1) {
+    const [ice, neon, main, deep, ink] = paints[skin >= 0 ? skin : order[i]]
+    const { grad, glow, path, poly, ring } = pen(g)
+    g.save()
+    g.translate(x, y)
+    g.scale(size / 600, size / 600)
+    g.lineJoin = 'round'
+    const gold = level >= 3 || i < 10
+    const a = gold ? '#fff2a4' : '#c9ebff',
+      b = gold ? '#eca541' : '#7f9ec8',
+      c = gold ? '#8f4317' : '#33476d'
+    const chrome = grad(-80, -215, 85, 222, '#fff', a, b, c, '#fff', a, b, c, a)
+    const edge = grad(-175, -110, 172, 90, c, b, '#fff', b, c, a, '#fff', c, b)
+    const lit = grad(-75, -135, 70, 140, '#fff', ice, neon, main, deep)
+    const steel = grad(-80, -116, 75, 118, '#fff', a, '#fff', b, c)
+    const core = grad(-53, -167, 86, 155, main, deep, ink, deep)
+    // Faceted fins, cut into separate pieces instead of a single flat silhouette.
+    const sides = (fn) => {
+      for (const sign of [-1, 1]) {
+        g.save()
+        g.scale(sign, 1)
+        fn()
+        g.restore()
+      }
+    }
+    const form = (d, f = chrome) => {
+      path(d, ink, ink, 19)
+      path(d, f, edge, 6)
+    }
+    if (level === 4) {
+      ring(0, 0, 265, null, chrome, 5)
+      ring(0, 0, 252, null, neon, 2)
+      sides(() => {
+        poly([130, -123, 234, -233, 226, -129], chrome, ink, 7)
+        poly([153, -128, 225, -210, 186, -126], lit)
+        poly([67, 222, 255, 96, 216, 202, 151, 221, 168, 199], chrome, ink, 6)
+        poly([92, 212, 239, 117, 202, 176], lit)
+        poly([11, -202, 62, -278, 88, -188], chrome, ink, 6)
+        poly([26, -210, 59, -259, 60, -189], main)
+      })
+      poly([0, -292, 49, -218, 0, -170, -49, -218], lit, chrome, 7)
+      poly([0, 206, 32, 243, 0, 285, -32, 243], core, chrome, 7)
+      poly([0, 221, 18, 243, 0, 272, -18, 243], lit)
+    }
+    sides(() => {
+      for (let j = 2; j >= 0; j--) {
+        const h = -175 + j * 76,
+          w = 285 - j * 19
+        poly([98, h + 60, w, h, w - 31, h + 73, 129, h + 152], chrome, ink, 10)
+        poly([108, h + 75, w - 11, h + 10, w - 39, h + 54, 110, h + 128], lit)
+        poly([110, h + 89, w - 11, h + 10, w - 39, h + 54, 110, h + 128], deep)
+        path(`M127 ${h + 106}L${w - 39} ${h + 54}L${w - 11} ${h + 10}`, null, ice, 4)
+      }
+      if (level >= 2) poly([100, -136, 179, -231, 174, -129, 140, -68], lit, chrome, 6)
+      if (level >= 3) poly([112, 149, 215, 78, 175, 166, 58, 207], lit, chrome, 7)
+    })
+    const frames = [
+      'M0 -229L190 -150 183 28Q166 149 0 246Q-166 149 -183 28L-190 -150Z',
+      'M0 -240L198 -106 198 87 0 246 -198 87 -198 -106Z',
+      'M0 -239L114 -185 200 -181 185 -24 152 124 0 247 -152 124 -185 -24 -200 -181 -114 -185Z',
+    ]
+    const rim = frames[i % 3]
+    form(rim)
+    const layer = (scale, f, s, w) => {
+      g.save()
+      g.scale(scale, scale)
+      path(rim, f, s, w)
+      g.restore()
+    }
+    layer(0.945, ink, edge, 4)
+    layer(0.9, lit, ink, 5)
+    layer(0.83, core, ice, 3)
+    g.save()
+    g.scale(0.81, 0.81)
+    g.clip(new Path2D(rim))
+    glow(0, -80, 230, main + 'ad')
+    for (let j = 0; j < 24; j++) {
+      g.rotate(Math.PI / 12)
+      poly([0, 0, -9, -252, 27, -252], '#ffffff0d')
+    }
+    for (let r = 115; r <= 200; r += 22) ring(0, 0, r, null, ice + '30', 1.6)
+    g.restore()
+    sides(() => {
+      poly([172, 10, 185, -69, 201, -30, 182, 46, 144, 96], chrome, ink, 4)
+      poly([173, 10, 183, -44, 187, -19, 173, 45, 152, 69], main)
+      poly([160, -133, 30, -202, 139, -152], ice)
+      if (level >= 3) poly([65, -191, 121, -246, 102, -165], chrome, ink, 6)
+    })
+    // Central crystal and the stars of the current rank.
+    poly([0, -261, 46, -216, 0, -178, -46, -216], lit, chrome, 7)
+    poly([0, -251, 0, -213, -35, -216], ice)
+    poly([0, -213, 34, -216, 0, -187], deep)
+    for (let j = 0; j < (i < 10 ? 1 : level); j++) {
+      const dx = (j - ((i < 10 ? 1 : level) - 1) / 2) * 50,
+        dy = 170 - Math.abs(dx) * 0.33
+      const p = []
+      for (let n = 0; n < 10; n++) {
+        const t = (n * Math.PI) / 5 - Math.PI / 2,
+          r = n % 2 ? 11 : 24
+        p.push(dx + Math.cos(t) * r, dy + Math.sin(t) * r)
+      }
+      poly(p, '#fff7ba', ink, 5)
+    }
+    path('M-54 191L0 222L54 191', null, ice, 5)
+    g.save()
+    g.translate(0, -14)
+    const mark = (d, f = steel) => {
+      path(d, ink, ink, 14)
+      path(d, f, '#fff', 3)
+    }
+    const eye = (x, y) => {
+      glow(x, y, 35, neon + 'a0')
+      ring(x, y, 6, 'white')
+    }
+    switch (i) {
+      case 10: // falcon
+        mark(
+          'M-150 -77L-78 -74 -121 -113 -8 -96Q59 -99 92 -38L129 -28Q154 -17 139 32L97 19 58 37 13 115 -15 64 -86 108 -57 38 -134 66 -84 4 -134 -8 -69 -39Z',
+        )
+        poly([-145, -75, -53, -42, 23, -47, -43, -20], main)
+        poly([-119, 54, -20, -1, 62, 7, -16, 24, -77, 96, -54, 31], deep)
+        poly([-16, 24, 57, 14, 14, 102], main)
+        poly([-31, -39, 94, -31, 38, -4, 7, -8], ink)
+        poly([74, -30, 120, -27, 136, -16, 137, 20, 98, 10, 53, 24], lit)
+        path('M-83 -101L43 -65 90 -39 11 -83Z', 'white')
+        eye(33, -21)
+        break
+      case 11: // lightning
+        ring(0, 0, 117, null, chrome, 8)
+        ring(0, 0, 103, null, neon, 4)
+        mark('M33 -139L-117 26 -23 26 -51 140 131 -43 31 -35 80 -139Z')
+        poly([38, -131, 3, 1, -103, 20], ice)
+        poly([4, 1, 119, -38, -41, 125], lit)
+        poly([4, 1, 119, -38, 22, -27, 71, -132], main)
+        path('M-103 20L4 1L-41 125', null, '#fff', 4)
+        break
+      case 12: // flame
+        mark(
+          'M-15 125Q-152 87 -104 -66Q-98 -25 -69 -20Q-20 -57 -46 -145Q64 -100 50 -15Q85 -25 86 -80Q167 40 64 110L27 122Q91 30 20 7Q29 48 -15 61Q6 14 -25 -12Q-75 48 -15 125Z',
+          lit,
+        )
+        path('M-27 -124Q32 -91 -37 7L-8 -24 16 -3Q30 -75 -27 -124', '#fff3c4')
+        path('M-3 120Q-40 92 -15 66L-6 86Q30 64 31 31Q65 94 -3 120Z', '#fff7ab')
+        path('M74 92Q112 45 89 -25Q133 18 74 92', ice)
+        break
+      case 13: // wolf
+        mark(
+          'M-128 -125L-45 -77 0 -88 45 -77 128 -125 105 -23 128 38 89 25 71 74 0 128 -71 74 -89 25 -128 38 -105 -23Z',
+        )
+        sides(() => {
+          poly([118, -111, 56, -69, 94, -24], deep)
+          poly([0, -79, 45, -66, 85, -17, 23, 22], main)
+          poly([0, -79, 23, 22, 0, 57], lit)
+          poly([94, -28, 21, 13, 8, 55, 39, 26, 69, 23], ink)
+          poly([88, 23, 37, 56, 0, 114, 70, 68], deep)
+          poly([36, 16, 64, 3, 54, 16, 40, 21], neon)
+          eye(46, 14)
+        })
+        poly([-26, 70, 0, 61, 26, 70, 0, 95], ink)
+        break
+      case 14: // orbit
+        ring(0, 0, 101, lit, chrome, 8)
+        path('M-96 -2Q-5 -2 63 -77Q-24 -125 -96 -2', '#ffffff66')
+        path('M-42 85Q50 47 85 -53Q125 54 8 95Z', deep)
+        path('M-90 8C-299 217 312 -45 64 -85C220 -107 166 -12 -19 59C-136 108 -210 100 -90 8Z', steel, '#fff', 3)
+        glow(23, -45, 42, '#ffffffaa')
+        ring(-109, -91, 17, steel)
+        ring(100, 78, 9, neon)
+        break
+      case 15: // dragon
+        mark(
+          'M-129 -112L-55 -67 -91 -134 8 -77 75 -125 55 -61 93 -52 75 -26 140 2 112 49 81 32 53 51 114 61 88 85 14 77 -24 128 -78 100 -57 59 -127 77 -87 20 -145 17 -99 -27 -146 -36 -83 -48Z',
+          lit,
+        )
+        poly([-88, -121, 22, -62, -12, -55], ice)
+        poly([-73, -35, 76, -47, 43, -6, -16, -4], ink)
+        eye(31, -25)
+        poly([-118, 8, -59, -26, 14, 5, -41, 8, -99, 57, -67, 12], deep)
+        poly([-49, 37, 16, 12, -25, 113, -67, 93], steel)
+        poly([43, 4, 124, 5, 108, 35, 81, 22, 55, 47], ice)
+        poly([77, 7, 101, 12, 85, 18], ink)
+        break
+      case 0: // rocket
+        g.rotate(0.55)
+        mark('M0 -136Q69 -67 50 28L95 93 32 77H-32L-95 93 -50 28Q-69 -67 0 -136Z')
+        poly([0, -129, -37, -61, 37, -61], main)
+        ring(0, -9, 34, deep, chrome, 9)
+        ring(-8, -16, 12, ice)
+        poly([-21, 82, 0, 144, 21, 82], neon)
+        break
+      case 5:
+        mark('M-126 106L-71 -18 -126 0 -48 -76 -82 -78 0 -143 82 -78 48 -76 126 0 71 -18 126 106 0 30Z')
+        poly([-77, 66, 0, -76, 77, 66, 0, 2], main)
+        break
+      case 6:
+        mark('M-130 96Q-140 79 -117 48L-20 -96Q0 -125 20 -96L117 48Q140 79 130 96L0 -2Z')
+        poly([-110, 66, -3, -92, -4, -17], lit)
+        poly([110, 66, 3, -92, 4, -17], deep)
+        break
+      case 1:
+        ring(0, 0, 101, null, chrome, 12)
+        ring(0, 0, 73, null, neon, 4)
+        g.rotate(0.38)
+        mark('M0 -137L35 -35L123 0L35 35L0 137L-35 35L-123 0L-35 -35Z')
+        poly([0, -126, 0, 0, 32, -34], main)
+        poly([0, 126, 0, 0, -32, 34], main)
+        ring(0, 0, 19, deep, ice, 5)
+        break
+      case 3:
+        for (let k = 0; k < 12; k++) {
+          g.rotate(Math.PI / 6)
+          poly([-18, -75, 0, -142, 18, -75], steel, ink, 5)
+        }
+        ring(0, 0, 73, lit, chrome, 8)
+        ring(-16, -19, 33, null, ice, 5)
+        break
+      case 2:
+        ring(43, -45, 63, lit)
+        mark('M-144 72L-33 -102 21 -24 58 -58 149 72Z')
+        poly([-33, -96, 10, 64, -65, 64, -12, 3, -43, 13], main)
+        poly([59, -49, 59, 66, 137, 66], deep)
+        break
+      case 4:
+        mark('M-98 -53L0 -123 98 -53 98 54 0 123 -98 54Z', lit)
+        poly([0, 0, -88, -48, -88, 53, 0, 111], deep)
+        poly([0, 0, 88, -48, 88, 53, 0, 111], main)
+        mark('M-37 -3L0 -42 37 -3 0 44Z')
+        break
+      case 8:
+        ring(0, 0, 122, core, chrome, 10)
+        ring(0, 0, 108, null, neon, 4)
+        mark('M0 -96L83 -23 0 95 -83 -23Z')
+        poly([0, -92, 80, -23, 0, 90], main)
+        poly([-80, -23, 0, -23, 0, 90], deep)
+        break
+      case 9:
+        path('M-74 -73H-127Q-122 9 -29 19M74 -73H127Q122 9 29 19', null, chrome, 15)
+        mark('M-83 -96H83Q72 -1 18 36V78L71 91V107H-71V91L-18 78V36Q-72 -1 -83 -96Z')
+        poly([0, -76, 24, -41, 0, -10, -24, -41], main)
+        break
+      default:
+        mark('M-135 -32L-70 -93H70L135 -32 0 117Z', lit)
+        poly([-128, -31, 0, 108, -51, -31], deep)
+        poly([128, -31, 0, 108, 51, -31], main)
+        poly([-51, -31, 0, -89, 51, -31], ice)
+        path('M-132 -31H132M-68 -89L-51 -31 0 108 51 -31 67 -89', null, '#fff', 4)
+    }
+    g.restore()
+    for (const [px, py, k] of [
+      [-105, -183, 19],
+      [160, 65, 13],
+      [55, 177, 8],
+    ]) {
+      glow(px, py, k * 2, '#ffffffaa')
+      g.save()
+      g.translate(px, py)
+      poly([-k, 0, -2, -3, 0, -k * 1.5, 2, -3, k, 0, 2, 3, 0, k * 1.5, -2, 3], 'white')
+      g.restore()
+    }
+    g.restore()
+  }
+  return { draw, pen, names, paints, order }
+})()
+
+const medals37 = (() => {
+  const { draw, pen, names, order, paints } = emblem37
+  const tiers = [1, 3, 6, 10],
+    ranks = ['未解锁', '初辉', '白银', '黄金', '星耀']
+  const themes = ['星际远征', '极速赛道', '金色山巅']
+  const date = (t) => {
+    const d = new Date(t)
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((v) => String(v).padStart(2, '0')).join('-')
+  }
+  const cache = new Map()
+  function icon(r) {
+    const key = r.i + ':' + (r.level || 1)
+    if (!cache.has(key)) {
+      const c = document.createElement('canvas')
+      c.width = c.height = 480
+      draw(c.getContext('2d'), { ...r, level: r.level || 1 }, 240, 240, 480)
+      cache.set(key, c.toDataURL())
+    }
+    return cache.get(key)
+  }
+  function list() {
+    const ledger = new Map()
+    const { data } = badge23.stats((m, e) => {
+      if (!ledger.has(m)) ledger.set(m, new Map())
+      const hits = ledger.get(m)
+      if (!hits.has(e.id)) hits.set(e.id, e)
+    })
+    return data.map((r) => {
+      const hits = [...(ledger.get(r.metric)?.values() || [])],
+        count = hits.length
+      const level = r.i < 10 ? 1 : r.at ? Math.max(1, tiers.filter((t) => t <= count).length) : 0
+      return {
+        ...r,
+        hits,
+        count,
+        level,
+        rank: r.i < 10 ? '纪念版' : ranks[level],
+        title: names[r.i],
+        next: r.i < 10 ? null : tiers[level],
+      }
+    })
+  }
+  let selected = null,
+    scope = 'all',
+    sessionWear = null
+  const worn = () => (guard29.saved() ? get11('medal23').wear37 : sessionWear)
+  const progress = (r) =>
+    !r.at
+      ? r.desc
+      : r.i < 10
+        ? '初代纪念勋章 · 永久保留'
+        : r.next
+          ? `再完成 ${r.next - r.count} 项，升级到${ranks[r.level + 1]}`
+          : '星耀 · 已完成全部阶段'
+  const task = [
+    '合上讲解，试着说清为什么。',
+    '先讲依据，再独立解出一道题。',
+    '再试一次曾经需要帮助的题。',
+    '选一道学过的题，换个条件独立做。',
+    '隔天再来，不看提示，回想学过的内容。',
+    '独立通过检测，至少七天后再独立回忆。',
+  ]
+  function wall() {
+    const rows = list(),
+      won = rows.filter((r) => r.at).sort((a, b) => b.at - a.at),
+      pin = won.find((r) => r.i === worn())
+    const visible = rows
+      .filter((r) => scope === 'all' || (scope === 'won' ? r.at : !r.at))
+      .sort((a, b) => Number(b.i >= 10) - Number(a.i >= 10))
+    const r =
+      visible.find((x) => x.i === selected) ||
+      visible.find((x) => x === pin) ||
+      won.find((x) => visible.includes(x)) ||
+      visible[0]
+    const top = `<div class="bar37"><div><h2>我的勋章</h2><small>学习系列 ${won.filter((x) => x.i >= 10).length} / 6　·　纪念系列 ${won.filter((x) => x.i < 10).length} 枚</small></div>
+   ${won.length ? '<button data-do="collection">生成收藏海报</button>' : ''}</div>
+   <div class="filters37">${[
+     ['all', '全部', rows.length],
+     ['won', '已获得', won.length],
+     ['todo', '待解锁', rows.length - won.length],
+   ]
+     .map(([k, t, n]) => `<button data-filter37="${k}" aria-pressed="${k === scope}">${t} ${n}</button>`)
+     .join('')}</div>`
+    if (!r) return top + '<p>这里暂时没有勋章。切换到全部，看看下一枚。</p>'
+    const color = paints[order[r.i]][1]
+    const selectedRank = r.at ? r.rank + ' · ' + date(r.at) + ' 解锁' : '待解锁 · 外观预览'
+    const journey =
+      r.i >= 10
+        ? `<div class="levels37" aria-label="查看各阶外观">${tiers.map((n, j) => `<button type="button" data-rank37="${j + 1}" class="${r.level > j ? 'on' : ''}" aria-pressed="${(r.level || 1) === j + 1}" title="预览${ranks[j + 1]}">${ranks[j + 1]}　${n}</button>`).join('')}</div>`
+        : ''
+    return (
+      top +
+      `<div class="body37"><div class="show37" style="--glow37:${color}">
+     <div class="badge37"><img src="${icon(r)}" alt="${r.title}"><small>№ ${String(r.i + 1).padStart(2, '0')}　/　${r.title}</small></div>
+     <div class="caption37"><small data-info37 aria-live="polite">${selectedRank}</small><h3>${r.name}</h3><div>${r.at ? r.desc : task[r.i - 10]}</div>${journey}
+     ${r.i >= 10 ? `<small>已完成 ${r.count} 项　·　${progress(r)}</small>` : ''}
+     <div class="action37" data-primary37>${r.at ? `<button data-do="poster" data-medal="${r.i}">生成海报</button><button data-do="wear">${r === pin ? '取消佩戴' : '佩戴勋章'}</button><button data-do="icon">下载透明图</button>` : `<button data-do="challenge">${r.i >= 14 ? '打开复习计划' : '开始练习'}</button>`}</div>
+     <div data-restore37 hidden><div class="action37"><button data-do="restore">退出预览</button></div></div>
+     </div></div>
+     <div class="case37">${visible.map((x) => `<button type="button" data-select37="${x.i}" aria-pressed="${x.i === r.i}" aria-label="${x.name}，${x.rank}" class="${x.at ? '' : 'locked37'}"><img alt="" src="${icon(x)}"><b>${x.name}</b><small>${x === pin ? '佩戴中' : x.rank}</small></button>`).join('')}</div></div>
+     <details class="proof37"><summary>${r.name} · ${r.hits.length ? '查看解锁依据与进度' : '查看获得条件'}</summary>
+       <p>${r.i < 10 ? '纪念系列保留最初的解锁日期，不再按打卡和旧积分发放。' : '每项只计一次，用过提示的作答不计入。包含学生独立自评。点选各阶可预览外观，兑换心愿不影响勋章。'}</p>
+       ${r.hits.map((e) => `<div>${date(e.ts)}　${H(e.subject)} · ${H(guard29.clean(e.title))}　<small>${e.mode === 'student' ? '学生自评' : '家长核对'}</small></div>`).join('')}
+     </details><small role="status" id="tip37"></small>`
+    )
+  }
+  function mount() {
+    const root = $('medals23')
+    if (!root) return
+    const update = (selector) => {
+      root.innerHTML = wall()
+      root.querySelector(selector)?.focus({ preventScroll: true })
+    }
+    root.onclick = (e) => {
+      const b = e.target.closest('button')
+      if (!b) return
+      const a = b.dataset
+      if (a.filter37 != null) {
+        scope = a.filter37
+        selected = null
+        return update('[data-filter37][aria-pressed=true]')
+      }
+      if (a.select37 != null) {
+        selected = Number(a.select37)
+        update('[data-select37][aria-pressed=true]')
+        if (innerWidth < 800) root.querySelector('.show37')?.scrollIntoView({ block: 'nearest' })
+        return
+      }
+      if (a.do === 'collection') return collection()
+      const r = list().find(
+        (r) => r.i === Number(root.querySelector('[data-select37][aria-pressed=true]')?.dataset.select37),
+      )
+      if (!r) return
+      if (a.do === 'restore') return update('[data-rank37][aria-pressed=true]')
+      if (a.rank37 && r.i >= 10) {
+        const level = +a.rank37
+        if (level === (r.level || 1)) return update('[data-rank37][aria-pressed=true]')
+        for (const el of root.querySelectorAll('[data-rank37]')) el.setAttribute('aria-pressed', el === b)
+        root.querySelector('.badge37 img').src = icon({ ...r, level })
+        root.querySelector('[data-info37]').textContent =
+          ranks[level] +
+          '外观预览 · ' +
+          (level > r.level ? '还差 ' + (tiers[level - 1] - r.count) + ' 项' : '已达成')
+        root.querySelector('[data-primary37]').hidden = true
+        root.querySelector('[data-restore37]').hidden = false
+        return
+      }
+      if (a.do === 'challenge') return openPath13(r.i >= 14 ? 'plan' : 'study')
+      if (!r.at) return
+      if (a.do === 'poster') return poster(r.i)
+      if (a.do === 'wear') {
+        const i = worn() === r.i ? null : r.i
+        if (guard29.saved()) put11('medal23', 'wear37', i)
+        else sessionWear = i
+        selected = r.i
+        update('[data-do=wear]')
+        $('tip37').textContent =
+          (i === null ? '已取消佩戴' : '已佩戴「' + r.title + '」，可在学习概览看到。') +
+          (guard29.saved() ? '' : ' · 仅本次显示')
+      }
+      if (a.do === 'icon') {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 1200
+        draw(canvas.getContext('2d'), r, 600, 600, 1200)
+        download(canvas, r.title + '-' + r.name, $('tip37'))
+      }
+    }
+  }
+  function home() {
+    const i = worn(),
+      won = list().filter((x) => x.at)
+    const pin = won.find((x) => x.i === i),
+      r = pin || won.sort((a, b) => b.at - a.at)[0]
+    return `<button id="${pin ? 'pin37' : 'collection37'}" onclick="badge23.open()" title="我的勋章">${r ? `<img src="${icon(r)}" alt="">` : ''}${pin ? r.title + ' · ' + r.rank : '我的勋章' + (won.length ? ' · ' + won.length : '')} ›</button>`
+  }
+  function download(c, file, msg) {
+    c.toBlob((b) => {
+      if (!b) {
+        msg.textContent = '图片没能生成，请重试。'
+        return
+      }
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(b)
+      a.download = file + '.png'
+      a.click()
+      msg.textContent = `已生成 ${c.width} × ${c.height} PNG，请在下载中查看。`
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+    })
+  }
+  // Backgrounds are deterministic so preview, copy and file output agree.
+  function scene(g, w, h, y, theme) {
+    const { grad, glow, path, poly, ring } = pen(g)
+    let n = 4157
+    function rnd() {
+      n = (n * 16807) % 2147483647
+      return n / 2147483647
+    }
+    const colors = [
+      ['#060c27', '#102c84', '#179fff', '#5df2ff'],
+      ['#170819', '#970d2d', '#ff3d22', '#ffd34f'],
+      ['#100e1b', '#492652', '#db7041', '#ffdf93'],
+    ][theme]
+    const [ink, mid, lit, hue] = colors
+    g.fillStyle = grad(0, 0, 0, h, ink, mid, lit, mid, ink, ink)
+    g.fillRect(0, 0, w, h)
+    if (theme === 0) {
+      glow(140, y - 40, 670, '#792dffb5')
+      glow(980, y, 620, '#00ceff99')
+      for (let j = 0; j < 650; j++)
+        ring(rnd() * w, rnd() * h, rnd() ** 4 * 2 + 0.4, j % 5 ? '#c6eaff88' : '#ffffff')
+      for (let j = 0; j < 32; j++) {
+        let x = rnd() * 1400 - 160,
+          dy = rnd() * h * 0.75,
+          len = 40 + rnd() * 290
+        path(
+          `M${x} ${dy}l${len} ${-len * 0.61}`,
+          null,
+          grad(x, dy, x + len, dy - len * 0.61, j % 2 ? hue : '#ffffff', '#ffffff00'),
+          0.6 + rnd() * 3,
+        )
+      }
+      g.save()
+      g.translate(540, y)
+      g.rotate(-0.45)
+      for (let j = 0; j < 3; j++) {
+        g.beginPath()
+        g.ellipse(0, 0, 570 + j * 64, 122 + j * 12, 0, 0, Math.PI * 2)
+        g.strokeStyle = j === 1 ? '#ffffffaa' : '#54ebff75'
+        g.lineWidth = j === 1 ? 4 : 2
+        g.stroke()
+      }
+      glow(-480, 78, 44, '#ffffff')
+      ring(-480, 78, 11, 'white')
+      g.restore()
+      // A rim-lit planet behind the achievement.
+      g.save()
+      g.shadowColor = hue
+      g.shadowBlur = 55
+      ring(
+        540,
+        y + 1590,
+        1430,
+        grad(0, y + 155, 0, y + 430, '#d3ffff', '#199bf9', '#144597', '#0a1745', '#061030'),
+        '#e7ffff',
+        5,
+      )
+      g.restore()
+      for (let i = 0; i < 450; i++) {
+        const x = rnd() * 1080,
+          dy = y + 164 + (x - 540) ** 2 / 2750 + rnd() * 130
+        g.fillStyle = '#b6eaff22'
+        g.fillRect(x, dy, 4 + rnd() * 42, rnd() * 3)
+      }
+      glow(760, y + 189, 175, '#96faffb5')
+    } else if (theme === 1) {
+      g.save()
+      g.translate(540, y)
+      g.rotate(-0.57)
+      for (let j = 0; j < 112; j++) {
+        const dy = rnd() * h - h / 2,
+          x = rnd() * 1600 - 1200
+        g.fillStyle = ['#13082380', '#f7432588', '#ffce3555', '#fffae144'][j % 4]
+        g.fillRect(x, dy, rnd() * 920, 1 + rnd() ** 4 * 72)
+      }
+      for (const yp of [-290, 148]) {
+        g.fillStyle = ink
+        g.fillRect(-900, yp, 1800, 119)
+        for (let a = -19; a <= 18; a++)
+          for (let b = 0; b < 3; b++)
+            if ((a + b) % 2) {
+              g.fillStyle = yp < 0 ? '#ff612d' : '#ffde7a'
+              g.fillRect(a * 40, yp + b * 40, 40, 40)
+            }
+      }
+      for (let t of [-440, -425, -158, 290, 304]) {
+        g.fillStyle = t > 0 ? hue : '#ffffed'
+        g.fillRect(-1120, t, 2240, t === -158 ? 22 : 6)
+      }
+      for (let a = -18; a < 19; a++) for (let b = 0; b < 9; b++) ring(a * 31, -45 + b * 23, 1 + b, '#27062880')
+      g.restore()
+      glow(540, y, 497, '#ff5500bb')
+    } else {
+      glow(540, y, 680, '#ffd89099')
+      ring(540, y - 28, 354, grad(0, y - 404, 0, y + 240, '#fff8cd', '#ffbb5c', '#e36338'))
+      for (let j = 0; j < 26; j++) ring(540, y - 28, 369 + j * 9, null, '#ffeeba40', 1)
+      for (let j = 0; j < 4; j++) {
+        let x = -300,
+          bottom = y + 340 + j * 95
+        while (x < w) {
+          const span = 100 + 240 * rnd(),
+            top = bottom - 180 - 285 * rnd()
+          poly([x - span, bottom, x, top, x + span, bottom], grad(x, top, x, bottom, '#562849', '#160f24'))
+          poly(
+            [x - span, bottom, x, top, x - 29, top + 102, x + 3, top + 120, x - 74, top + 146],
+            j === 0 ? '#ffb974' : '#a75448',
+          )
+          x += span * 0.85
+        }
+      }
+      for (let j = 0; j < 180; j++) ring(rnd() * w, y - 500 + rnd() * 900, 0.4 + 2.7 * rnd(), '#ffe596bf')
+    }
+    g.fillStyle = grad(0, y + 120, 0, y + 430, ink + '00', ink)
+    g.fillRect(0, y + 120, w, h - y - 120)
+    for (let j = 0; j < 13000; j++) {
+      g.fillStyle = j % 2 ? '#ffffff0b' : '#00000012'
+      g.fillRect(rnd() * w, rnd() * h, 2, 2)
+    }
+    return hue
+  }
+  function paint(canvas, spec, style, shape, slogan, showScore, hd, clean) {
+    const w = 1080,
+      h = [1440, 1920, 1080][shape],
+      ratio = hd ? 2 : 1
+    canvas.width = w * ratio
+    canvas.height = h * ratio
+    canvas.style.setProperty('--ratio37', w / h)
+    const g = canvas.getContext('2d')
+    g.scale(ratio, ratio)
+    const square = shape === 2,
+      tall = shape === 1
+    const y = clean ? 960 : square ? 436 : tall ? 810 : 590,
+      size = (square ? 435 : tall ? 852 : 704) * (spec.emblem?.level === 4 && !clean ? 0.91 : 1)
+    const accent = scene(g, w, h, y, style)
+    const { path, ring } = pen(g)
+    const ink = '#fbfcff',
+      meta = spec.meta(showScore)
+    const line = (
+      s,
+      x,
+      dy,
+      fs,
+      color = ink,
+      weight = 800,
+      wide = 930,
+      align = 'center',
+      font = '"Microsoft YaHei UI","Microsoft YaHei",sans-serif',
+    ) => {
+      g.save()
+      g.font = weight + ' ' + fs + 'px ' + font
+      g.textAlign = align
+      g.textBaseline = 'middle'
+      g.fillStyle = color
+      g.fillText(String(s), x, dy, wide)
+      g.restore()
+    }
+    if (!clean) {
+      const curtain = g.createLinearGradient(0, 0, 0, tall ? 600 : square ? 308 : 410)
+      curtain.addColorStop(0, '#090b21ac')
+      curtain.addColorStop(0.65, style === 0 ? '#090b212d' : '#090b21bb')
+      curtain.addColorStop(1, '#090b2100')
+      g.fillStyle = curtain
+      g.fillRect(0, 0, w, h)
+      const header = square ? 62 : tall ? 115 : 82
+      line('AI 家教   /   ' + spec.category, 63, header, 32, '#ffffff', 700, 602, 'left')
+      line(meta.tag, 1016, header, 34, accent, 800, 385, 'right', 'Arial,"Microsoft YaHei"')
+      path('M64 ' + (header + 43) + 'H1016', null, '#ffffff55', 2)
+      for (let j = 0; j < 3; j++) {
+        const x = 64 + j * 19
+        path(`M${x} ${header + 51}l9 -17h11l-9 17Z`, accent)
+      }
+      const titleSize = square ? 74 : tall ? 121 : 103,
+        titleY = square ? 178 : tall ? 306 : 216
+      g.save()
+      g.shadowColor = '#00000099'
+      g.shadowBlur = 18
+      g.shadowOffsetY = 6
+      line(meta.title, 540, titleY, titleSize)
+      g.restore()
+    }
+    const focus = y + (square ? 14 : tall ? 6 : 19)
+    if (spec.gallery) {
+      const arr = spec.gallery,
+        N = arr.length,
+        cols = N <= 3 ? N : N <= 6 ? 3 : 4,
+        rows = Math.ceil(N / cols)
+      const span = Math.min(920 / cols, (size * 0.95) / rows),
+        dy = span * 0.98
+      for (let j = 0; j < N; j++) {
+        const r = Math.floor(j / cols),
+          count = Math.min(cols, N - r * cols),
+          x = 540 + ((j % cols) - (count - 1) / 2) * span
+        const cy = focus + (r - (rows - 1) / 2) * dy
+        draw(g, arr[j], x, cy, span * 0.95)
+      }
+    } else {
+      g.save()
+      g.shadowColor = '#050611c4'
+      g.shadowBlur = 32
+      g.shadowOffsetY = 22
+      const stamp = document.createElement('canvas')
+      stamp.width = stamp.height = Math.ceil(size * ratio)
+      draw(stamp.getContext('2d'), spec.emblem, stamp.width / 2, stamp.height / 2, stamp.width)
+      g.drawImage(stamp, 540 - size / 2, focus - size / 2, size, size)
+      g.restore()
+    }
+    if (clean) {
+      canvas.ariaLabel = '纯图壁纸 · ' + meta.title
+      return
+    }
+    const foot = square ? 702 : tall ? 1312 : 1000
+    line(meta.head, 540, foot, square ? 65 : tall ? 113 : 87, accent, 900)
+    line(meta.sub, 540, foot + (square ? 76 : tall ? 125 : 103), square ? 39 : 47, ink, 700)
+    line(meta.info, 540, foot + (square ? 136 : tall ? 211 : 175), square ? 31 : 36, '#d6deee', 500)
+    const bar = h - (square ? 165 : tall ? 282 : 210)
+    path(`M68 ${bar}H1012`, null, accent + '88', 2)
+    for (let x of [68, 1012]) ring(x, bar, 5, accent)
+    line(slogan, 540, bar + (square ? 56 : tall ? 103 : 76), square ? 40 : 51, ink, 700)
+    line(meta.date, 540, h - (square ? 44 : tall ? 77 : 49), square ? 27 : 32, accent, 600)
+    canvas.ariaLabel = [meta.title, meta.head, meta.sub, meta.info, slogan, meta.date].join('，')
+  }
+  function studio(spec) {
+    const d = document.createElement('dialog')
+    d.id = spec.id
+    d.className = 'studio37 box23'
+    d.innerHTML = `<header><h2>${spec.category}</h2><button type="button" data-close>关闭</button></header>
+   <div class="layout37"><div class="stage37"><canvas role="img"></canvas></div>
+   <div class="options37"><b>选择画面</b><div class="style37">${themes.map((name, i) => `<button type="button" data-theme="${i}"><span></span>${name}</button>`).join('')}</div>
+   <b>图片尺寸</b><div class="style37">${['海报 3∶4', '壁纸 9∶16', '方图 1∶1'].map((s, i) => `<button type="button" data-shape="${i}">${s}</button>`).join('')}</div>
+   ${spec.id === 'poster23' ? '<label hidden data-pure><input type="checkbox"> 纯图壁纸，留出锁屏时钟位置</label>' : ''}
+   <div class="quote37"><b>给自己的一句话</b><select aria-label="海报寄语">${spec.lines.map((s) => `<option>${H(s)}</option>`).join('')}<option value="">自己写一句…</option></select>
+   <input hidden maxlength="18" autocomplete="off" type="text" aria-label="自定义寄语" placeholder="限 18 字，勿填个人信息"><small role="note"></small></div>
+   <label><input type="checkbox" data-hd> 高清导出 · 2 倍分辨率</label>
+   ${spec.score ? '<label><input id="reveal23" type="checkbox"> 同时展示两次成绩</label>' : ''}
+   <small>默认不显示姓名、学校、原始成绩和答题内容。图片在本机生成。</small>
+   <div class="row"><button class="green" id="${spec.id === 'poster23' ? 'png23' : 'savePoster23'}">下载海报</button></div>
+   </div></div>`
+    document.body.append(d)
+    d.onclose = () => d.remove()
+    const q = (s) => d.querySelector(s),
+      c = q('canvas')
+    q('[data-close]').onclick = () => d.close()
+    let style = spec.theme || 0,
+      shape = 0
+    const redraw = () => {
+      for (const b of d.querySelectorAll('[data-theme]'))
+        b.setAttribute('aria-pressed', +b.dataset.theme === style)
+      for (const b of d.querySelectorAll('[data-shape]'))
+        b.setAttribute('aria-pressed', +b.dataset.shape === shape)
+      const pure = q('[data-pure]'),
+        bare = shape === 1 && pure?.querySelector('input').checked
+      if (pure) pure.hidden = shape !== 1
+      const field = q('.quote37 input'),
+        choice = q('select').value
+      q('.quote37').hidden = !!bare
+      field.hidden = !!choice
+      const custom = field.value.trim(),
+        safe = choice || guard29.clean(custom)
+      q('.quote37 small').textContent = !choice && custom !== safe ? '已隐藏可能的个人信息，请检查预览。' : ''
+      paint(c, spec, style, shape, safe || spec.lines[0], q('#reveal23')?.checked, q('[data-hd]').checked, bare)
+      q('.row .green').textContent =
+        ['下载海报', '下载壁纸', '下载方图'][shape] + ' · ' + c.width + ' × ' + c.height
+      const msg = q('[role=status]')
+      if (msg) msg.textContent = ''
+    }
+    d.onclick = (e) => {
+      const b = e.target.closest('button')
+      if (!b) return
+      if (b.hasAttribute('data-theme')) {
+        style = +b.dataset.theme
+        redraw()
+      }
+      if (b.hasAttribute('data-shape')) {
+        shape = +b.dataset.shape
+        redraw()
+      }
+    }
+    d.onchange = redraw
+    q('.quote37 input').oninput = redraw
+    const file = 'AI家教-' + spec.category + '-' + spec.meta(false).title
+    report23.share(d, c, file)
+    q('.row .green').onclick = () => download(c, file, q('[role=status]'))
+    redraw()
+    d.showModal()
+  }
+  const earnedLines = [
+    '我的思路，我能讲明白',
+    '这一次，我自己解出来了',
+    '上次卡住的地方，今天走通了',
+    '题目变了，我也能找到办法',
+    '隔了一天，我还记得',
+    '过了一周，我还能独立答对',
+  ]
+  const phrases = ['我能把这一步讲清楚', '再难的题，也有第一步', '换个角度，我再试一次', '今天的我，又向前一步']
+  function poster(i) {
+    const r = list().find((x) => x.i === i)
+    if (!r?.at) return
+    studio({
+      id: 'poster23',
+      category: '勋章海报',
+      emblem: r,
+      theme: [0, 1, 2][(i + 2) % 3],
+      lines: [i < 10 ? '每一步，都值得纪念' : earnedLines[i - 10], ...phrases.slice(1)],
+      meta: () => ({
+        title: r.title,
+        head: r.name,
+        tag: 'NO. ' + String(i + 1).padStart(2, '0'),
+        sub: r.rank + ' · ' + (i < 10 ? '成长纪念' : r.count ? r.count + ' 项独立记录' : '成长纪念'),
+        info: r.desc,
+        date: date(r.at) + '   /   首次解锁',
+      }),
+    })
+  }
+  function collection() {
+    const won = list()
+      .filter((x) => x.at)
+      .sort((a, b) => b.at - a.at)
+    if (!won.length) return
+    studio({
+      id: 'poster23',
+      category: '收藏海报',
+      gallery: won,
+      theme: 2,
+      lines: ['每一枚，都有我的故事', ...phrases.slice(1)],
+      meta: () => ({
+        title: '我的勋章收藏',
+        head: won.length + ' 枚勋章',
+        tag: 'COLLECTION',
+        sub:
+          '学习系列 ' +
+          won.filter((x) => x.i >= 10).length +
+          ' 枚　·　纪念系列 ' +
+          won.filter((x) => x.i < 10).length +
+          ' 枚',
+        info: '最近解锁　' + won[0].name,
+        date: date(Date.now()) + '   /   收藏纪念',
+      }),
+    })
+  }
+  function report(r) {
+    const { row, delta } = r
+    studio({
+      id: 'report23',
+      category: row ? '成绩进步海报' : '学习复盘海报',
+      emblem: { i: row ? 9 : r.ok ? 10 : 0, level: 1 },
+      score: !!row,
+      theme: row ? 1 : 0,
+      lines: ['一步一步，走到今天', ...phrases.slice(1)],
+      meta: (show) =>
+        row
+          ? {
+              title: row.subject + (delta.same ? '成绩进步' : '得分率提升'),
+              tag: 'PROGRESS',
+              head: delta.mark,
+              sub: '与上一次' + row.subject + '考试相比',
+              info: show
+                ? delta.prev.score + ' / ' + delta.prev.max + '　→　' + row.score + ' / ' + row.max
+                : '记录这一次的突破',
+              date: delta.prev.date + '　→　' + row.date,
+            }
+          : {
+              title: r.title,
+              tag: 'REVIEW',
+              head: r.ok ? r.ok + ' 题' : r.total + ' 题',
+              sub: r.ok ? '独立答对' : '学习足迹',
+              info: '打卡 ' + r.days + ' 天　·　学习 ' + r.total + ' 题　·　获得 ' + r.points + ' 星',
+              date: r.a + '　—　' + r.b,
+            },
+    })
+  }
+  function learn(e, count, day) {
+    const i = e.type === 'transfer' ? 13 : e.type === 'review' ? 14 : 11
+    studio({
+      id: 'gain37',
+      category: '进步海报',
+      emblem: { i },
+      lines: phrases.slice(1),
+      meta: () => ({
+        title: '我的学习足迹',
+        tag: 'MILESTONE',
+        head: e.subject + ' · 第 ' + count + ' 次',
+        sub: i === 13 ? '换个条件也会做' : i === 14 ? '复习时自己答出来了' : '这次我自己做到了',
+        info: e.mode === 'student' ? '独立完成 · 学生自评' : '独立完成 · 家长核对',
+        date: day,
+      }),
+    })
+  }
+  return { wall, mount, poster, collection, report, learn, icon, home, list, tiers }
+})()
 const badge23 = (() => {
   const date = (t) => {
     const d = new Date(t)
@@ -4012,7 +4920,7 @@ const badge23 = (() => {
     '#267147',
     '#175678',
   ]
-  function stats() {
+  function stats(onGrant) {
     const bag = get11('medal23'),
       dates = {},
       data = rules.map(([name, desc, unit, max, metric, mark], i) => ({
@@ -4067,7 +4975,7 @@ const badge23 = (() => {
       }
       if (v.retryAt) pending.add(k)
     }
-    const { badges, awards } = reward23.earned29()
+    const { badges, awards } = reward23.earned29(get11('coach29'), onGrant)
     const goals = [
       ['讲得清', '合上讲解，独立说清依据', 'tell', '讲'],
       ['独立过关', '复述后独立通过检测', 'solve', '✓'],
@@ -4090,141 +4998,49 @@ const badge23 = (() => {
     return { data: data.filter((r) => r.i >= 10 || r.at), points, days }
   }
   let toast
-  function notify() {
-    const unlocked = stats().data.filter((x) => x.at && !get11('medal23')['earned' + x.i])
-    if (!unlocked.length) return
+  function notify(event) {
+    const current = medals37.list()
+    const unlocked = current.filter((x) => x.at && !get11('medal23')['earned' + x.i])
+    const upgrades = event
+      ? current.filter(
+          (x) =>
+            x.level > 1 && x.hits.at(-1) === event && medals37.tiers.includes(x.count) && !unlocked.includes(x),
+        )
+      : []
+    if (!unlocked.length && !upgrades.length) return
     for (const b of unlocked) put11('medal23', 'earned' + b.i, b.at)
+    const featured = unlocked[0] || upgrades[0]
     toast?.remove()
     const el = document.createElement('button')
     toast = el
     el.id = 'unlock23'
     el.setAttribute('aria-live', 'polite')
-    el.textContent = '解锁「' + unlocked.map((x) => x.name).join('」「') + '」 · 生成海报 ›'
+    el.innerHTML =
+      '<img alt="" width="62" height="62"><span>' +
+      [...unlocked.map((x) => '解锁「' + x.name + '」'), ...upgrades.map((x) => x.title + '升至' + x.rank)].join(
+        '，',
+      ) +
+      ' · 生成海报 ›</span>'
+    el.querySelector('img').src = medals37.icon(featured)
     el.onclick = () => {
       el.remove()
-      poster(unlocked[0].i)
+      poster(featured.i)
     }
     document.body.append(el)
     setTimeout(() => el.remove(), 6200)
   }
   function practice(k) {} // Legacy medals stay unlocked. Only verified attempts grant new ones.
   function wall() {
-    const { data, points, days } = stats(),
-      n = data.filter((x) => x.at).length
-    const next = data.find((x) => !x.at)
-    return `<div class="row"><h2>成长徽章　${n} / ${data.length}</h2><span>累计 ${points} 星　·　打卡 ${days} 天</span></div>
-   <progress aria-label="已解锁徽章" value="${n}" max="${data.length}"></progress><p>${next ? '可以试试「' + next.name + '」 · ' + next.desc + '。' : '全部徽章已解锁！'}兑换心愿会扣除可用证据星，已获得的徽章永久保留。</p>
-   <div class="gallery23">${data
-     .map(
-       (r) => `<article class="${r.at ? 'won23' : 'locked23'}">
-   <div class="coin23" style="--coin:${r.at ? palette[r.i] : '#87958e'}">${r.mark}</div><div><strong>${r.name}</strong><small>${r.desc}</small>
-   ${r.at ? `<small>${date(r.at)} 解锁</small><button data-medal="${r.i}" onclick="badge23.poster(${r.i})">生成海报</button>` : `<progress max="${r.max}" value="${r.num}" aria-label="${r.name}"></progress><small>${r.num} / ${r.max}　还差 ${r.max - r.num} ${r.unit}</small>`}</div></article>`,
-     )
-     .join('')}</div>`
+    return medals37.wall()
   }
   function poster(i) {
-    const r = stats().data.find((x) => x.i === i)
-    if (!r?.at) return
-    const d = document.createElement('dialog')
-    d.className = 'box23'
-    d.id = 'poster23'
-    d.innerHTML =
-      '<div class="row"><h2>徽章海报</h2><button class="push">关闭</button></div><canvas width="1080" height="1440" role="img"></canvas><div class="row"><small>PNG · 1080 × 1440</small><button id="png23" class="green push">下载海报</button></div>'
-    document.body.append(d)
-    d.querySelector('button').onclick = () => d.close()
-    d.onclose = () => d.remove()
-    const c = d.querySelector('canvas'),
-      g = c.getContext('2d')
-    c.ariaLabel = r.name + '，' + r.desc + '，' + date(r.at) + ' 解锁'
-    const grad = (y, h, ...colors) => {
-      const a = g.createLinearGradient(0, y, 0, h)
-      colors.forEach((s, j) => a.addColorStop(j / (colors.length - 1), s))
-      return a
-    }
-    const path = (p, fill) => {
-      g.fillStyle = fill
-      g.fill(new Path2D(p))
-    }
-    const line = (p, col, w) => {
-      g.strokeStyle = col
-      g.lineWidth = w
-      g.stroke(new Path2D(p))
-    }
-    const dot = (x, y, r, fill) => {
-      g.beginPath()
-      g.arc(x, y, r, 0, Math.PI * 2)
-      g.fillStyle = fill
-      g.fill()
-    }
-    const text = (s, y, size, col, bold = 600) => {
-      g.fillStyle = col
-      g.font = bold + ' ' + size + 'px "Microsoft YaHei",sans-serif'
-      g.textAlign = 'center'
-      g.fillText(s, 540, y, 975)
-    }
-    const gold = grad(400, 800, '#fffacf', '#ebb45e', '#fff3ad', '#c47a29'),
-      ink = '#103e38'
-    g.fillStyle = grad(0, 1080, '#b1ded9', '#f9f1d6', '#ffda9a')
-    g.fillRect(0, 0, 1080, 1440)
-    dot(540, 707, 415, '#fff5d1')
-    for (let j = 0; j < 30; j++) {
-      g.save()
-      g.translate(540, 707)
-      g.rotate((j * Math.PI) / 15)
-      line('M0 -424V-636', '#fff9d944', 3)
-      g.restore()
-    }
-    path('M0 705L165 553 279 700 392 620 650 800 849 520 1080 687V1440H0Z', '#96c3b4')
-    path('M0 848L220 646 373 793 570 686 657 742 787 614 1080 878V1440H0Z', '#579c90')
-    path(
-      'M0 898L220 646 176 747 152 739 131 787 79 785Z M692 710L787 614 877 695 798 662 770 685 771 653Z',
-      '#e7f1cf',
-    )
-    path('M0 774Q241 804 474 963Q803 854 1080 721V1440H0Z', '#26756b')
-    path('M0 918Q282 1008 540 941T1080 869V1440H0Z', grad(887, 1440, '#155649', '#0b332e'))
-    for (let x = 0; x <= 1080; x += 27) {
-      let y = 966 + 33 * Math.sin(x / 183) - x * 0.08,
-        h = 50 + 35 * Math.cos(x * 0.13)
-      path('M' + (x - 26) + ' ' + y + 'l26 -' + h + ' 26 ' + h + 'Z', '#155649')
-    }
-    text('AI 家教    /    成 长 徽 章', 104, 35, ink)
-    text(r.name, 248, 101, ink, 800)
-    path('M318 343H460L628 534H483Z M610 343H762L601 536H449Z', palette[i])
-    line('M347 343L478 498M730 343L592 507', '#ffe494', 10)
-    dot(540, 643, 218, '#092f2c3c')
-    dot(540, 629, 218, gold)
-    dot(540, 629, 198, ink)
-    dot(540, 629, 189, palette[i])
-    g.save()
-    g.translate(540, 629)
-    for (let j = 0; j < 48; j++) {
-      line('M0 -177V-166', '#fbeab6', 4)
-      g.rotate(Math.PI / 24)
-    }
-    g.restore()
-    text('✦', 548, 44, '#ffe294')
-    text(r.mark, 685, 145, '#fff5ce', 800)
-    text('★   ★   ★', 752, 31, '#ffe69d')
-    text('已 解 锁', 1078, 39, '#f5cb83')
-    text(r.desc, 1182, 53, '#fffaf0')
-    line('M403 1254H677', '#89b6a1', 3)
-    text(date(r.at).replaceAll('-', '  /  '), 1346, 42, '#d4eee2', 500)
-    $('png23').onclick = () =>
-      c.toBlob((b) => {
-        if (!b) return tip('生成失败，请重试。')
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(b)
-        a.download = 'AI家教-' + r.name + '-' + date(r.at) + '.png'
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-      }, 'image/png')
-    report23.share(d, c, 'AI家教-' + r.name + '-' + date(r.at))
-    d.showModal()
+    medals37.poster(i)
   }
   function open() {
-    openPath13('wishes')
-    $('medals23').scrollIntoView()
+    if (current13 !== 'wishes') openPath13('wishes')
+    $('medals23')?.scrollIntoView()
   }
+
   return { wall, practice, poster, stats, notify, open }
 })()
 
@@ -5198,130 +6014,9 @@ const report23 = (() => {
       })
   }
   function render(report) {
-    const { row, delta } = report,
-      score = !!row
-    const d = document.createElement('dialog')
-    d.className = 'box23'
-    d.id = 'report23'
-    d.innerHTML = `<div class="row"><h2>${score ? '进步时刻' : '学习报告'}</h2><button class="push">关闭</button></div><div class="print23"><canvas role="img" width="1080" height="1440"></canvas></div>
-   ${score ? '<label><input id="reveal23" type="checkbox"> 在海报上显示两次成绩</label>' : '<small>仅分享学习统计，隐藏姓名、学校、题目和笔记。</small>'}
-   <div class="row"><button class="green push" id="savePoster23">下载海报</button></div>`
-    document.body.append(d)
-    d.showModal()
-    d.querySelector('button').onclick = () => d.close()
-    d.onclose = () => d.remove()
-    const c = d.querySelector('canvas'),
-      g = c.getContext('2d'),
-      file = 'AI家教-' + (score ? row.subject + '进步-' + row.date : '学习报告-' + report.b)
-    const text = (str, x, y, size, color = '#fff9ee', w = 940) => {
-      g.textAlign = 'center'
-      g.fillStyle = color
-      g.font = 'bold ' + size + 'px "Microsoft YaHei",sans-serif'
-      g.fillText(str, x, y, w)
-    }
-    const path = (p, col) => {
-      g.fillStyle = col
-      g.fill(new Path2D(p))
-    }
-    const grad = (x, y, x2, y2, cols) => {
-      const v = g.createLinearGradient(x, y, x2, y2)
-      cols.forEach((c, i) => v.addColorStop(i / (cols.length - 1), c))
-      return v
-    }
-    const peach = '#ffda8c'
-    function paint() {
-      const title = score ? row.subject + (delta.same ? '成绩进步' : '得分率提升') : report.title
-      c.ariaLabel = title + '，' + (score ? delta.mark : cheers(report))
-      g.fillStyle = grad(
-        0,
-        0,
-        0,
-        1440,
-        score ? ['#3a2157', '#814777', '#f58a5e'] : ['#073c43', '#187c77', '#6ccaae'],
-      )
-      g.fillRect(0, 0, 1080, 1440)
-      for (let i = 0; i < 24; i++) {
-        g.save()
-        g.translate(540, 520)
-        g.rotate((i * Math.PI) / 12)
-        path('M0 0L-48 -1040H48Z', '#ffedb512')
-        g.restore()
-      }
-      for (let j = 0; j < 36; j++) {
-        const y = 165 + ((j * 223) % 710),
-          margin = y < 300 || y > 742 ? 36 + ((j * 17) % 75) : 50 + ((j * 41) % 196),
-          x = j % 2 ? margin : 1080 - margin
-        g.save()
-        g.translate(x, y)
-        g.rotate(j * 0.44)
-        g.fillStyle = ['#ffdd8d', '#fe9f62', '#77e6da'][j % 3]
-        g.fillRect(-6, -15, 12, 30)
-        g.restore()
-      }
-      text('AI 家教    ·    成 长 记 录', 540, 110, 37)
-      text(title, 540, 246, 87, peach)
-      const gold = grad(346, 0, 728, 0, ['#dd8426', '#fff5aa', '#ffca4a', '#ffed91', '#eca041'])
-      path(
-        'M410 390H308Q300 571 468 564L457 530Q354 530 350 428H414Z M670 390H772Q780 571 612 564L623 530Q726 530 730 428H666Z',
-        gold,
-      )
-      path('M390 350H690Q685 563 569 593L567 661H622L642 699H438L458 661H513L511 593Q395 559 390 350Z', gold)
-      path('M540 391L559 439L612 443L571 477L584 527L540 499L496 527L509 477L468 443L521 439Z', '#b5682a')
-      text(
-        score ? delta.mark : report.ok > 0 ? report.ok + ' 题' : report.days + ' 天',
-        540,
-        885,
-        score && !delta.same ? 110 : 151,
-      )
-      text(
-        score ? '和上一次' + row.subject + '考试相比' : report.ok > 0 ? '独立答对' : '坚持打卡',
-        540,
-        970,
-        44,
-        peach,
-      )
-      g.beginPath()
-      g.roundRect(58, 1042, 964, 316, 44)
-      g.fillStyle = '#fff7e9'
-      g.fill()
-      const ink = '#263c3b'
-      if (score) {
-        const before = delta.prev
-        text(before.date + '    →    ' + row.date, 540, 1125, 42, ink)
-        const s = (r) => r.score + ' / ' + r.max
-        text(
-          $('reveal23').checked ? s(before) + '    →    ' + s(row) : '这次进步，值得好好庆祝！',
-          540,
-          1234,
-          58,
-          ink,
-        )
-        text('给自己说一句，做得好！', 540, 1310, 36, '#925338')
-      } else {
-        text(report.a + '    —    ' + report.b, 540, 1117, 39, ink)
-        text(
-          '打卡 ' + report.days + ' 天     学习 ' + report.total + ' 题     获得 ' + report.points + ' 星',
-          540,
-          1220,
-          47,
-          ink,
-        )
-        text(cheers(report), 540, 1312, 39, '#176453')
-      }
-    }
-    paint()
-    if (score) {
-      $('reveal23').onchange = paint
-      celebrate(d.querySelector('.print23'))
-    }
-    $('savePoster23').onclick = () => {
-      const a = document.createElement('a')
-      a.href = c.toDataURL('image/png')
-      a.download = file + '.png'
-      a.click()
-    }
-    share(d, c, file)
+    medals37.report(report)
   }
+
   function review(data) {
     const points = reward23
       .account()
@@ -8000,7 +8695,13 @@ const skills25 = (() => {
     ['巩固与复习', '读懂文言文', '对照原文和译文，练习重点字词。', 'classical', '古文'],
     ['记录与鼓励', '生成学习报告', '按周、月或学期复盘，下载报告。', 'review', '周报 月报'],
     ['记录与鼓励', '记录考试进步', '录入成绩，对比同科考试并生成海报。', 'scores', '成绩单'],
-    ['记录与鼓励', '制作徽章海报', '打开一枚已解锁的徽章，保存海报。', 'wishes', '打卡 兑换'],
+    [
+      '记录与鼓励',
+      '制作勋章海报',
+      '佩戴已解锁的勋章，制作收藏海报或手机壁纸。',
+      'wishes',
+      '打卡 兑换 收藏 纪念 壁纸 徽章',
+    ],
   ].map(([group, name, desc, key, words], i) => ({ group, name, desc, key, words, i }))
   const groups = [...new Set(entries.map((x) => x.group))]
   const match = (x, m) => [x.group, x.name, x.desc, x.words].join(' ').toLowerCase().includes(m)
@@ -8224,11 +8925,11 @@ const portal25 = (() => {
       'overview25',
       `<section class="page25" id="dash25">
 
-     <div class="title25"><div><h1>学习概览</h1><p>${hi}<span id="hello25"></span>　·　${design35.dateLabel()}</p>
+     <div class="title25"><div><h1>学习概览</h1><p>${hi}<span id="hello25"></span>　·　${design35.dateLabel()}${medals37.home()}</p>
        <p>${feedback}</p>${review23.home()}</div>
        <div class="row">${nav('papers', '＋ 导入试卷', 'green')}${nav('questions', '导入试题')}${recent >= 0 ? `<button onclick="resumeOld(${recent})">继续讲题</button>` : nav('tonight', '进入讲题')}</div>
      </div>
-     <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日练习', checked ? '累计打卡 ' + badge23.stats().days + ' 天' : '今日暂无学习记录')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚徽章' : '独立复述可获徽章')}</div>
+     <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日练习', checked ? '累计打卡 ' + badge23.stats().days + ' 天' : '今日暂无学习记录')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚勋章' : '独立复述可获徽章')}</div>
      ${coach29.home()}
     <div class="appNav34">${nav('library34', '教材库')}${nav('topics34', '考点动画')}${nav('papers34', '试题讲解')}${nav('videos', '本机视频')}</div>
     ${design35.activity()}
@@ -12803,7 +13504,7 @@ const coach29 = (() => {
         st.openHint29 = 0
         st.support29 = e.level29
       }
-      badge23.notify()
+      badge23.notify(e)
     }
     if (grade && step.type !== 'tell' && guard29.saved()) {
       const updated = build().index.get(c.id)
@@ -12865,7 +13566,7 @@ const coach29 = (() => {
    }${rows.length ? '本课核对 ' + rows.length + ' 次，独立完成 ' + rows.filter((x) => x.grade === 'ok').length + ' 次。' : '本次仅学习材料，未计入独立完成。'}${used.when ? '下次复习 ' + esc(used.when) + '。' : ''}</p>
    ${pace30().finish ? `<p>${esc(pace30().finish)} · ${esc({ 我来说收获: '请用一句话说出你这次用到的方法。', 明天再试: '明天先不看讲解，再回忆今天这一步。', 留一个问题: '还有哪一步想下次问一问？' }[pace30().finish])}</p>` : ''}
    ${next ? `<p>明日建议　${esc(display(next.c))} · ${esc(next.kind)}</p>` : ''}
-   <div class="row">${btn('lessonReport', '查看本课原答', result.uid)}${btn('route', '成长记录', 'wishes')}${btn('route', parent() ? '明日备课' : '明日计划', 'prep29')}${last?.grade === 'ok' ? btn('poster', '生成进步海报', last.id, true) : ''}${btn('dismiss', '收起')}</div></section>`
+   <div class="row">${btn('lessonReport', '查看本课原答', result.uid)}${btn('route', '成长记录', 'wishes')}${btn('route', parent() ? '明日备课' : '明日计划', 'prep29')}${qualified37(last) ? btn('poster', '生成进步海报', posterKey37(last), true) : ''}${btn('dismiss', '收起')}</div></section>`
   }
   function resourceBtns(c) {
     if (guard29.visitor) return ''
@@ -13095,7 +13796,7 @@ const coach29 = (() => {
     const tests = graded.filter((x) => ['test', 'review', 'transfer'].includes(x.type))
     const independent = (e) => e.grade === 'ok' && !e.help && !e.level29
     const over = graded.filter((x) => x.confidence === '高' && !independent(x))
-    const gain = graded.filter((x) => independent(x) && ['transfer', 'review', 'test'].includes(x.type))
+    const gain = graded.filter(qualified37)
     const subjectList = [...new Set(graded.map((x) => x.subject))]
     const recent = log23.rows().filter((x) => x.date >= from && x.date <= day() && (!topic || x.subject === topic))
     const activity = `<h2>原答与依据 · ${rows.length} 条</h2>${rows.map(evidence).join('') || '<p>这个时段没有分步作答。试试「今日学习」，或选择其他日期范围。</p>'}`
@@ -13104,7 +13805,7 @@ const coach29 = (() => {
    <div id="reportBody29">${design35.report(graded, independent)}<section class="prime29"><small>${detail ? '本课' : from + ' 至 ' + day()} · ${parent() ? '家长版' : '学生版'}</small>
    <h2>${parent() ? '本次辅导重点' : '我这次做到了什么'}</h2>
    <p>共练 ${unique.size} 项，检测和复测中独立完成 ${tests.filter(independent).length} / ${tests.length} 次。复述单列 ${graded.filter((x) => x.type === 'tell').length} 次。</p>
-   ${gain.length ? `<p>${esc(feedback(d.index.get(gain[0].id) || { title: gain[0].title }, gain[0]))}</p>${btn('poster', '分享进步海报', gain[0].id)}` : '<p>可以先从一次不看提示的复述开始。</p>'}
+   ${gain.length ? `<p>${esc(feedback(d.index.get(gain[0].id) || { title: gain[0].title }, gain[0]))}</p>${btn('poster', '分享进步海报', posterKey37(gain[0]))}` : '<p>可以先从一次不看提示的复述开始。</p>'}
    ${over.length ? `<p>有 ${over.length} 次答题前很有把握，核对后还需要帮助。下次先说依据，再下结论。</p>` : ''}
    <small>独立完成按无提示的核对结果统计，含学生自评。正式掌握另按学科规则核实。同一材料只算一项。掌握程度按历次记录判断。仅打开页面不会计入独立完成。</small></section>
    ${subjectList
@@ -13259,52 +13960,17 @@ const coach29 = (() => {
          : '<p>日程由家长安排，也可以从今日学习开始。</p>'
      }`
   }
+  const posterKey37 = (e) => 'ev:' + e.uid + ':' + e.seq
+  const qualified37 = (x) => x && pass31(x) && x.answer?.trim() && ['test', 'transfer', 'review'].includes(x.type)
   function poster(id) {
-    const e = attempts()
-      .reverse()
-      .find((x) => x.id === id && x.grade === 'ok' && x.type !== 'tell' && (!detail || x.uid === detail))
+    const list = attempts().filter(qualified37)
+    const e = list.find((x) => posterKey37(x) === id)
     if (!e) return announce('有独立完成的检测记录后就可以生成海报。')
-    const canvas = document.createElement('canvas'),
-      g = canvas.getContext('2d')
-    canvas.width = 900
-    canvas.height = 1140
-    const ink = '#124f44',
-      gold = '#f4cf74'
-    g.fillStyle = ink
-    g.fillRect(0, 0, 900, 1140)
-    g.strokeStyle = gold
-    g.lineWidth = 2
-    g.strokeRect(42, 42, 816, 1056)
-    g.textAlign = 'center'
-    function draw(t, y, n, color = '#fff9eb') {
-      g.fillStyle = color
-      g.font = 'bold ' + n + 'px "Microsoft YaHei", sans-serif'
-      g.fillText(t, 450, y, 740)
-    }
-    const count = attempts().filter(
-      (x) => x.ts <= e.ts && x.grade === 'ok' && x.type !== 'tell' && x.subject === e.subject,
-    ).length
-    draw('我的学习足迹', 162, 42, gold)
-    draw(e.subject + ' · 第 ' + count + ' 次独立完成', 325, 55)
-    draw(
-      e.type === 'transfer' ? '换个条件也会做' : e.type === 'review' ? '复习时自己答出来了' : '这次我自己做到了',
-      560,
-      70,
-      gold,
+    medals37.learn(
+      e,
+      list.slice(0, list.indexOf(e) + 1).filter((x) => x.subject === e.subject).length,
+      day(0, e.ts),
     )
-    draw('每一次认真思考，都值得被看见。', 735, 36)
-    draw(day(0, e.ts), 972, 34, gold)
-    const d = document.createElement('dialog')
-    d.className = 'box23'
-    d.innerHTML =
-      '<h2>进步海报</h2><div class="row"><button>关闭</button><a download="我的学习足迹.png">保存图片</a></div>'
-    canvas.style.cssText = 'max-height:60vh;max-width:100%;display:block;margin:16px auto'
-    d.querySelector('a').href = canvas.toDataURL()
-    d.querySelector('button').onclick = () => d.close()
-    d.onclose = () => d.remove()
-    d.append(canvas)
-    document.body.append(d)
-    d.showModal()
   }
 
   function show(key) {
