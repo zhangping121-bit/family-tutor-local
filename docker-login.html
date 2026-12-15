@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家庭登录 · AI 家教</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f7f5;color:#12392f;font:16px/1.65 "Microsoft Yahei",sans-serif}
+main {width:min(440px,92vw);background:white;border:1px solid #d8e5de;border-radius:16px;padding:clamp(22px,6vw,42px);box-shadow:0 12px 36px #12392f09}
+strong {display:flex;align-items:center;gap:9px;font-size:20px}
+h1 {font-size:27px;margin:28px 0 18px}
+input,button {font:inherit;width:100%;padding:10px 12px;border-radius:8px}
+input {border:1px solid #9eb7af;margin-top:6px}
+button {background:#09634e;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover {background:#064d3c}
+[role=alert] {color:#aa3516;font-size:14px;min-height:1.65em;margin:5px 0}
+p {margin:18px 0 0;color:#516c64;font-size:14px}
+</style>
+</head>
+<body><main>
+<strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="5" r="4" fill="#efaa50"/><path d="M2 9Q9 9 15 14V30Q9 25 2 25Z" fill="#0a634f"/><path d="M30 9Q23 9 17 14V30Q23 25 30 25Z" fill="#4b9881"/></svg>AI 家教</strong>
+<h1>进入家庭学习空间</h1>
+<form id="family-login" method="post" action="/login">
+<label>家庭密码<input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+<div role="alert"><!--feedback--></div>
+<button type="submit">登录</button>
+</form>
+<p>请向管理这台设备的家人获取密码。登录后可以查看和修改这家人的学习记录。使用共用设备时，记得在「账号与显示」中退出登录。</p>
+</main></body></html>

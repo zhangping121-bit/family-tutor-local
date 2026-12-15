@@ -576,13 +576,22 @@ const agent23 = {
     ui11(
       'agentPage23',
       `<h1>AI 连接</h1><section class=paper11><h2>本机模型</h2><p>可选。先在本机启动兼容 OpenAI 的模型服务。连接后会把待备课的题目和参考答案交给该服务，请使用可信的本地离线模型。</p>
- <p>127.0.0.1 · /v1/chat/completions</p>
+ <p id=modelTarget>127.0.0.1 · /v1/chat/completions</p>
  <form id=connectModel><div class=row><label>端口 <input type=number required min=1024 max=65535 id=localPort></label>
  <label>模型名称 <input id=localName required maxlength=160></label><button class=green>测试并连接</button>
  <button type=button id=disconnect>断开</button></div><p role=status id=modelStatus></p></form></section>`,
     )
     const config = await api('model')
     if (!$('connectModel')) return
+    if (document.documentElement.dataset.container) {
+      $('modelTarget').previousElementSibling.textContent =
+        '可选。管理员指定模型服务地址后，填写模型名再连接。连接后会将待备课的题干和答案交给该服务。'
+      $('modelTarget').textContent = config.host
+        ? config.host + ':' + config.port + ' · /v1/chat/completions'
+        : '暂未启用。请在 Docker 配置中设置 TUTOR_MODEL_HOST 和 TUTOR_MODEL_PORT。'
+      $('localPort').readOnly = true
+      $('connectModel').querySelector('button.green').disabled = !config.host
+    }
     $('localPort').value = config.port
     $('localName').value = config.name
     const save = async (name) => {

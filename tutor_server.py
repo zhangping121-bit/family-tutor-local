@@ -14,10 +14,17 @@ RELEASES=json.loads((ROOT/'releases.json').read_text(encoding='utf-8-sig'))
 VERSION=RELEASES[0]['version']
 BASE=ROOT
 DATA=Path(os.getenv('TUTOR_DATA',Path.home()/'.family-tutor-local'))
+container=None
+in_container=os.getenv('TUTOR_CONTAINER')=='1' and not getattr(sys,'frozen',False)
+if in_container:
+ os.umask(0o077)
 DATA.mkdir(exist_ok=True,parents=True)
+if in_container:
+ import docker_access
+ container=docker_access.Access()
 DB=DATA/'家庭辅导.sqlite3'
 PORT=int(os.getenv('TUTOR_PORT','17933'))
-ORIGIN=f'http://127.0.0.1:{PORT}'
+ORIGIN=container.origin if container else f'http://127.0.0.1:{PORT}'
 def j(d):return json.dumps(d,ensure_ascii=False,separators=(',',':'))
 def h(b):return hashlib.sha256(b).hexdigest()
 def con():
@@ -35,8 +42,8 @@ with closing(con()) as c:
  create table if not exists history(seq integer primary key,book text,num int,kind text,ts real);
  update tasks set state='wait' where state='busy';""");c.commit()
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1'])
-EXTRAS=os.getenv('TUTOR_EXTRAS')=='1' and not getattr(sys,'frozen',False)
+app.add_middleware(TrustedHostMiddleware,allowed_hosts=[container.host if container else '127.0.0.1'])
+EXTRAS=not container and os.getenv('TUTOR_EXTRAS')=='1' and not getattr(sys,'frozen',False)
 if EXTRAS:
  from extensions import app as extensions_app
  app.mount('/extras',extensions_app)
@@ -45,12 +52,27 @@ def extensions_js():
  return FileResponse(ROOT/'extensions.js',media_type='text/javascript') if EXTRAS else Response('',media_type='text/javascript')
 @app.middleware('http')
 async def safe(req:Request,nxt):
- if req.headers.get('host')!=ORIGIN.split('//')[1] or (req.method!='GET' and req.url.path!='/extras/stdio' and (req.headers.get('origin')!=ORIGIN or req.headers.get('x-tutor')!='local')):return Response(status_code=403)
+ if req.headers.getlist('host') != [ORIGIN.split('//')[1]]:
+  return Response(status_code=403)
+ if req.method!='GET' and not (EXTRAS and req.url.path=='/extras/stdio'):
+  if req.headers.getlist('origin') != [ORIGIN]:
+   return Response(status_code=403)
+  if not (container and req.url.path=='/login') and req.headers.get('x-tutor')!='local':
+   return Response(status_code=403)
  if req.headers.get('sec-fetch-site')=='cross-site' and req.url.path!='/':return Response(status_code=403)
- r=await nxt(req);r.headers['X-Content-Type-Options']='nosniff';r.headers['X-Frame-Options']='SAMEORIGIN';r.headers['Cache-Control']='no-store'
+ r=await container.check(req) if container else None
+ if r is None:r=await nxt(req)
+ r.headers['X-Content-Type-Options']='nosniff';r.headers['X-Frame-Options']='SAMEORIGIN';r.headers['Cache-Control']='no-store'
+ if container:
+  r.headers['Referrer-Policy']='same-origin'
+  r.headers['Cross-Origin-Resource-Policy']='same-origin'
  return r
 @app.get('/')
-def main():return FileResponse(ROOT/'workbench.html')
+def main():
+ if container:
+  html=(ROOT/'workbench.html').read_text('utf8').replace('<html lang="zh-CN"', '<html lang="zh-CN" data-container="true"',1)
+  return Response(html,media_type='text/html')
+ return FileResponse(ROOT/'workbench.html')
 @app.get('/simple')
 def simple():return FileResponse(ROOT/'classroom.html')
 @app.get('/hub.css')
@@ -138,6 +160,7 @@ def backup():
 parse_lock=threading.Lock();ocr=None
 def read_ocr(im):
  global ocr
+ if container:return docker_access.recognize(im)
  if sys.platform=='win32':
   try:
    import windows_ocr,asyncio
@@ -408,7 +431,7 @@ def prepare():
   worker_thread.start()
  wake.set()
 
-local_model=workspace.install(app,ROOT,DATA,require_space,PORT,prepare)
+local_model=workspace.install(app,ROOT,DATA,require_space,PORT,prepare,container)
 if __name__=='__main__':
  if use_gguf or local_model['name']:prepare()
- uvicorn.run(app,host='127.0.0.1',port=PORT,log_level='warning',access_log=False)
+ uvicorn.run(app,host='0.0.0.0' if container else '127.0.0.1',proxy_headers=False,port=PORT,log_level='warning',access_log=False)

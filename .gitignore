@@ -39,3 +39,17 @@
 !installer.iss
 !test_workspace.py
 !requirements-windows.txt
+
+# Container deployment
+!docker_access.py
+!docker-login.html
+!Dockerfile
+!.dockerignore
+!compose.yaml
+!test_docker.py
+!.github/workflows/docker.yml
+!.github/
+!.github/workflows/
+!DOCKER.md
+!install-docker.sh
+!install-docker.ps1

@@ -1,0 +1,21 @@
+# Only the web app and its runtime manifest can enter the build context.
+**
+!classroom.html
+!hub.css
+!hub.js
+!study.js
+!review.js
+!review.css
+!releases.json
+!workbench.html
+!workbench.js
+!materials.js
+!tutor_server.py
+!review.py
+!study.py
+!workspace.py
+!knowledge.py
+!docker_access.py
+!docker-login.html
+!requirements.txt
+!LICENSE

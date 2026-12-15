@@ -1,0 +1,27 @@
+name: family-tutor
+services:
+  tutor:
+    image: ghcr.io/zhangping121-bit/family-tutor-local:2.3.0
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${TUTOR_PORT:-17933}:17933"
+    environment:
+      TUTOR_ORIGIN: "${TUTOR_ORIGIN:-http://127.0.0.1:${TUTOR_PORT:-17933}}"
+      TUTOR_MODEL_HOST: "${TUTOR_MODEL_HOST:-}"
+      TUTOR_MODEL_PORT: "${TUTOR_MODEL_PORT:-11434}"
+      TZ: "${TZ:-Asia/Shanghai}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=512m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - family-data:/data
+      - tutor-ocr:/opt/tutor-ocr
+volumes:
+  family-data:
+  tutor-ocr:

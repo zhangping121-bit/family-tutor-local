@@ -5492,6 +5492,7 @@ const recorder23 = (() => {
     return d
   }
   async function speech() {
+    if (document.documentElement.dataset.container) return tip('容器版请使用设备输入法的语音听写。')
     const field = valid(target) && target.getClientRects().length ? target : null
     const d = make(
       'speech23',
@@ -7806,7 +7807,7 @@ const pupil27 = (() => {
          <div class="facts27">${facts.map(([n, t]) => `<div><strong>${n}</strong>${t}</div>`).join('')}</div>
          <div class="links27"><button data-path="records">学习记录</button><button data-path="wishes">证据星与徽章</button><button data-path="scores">各科成绩</button><button data-path="calendar">学习日历</button></div>
          ${scores[0] ? `<p>最近成绩　${H(scores[0].date)} · ${H(scores[0].subject)}　${H(scores[0].score)} / ${H(scores[0].max)}</p>` : ''}
-         <footer><small>当前家庭档案 · 仅本机保存</small>${pupil ? '' : `<button class="green" data-edit>${r.name ? '编辑档案' : '创建档案'}</button>`}</footer>`)
+         <footer><small>当前家庭档案 · ${document.documentElement.dataset.container ? '家庭服务器保存' : '仅本机保存'}</small>${pupil ? '' : `<button class="green" data-edit>${r.name ? '编辑档案' : '创建档案'}</button>`}</footer>`)
       d.querySelector('[data-close]').onclick = () => d.close()
       if (!edit) {
         if (!pupil) d.querySelector('[data-edit]').onclick = () => draw(true)
@@ -8839,7 +8840,7 @@ const portal25 = (() => {
         headers: { 'Content-Type': 'application/json', 'X-Tutor': 'local' },
         body: '{"action":"status"}',
         signal: AbortSignal.timeout(2600),
-        credentials: 'omit',
+        credentials: 'same-origin',
         redirect: 'error',
       })
       const state = await r.json()
@@ -9391,7 +9392,8 @@ const settings25 = (() => {
         '浏览器采集接口',
         'hardware',
       ],
-      ['中文听写', !!navigator.mediaDevices, '需要 Windows 中文语音识别组件', 'hardware'],
+      ['中文听写', !document.documentElement.dataset.container && !!navigator.mediaDevices,
+        document.documentElement.dataset.container ? '请使用设备输入法' : '需要 Windows 中文语音识别组件', 'hardware'],
       ['本机模型', !!h.model, h.model || '可选，未连接也能使用引导卡', 'agents'],
       ['学生登录', !!crypto.subtle, '本机登录码校验'],
       ['IMA 知识库', ima, ima === null ? '未连接' : ima ? '已配置，实际读取需授权有效' : '待授权', 'ima'],
@@ -9481,13 +9483,17 @@ const settings25 = (() => {
       'beforeend',
       '<section class="paper11"><h2>程序与数据</h2><div class="row"><a href="/simple" target="_blank" rel="noopener">旧版积分与心愿</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">检查更新</a><button id="quitApp">退出程序</button></div><small>应用内备份含试卷、文字材料和进度。媒体副本请另行复制“我的资料”文件夹。</small></section>',
     )
+    const hosted = document.documentElement.dataset.container
+    if (hosted) $('quitApp').textContent = '退出家庭登录'
     $('quitApp').onclick = async () => {
-      if (!confirm('保存并停止服务？重新打开请使用桌面快捷方式。')) return
+      if (!confirm(hosted ? '退出当前浏览器的家庭登录？其他设备可以继续使用。' : '保存并停止服务？重新打开请使用桌面快捷方式。')) return
       await save()
       try {
         await api('quit', {})
+        if (hosted) return location.replace('/')
         document.body.innerHTML = '<main><h2>已退出 AI家教</h2>可以关闭此页面。</main>'
       } catch {
+        if (hosted) return location.replace('/')
         tip('源码启动时请在终端按 Ctrl+C 停止服务。')
       }
     }
@@ -9617,7 +9623,7 @@ const guard29 = (() => {
       'consent29',
       `<h2>学习记录怎么保存</h2>
    <p>本次学习可以不留档。选择临时学习，分步作答和记忆卡只在当前页面使用，刷新即清除，不写入星星、错题本或日历。</p>
-   <p>监护人同意后，本机保存学习者代号、题目、回答、提示级别、核对结果、复习安排和体验选项，以及视频进度、收藏、笔记和动画浏览记录，供家长和学生复查。课程库备份也包含这些记录。</p>
+   <p>监护人同意后，${document.documentElement.dataset.container ? '家庭服务器' : '本机'}保存学习者代号、题目、回答、提示级别、核对结果、复习安排和体验选项，以及视频进度、收藏、笔记和动画浏览记录，供家长和学生复查。课程库备份也包含这些记录。</p>
    <p>请勿填写姓名、学校、住址、具体成绩或排名。只记录体验类型和希望家长注意的事项。原有档案、讲题与其他功能仍按原方式保存。</p>
    <div class="row"><button data-temp>仅本次学习</button>${student24.active() ? '' : `<button data-save class="green">我是监护人，同意本机留档</button>${saved() ? '<button data-off>撤回以后留档</button>' : ''}`}<button data-close>取消</button></div>`,
     )
@@ -16223,7 +16229,7 @@ async function init5() {
   } catch (e) {
     console.error(e)
     $('root').innerHTML =
-      '<section id=boot13 role=alert><h2>暂时无法打开 AI家教</h2><p>请双击桌面「AI家教」启动本机服务，再点重试。</p><button onclick="location.reload()">重新连接</button></section>'
+      '<section id=boot13 role=alert><h2>暂时无法打开 AI家教</h2><p>请检查服务是否已启动，必要时重新登录，再点重试。</p><button onclick="location.reload()">重新连接</button></section>'
   }
 }
 function openIma22(keyword = '', standalone = false) {
@@ -16233,7 +16239,7 @@ function openIma22(keyword = '', standalone = false) {
   d.id = 'ima22'
   d.setAttribute('aria-labelledby', 'imaTitle22')
   d.innerHTML = `<div class="imaHead22"><h2 id="imaTitle22">腾讯 IMA 知识库</h2><button type="button" id="imaClose22" autofocus>关闭</button></div>
-   <section><p class="note22">按知识点查资料。点「搜索」才会向腾讯 IMA 提交下方关键词，试卷和学习记录留在本机。</p>
+   <section><p class="note22">按知识点查资料。点「搜索」才会向腾讯 IMA 提交下方关键词，试卷和学习记录不会发送给 IMA。</p>
    <p role="status" id="imaMessage22">检查本机连接…</p>
    <form id="imaAuth22" hidden autocomplete="off">
      <p>在<a href="https://ima.qq.com/agent-interface" target="_blank" rel="noreferrer noopener">腾讯 IMA 授权页 ↗</a>登录，将两项凭据填在这里。验证通过后由当前 Windows 账户加密保存在这台电脑。</p>
@@ -16314,7 +16320,7 @@ function openIma22(keyword = '', standalone = false) {
       headers: { 'Content-Type': 'application/json', 'X-Tutor': 'local' },
       body: JSON.stringify({ action, ...body }),
       signal: current.signal,
-      credentials: 'omit',
+      credentials: 'same-origin',
       redirect: 'error',
       cache: 'no-store',
     })
@@ -16452,6 +16458,11 @@ function openIma22(keyword = '', standalone = false) {
   if (!standalone) d.showModal()
   request('status', {}, (res) => {
     mode(res.configured)
+    if (res.managed) {
+      auth.hidden = change.hidden = get('#imaForget22').hidden = true
+      message(linked ? '由家庭服务器管理凭据。点击「加载知识库」开始查找。' : '请由管理员按 Docker 说明挂载 IMA 密钥文件。')
+      return
+    }
     message(linked ? '已保存连接，点击「加载知识库」开始查找。' : '首次使用，请连接你的 IMA 账户。')
   })
 }

@@ -1,0 +1,101 @@
+name: Docker
+on:
+  push:
+    branches: [codex/docker-v2.3.0]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/zhangping121-bit/family-tutor-local
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: tutorci-${{ github.run_id }}
+      TUTOR_PORT: "17985"
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check version and access controls
+        run: |
+          python -m pip install -q -r requirements.txt httpx
+          python test_docker.py
+          version=$(python -c "import json; print(json.load(open('releases.json'))[0]['version'][1:])")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          test "$(docker compose config --images)" = "$IMAGE:$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build clean image
+        run: |
+          docker build --label org.opencontainers.image.revision="$GITHUB_SHA" -t "$IMAGE:$VERSION" .
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE:$VERSION")" = "$ARCH"
+          docker run --rm "$IMAGE:$VERSION" sh -ec '
+            test -z "$(find /app /data /opt/tutor-ocr -type f | grep -Eiv "\.(py|html|js|css|txt)$|/LICENSE$|/releases.json$")"
+            test -z "$(find /usr/local -iname "*.onnx" -o -iname "*.gguf")"'
+      - name: Check login, documents, persistence and optional OCR
+        run: python test_docker.py --container
+      - name: Container diagnostics
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Remove disposable test volumes
+        if: always()
+        run: docker compose down -v
+      - name: Export tested image
+        if: github.ref_type == 'tag'
+        run: |
+          docker image save "$IMAGE:$VERSION" | gzip -1 > "FamilyTutor-linux-$ARCH.tar.gz"
+          sha256sum "FamilyTutor-linux-$ARCH.tar.gz" > "FamilyTutor-linux-$ARCH.sha256"
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: docker-${{ matrix.arch }}
+          path: FamilyTutor-linux-*
+          compression-level: 0
+          retention-days: 3
+  publish:
+    needs: test
+    if: github.ref_type == 'tag' && github.repository == 'zhangping121-bit/family-tutor-local'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      packages: write
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: docker-*
+          merge-multiple: true
+      - name: Publish multi-platform image and attach offline archives to release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          sha256sum --check FamilyTutor-linux-*.sha256
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for arch in amd64 arm64; do
+            docker load -i "FamilyTutor-linux-$arch.tar.gz"
+            docker tag "$IMAGE:$version" "$IMAGE:$version-$arch"
+            docker push "$IMAGE:$version-$arch"
+          done
+          docker buildx imagetools create -t "$IMAGE:$version" "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+          if ! gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME"
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber FamilyTutor-linux-*

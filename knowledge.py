@@ -89,9 +89,21 @@ def field(payload,key,size,empty=False):
     return val.strip()
 
 
-def dispatch(p):
+def dispatch(p, secret=None):
     action=field(p,'action',20)
-    if action=='status':
+    if secret is not None:
+        if action=='status':
+            return {'configured':secret.is_file(), 'managed':True}
+        if action in ('connect','clear'):
+            raise Problem('Docker 版由管理员挂载或移除 IMA 密钥文件。')
+        try:
+            config=json.loads(secret.read_text(encoding='utf-8-sig'))
+            pair=field(config,'client',256),field(config,'key',2048)
+            if not all(re.fullmatch(r'[!-~]+',s) for s in pair):
+                raise ValueError()
+        except (OSError,ValueError,AttributeError,Problem) as exc:
+            raise Problem('请检查管理员挂载的 IMA 密钥文件。') from exc
+    elif action=='status':
         return {'configured':CONFIG.is_file()}
     if action=='clear':
         with LOCK:
@@ -101,7 +113,7 @@ def dispatch(p):
         pair=field(p,'client',256),field(p,'key',2048)
         if not all(re.fullmatch(r'[!-~]+',s) for s in pair):
             raise Problem('请检查凭据中是否有空格或额外字符。')
-    else:
+    elif secret is None:
         pair=credentials()
         if not pair:
             raise Problem('请先连接腾讯 IMA。')

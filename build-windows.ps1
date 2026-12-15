@@ -4,7 +4,7 @@ Set-Location -LiteralPath $PSScriptRoot
 $files='classroom.html','hub.css','hub.js','study.js','review.js','review.css','releases.json','workbench.html','workbench.js','materials.js'
 $arguments=@('--clean','--noconfirm','--onedir','--windowed','--icon','NONE','--name','FamilyTutor','--collect-submodules','uvicorn','--collect-submodules','winrt')
 foreach($file in $files){$arguments+='--add-data'; $arguments+=($file+';.')}
-foreach($module in 'numpy','onnxruntime','pymupdf4llm','pymupdf.layout','rapidocr','llama_cpp','pytest','playwright'){$arguments+='--exclude-module';$arguments+=$module}
+foreach($module in 'numpy','onnxruntime','pymupdf4llm','pymupdf.layout','rapidocr','docker_access','llama_cpp','pytest','playwright'){$arguments+='--exclude-module';$arguments+=$module}
 & $Python -m PyInstaller @arguments portable.py
 if($LASTEXITCODE){throw 'PyInstaller failed'}
 Copy-Item LICENSE,START-HERE.txt -Destination dist/FamilyTutor

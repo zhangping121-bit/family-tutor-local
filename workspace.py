@@ -23,7 +23,7 @@ lock = threading.Lock()
 
 
 def text_font():
-    for name in ('msyh.ttc','simhei.ttf','simsun.ttc','PingFang.ttc','NotoSansCJK-Regular.ttc'):
+    for name in ('msyh.ttc','simhei.ttf','simsun.ttc','PingFang.ttc','NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'):
         try:
             return ImageFont.truetype(name,25)
         except OSError:
@@ -34,7 +34,10 @@ def text_font():
 def chat(config, prompt, message, structured=False):
     if not config.get('name'):
         raise HTTPException(422,'请先在设置中连接本机模型。')
-    conn = http.client.HTTPConnection('127.0.0.1',config['port'],timeout=150)
+    host = config.get('host', '127.0.0.1')
+    if not host:
+        raise HTTPException(422,'请先在 Docker 配置中指定家庭模型服务。')
+    conn = http.client.HTTPConnection(host,config['port'],timeout=150)
     body = {'model':config['name'], 'temperature':.15, 'max_tokens':1800,
             'messages':[{'role':'system','content':prompt},
                         {'role':'user','content':message}]}
@@ -53,11 +56,18 @@ def chat(config, prompt, message, structured=False):
         conn.close()
 
 
-def install(app, root, data, room, port, prepare):
+def install(app, root, data, room, port, prepare, container=None):
     folder = data/'我的资料'
     folder.mkdir(exist_ok=True)
-    path = data/'local-model.json'
+    path = data / ('container-model.json' if container else 'local-model.json')
     config = json.loads(path.read_text('utf-8')) if path.exists() else {'name':'','port':11434}
+
+    if container:
+        # Never inherit a saved model name when an operator changes the destination.
+        if (config.get('host'), config.get('port')) != (container.model_host, container.model_port):
+            config = dict(host=container.model_host, port=container.model_port, name='')
+    else:
+        config.pop('host', None)
 
     @app.get('/workbench.js')
     def script():
@@ -133,6 +143,10 @@ def install(app, root, data, room, port, prepare):
         if type(p)!=int or not 1024<=p<=65535 or p==port:
             raise HTTPException(422,'请填写有效的本机模型端口。')
         new = dict(name=name,port=p)
+        if container:
+            if p != container.model_port:
+                raise HTTPException(422,'模型端口只能由管理员在 Docker 配置中修改。')
+            new['host'] = container.model_host
         if name:
             chat(new,'请仅返回 OK。','连接测试')
         with lock:
@@ -153,14 +167,16 @@ def install(app, root, data, room, port, prepare):
     def ima(body:dict):
         import knowledge
         try:
-            return knowledge.dispatch(body)
+            return knowledge.dispatch(body, secret=Path('/run/secrets/ima.json') if container else None)
         except knowledge.Problem as exc:
             return {'error':str(exc)}
         except Exception:
-            return {'error':'请检查 Windows 凭据和网络。'}
+            return {'error':'请检查 IMA 密钥文件和网络。' if container else '请检查 Windows 凭据和网络。'}
 
     @app.post('/api/speech')
     def speech(body:dict):
+        if container:
+            return {'error':'容器版不提供 Windows 中文听写，请使用设备输入法。'}
         from extensions import recognize
         try:
             return recognize(body)
