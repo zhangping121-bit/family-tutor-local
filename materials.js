@@ -146,9 +146,20 @@ function promptCard(q, o) {
 async function refreshLocal() {
   library = await api('library')
   clips = Object.fromEntries(
-    library.filter((x) => x.type.startsWith('video/')).map((x) => [x.id, { ...x, title: x.name }]),
+    library
+      .filter((x) => x.type.startsWith('video/'))
+      .map((x) => [
+        x.id,
+        { ...x, title: x.name.replace(/\.[^.]+$/, ''), file: x.name, folder: x.subject + ' / 自备视频' },
+      ]),
   )
   onDisk = new Set(Object.keys(clips))
+  const sources = new Map(all.map((o) => [o.id, o]))
+  for (const a of Object.values(evening.pack)) {
+    const o = sources.get(a.source),
+      x = o?.items.find((item) => item.n === a.n)
+    if (x) a.vid = questionClips(o, x)
+  }
 }
 const actualFiles27 = (ids) => (ids || []).filter((k) => onDisk.has(k))
 function topicClips(sub, t) {
@@ -184,7 +195,22 @@ function mediaTag(x) {
     return `<${kind} controls playsinline style="width:100%;max-height:60vh" src="${url}"></${kind}>`
   return `<a href="${url}" download>下载副本</a>`
 }
+function openClip(k, at = null) {
+  const d = $('videoPane')
+  if (!clips[k] || !onDisk.has(k)) return tip('找不到这节课，请检查本机资料。')
+  if (guard29.blocked) return guard29.crisis()
+  halt()
+  d.onclose = () => {
+    if (d.open) return
+    coach29.watch36.stop(d)
+    d.replaceChildren()
+    $('mediaItems')?.redraw?.()
+  }
+  coach29.watch36.open(d, k, at)
+  if (!d.open) d.showModal()
+}
 function playFile(id) {
+  if (clips[id]) return openClip(id)
   const x = library.find((y) => y.id === id)
   if (!x) return
   const d = $('videoPane')
@@ -206,19 +232,43 @@ function showFiles(video) {
  <section class=paper11><div class=row><select id=mediaSub>${optionsSubjects(vidSubject || activeSubject)}</select>
  <label>添加${video ? '视频' : '文件'} <input type=file multiple id=adding accept="${video ? 'video/*' : '.mp4,.webm,.mp3,.wav,.m4a,.ogg,.png,.jpg,.jpeg,.webp,.txt,.docx,.pdf'}"></label></div>
  <p>文件复制到这台电脑。视频名称包含知识点时，可在对应讲题页打开。请自行备份“我的资料”文件夹。</p><div role=status id=mediaStatus></div></section>
- <div class=row><input type=search id=mediaQuery placeholder="按名称或学科搜索" value="${H(vidSearch)}"></div><section id=mediaItems></section>`,
+ ${video ? '<div id="tabs36" data-mode="all"></div>' : ''}<div class=row><input type=search id=mediaQuery placeholder="${video ? '搜课程、学科或笔记' : '按名称或学科搜索'}" value="${H(vidSearch)}"></div><section id=mediaItems></section>`,
   )
   function drawFiles() {
-    const term = $('mediaQuery').value.trim().toLowerCase()
+    const result = $('mediaItems'),
+      watch = coach29.watch36
+    const norm = (x) =>
+      String(x || '')
+        .normalize('NFKC')
+        .toLowerCase()
+    const terms = norm($('mediaQuery').value).trim().split(/\s+/)
+    if (video) watch.index()
+    const visible = library.filter(
+      (x) =>
+        (!video || clips[x.id]) &&
+        terms.every((t) => norm(x.name + ' ' + x.subject + ' ' + (video ? watch.keywords(x.id) : '')).includes(t)),
+    )
+    if (
+      video &&
+      watch.shelf(
+        visible.map((x) => clips[x.id]),
+        result,
+        norm,
+        terms,
+        {},
+      )
+    )
+      return
     $('mediaItems').innerHTML =
-      library
-        .filter((x) => (!video || clips[x.id]) && (x.name + x.subject).toLowerCase().includes(term))
+      visible
+
         .map(
           (x) =>
-            `<div class="row sheet"><small>${H(x.subject)}</small><strong class=flex>${H(x.name)}</strong>${B('打开', "playFile('" + x.id + "')")}${B('移除副本', "removeFile('" + x.id + "'," + video + ')', 'flat')}</div>`,
+            `<div class="row sheet"><small>${H(x.subject)}</small><strong class=flex>${H(x.name)}${video ? watch.badge(x.id) : ''}</strong>${B('打开', "playFile('" + x.id + "')")}${B('移除副本', "removeFile('" + x.id + "'," + video + ')', 'flat')}</div>`,
         )
         .join('') || '<p class=sheet>暂无匹配的资料。请在上方选择自己的文件。</p>'
   }
+  $('mediaItems').redraw = drawFiles
   $('mediaQuery').oninput = drawFiles
   $('adding').onchange = async (e) => {
     const status = $('mediaStatus'),
@@ -252,22 +302,24 @@ async function removeFile(id, video) {
   showFiles(video)
 }
 function subjectsPage() {
+  const stats35 = []
   ui11(
     'subjectsPage',
-    `<div class=tools11><h1>七年级学科</h1>${B('＋ 导入试卷', "openPath13('papers')", 'green')}</div>
+    `<div class=tools11><h1>七年级学科</h1>${B('＋ 导入试卷', "openPath13('papers')", 'green')}</div><div class="appNav34"><button onclick="openPath13('library34')">教材库</button><button onclick="openPath13('topics34')">考点动画</button><button onclick="openPath13('papers34')">试题讲解</button></div>
  ${facetBox()}<div class=grid>${subjects
    .map((s, i) => {
      const books = all.filter((o) => subjectOf(o) === s && fits(o)),
        items = books.flatMap((o) => o.items)
      const counts = [
-       new Set(items.map((x) => x.ai?.知识点)).size,
+       new Set(items.map((x) => x.ai?.知识点).filter(Boolean)).size,
        items.length,
        Object.values(clips).filter((c) => c.subject === s).length,
      ]
+     stats35.push([s, ...counts, books.length])
      return `<article><div class=row><h2>${B(s + ' ›', 'subjectPage14(' + i + ')', 'flat')}</h2>${B('试卷 ' + books.length, "deskSubject14('" + s + "')", 'push')}</div>
    <div class=row>${['知识点', '知识卡', '视频'].map((n, j) => B('<strong>' + counts[j] + '</strong><br>' + n, j === 2 ? "videos11('" + s + "','" + s + "')" : "activeSubject='" + s + "';indexKnowledge()", 'flex')).join('')}</div></article>`
    })
-   .join('')}</div>`,
+   .join('')}</div>${design35.resources(stats35)}`,
   )
 }
 function subjectPage14(i) {

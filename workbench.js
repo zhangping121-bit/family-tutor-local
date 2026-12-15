@@ -436,6 +436,7 @@ const pending28 = (() => {
     }
     e.hidden = !msg
     e.querySelector('span').textContent = msg || ''
+    if ($('pending36')) coach29.watch36.sync()
   }
   async function flush() {
     if (working) return
@@ -1378,7 +1379,7 @@ function ledger() {
     'ledger',
     `<div class="row top"><h1>错题本</h1>${B('＋ 收录错题', 'photoWrong()', 'push hot')}<div class=ledgerTools15>${B('连续复测', 'evening.drillStart17()', 'green')}${B('导出台账', 'csvLog()')}${B('打印所选变式', 'printSet(true)')}</div>${B('按学科组卷', 'printSet()')}</div>
  <div class=search15><select aria-label="按学科筛选错题" onchange="logSubject=this.value;ledgerBody()">${optionsSubjects(logSubject, true)}</select><input id=loginput type=search aria-label="搜索错题" class=flex value="${H(logKey)}" placeholder="知识点、卷名、题干、错因" oninput="logKey=this.value;ledgerBody()">${facetBox()}${B('重置筛选', 'resetLedger15()', 'flat')}<span id=logcount></span></div>
- <div class=row id=filters></div><div id=logbody></div>`,
+ <div class="viz35" id="status35"><div class=row id=filters></div><div id=ledger35></div></div><div id=logbody></div>`,
   )
   ledgerBody()
 }
@@ -1399,6 +1400,7 @@ function ledgerBody() {
     )
     .join('')
   let z = (logSelection = a.filter((v) => logFilter === '全部' || v.status === logFilter))
+  $('ledger35').innerHTML = design35.ledger(a, logFilter)
   $('logcount').innerText = z.length + ' 道 · ' + new Set(z.map((t) => t.i)).size + ' 份卷子'
   document.querySelectorAll('.ledgerTools15 button').forEach((b) => (b.disabled = !z.length))
   const drill = $('root').querySelector('.ledgerTools15 .green'),
@@ -1829,6 +1831,8 @@ function chooseGroup(i) {
 }
 function startRoute() {
   let target = location.hash.slice(1) || 'dashboard'
+  if (['library34', 'topics34', 'papers34'].includes(target.split('/')[0]))
+    return openPath13(target.split('/')[0], false)
   if (target === 'todo/lesson') {
     history.replaceState(null, '', '#todo')
     return openPath13('todo', false)
@@ -2255,6 +2259,7 @@ const evening = (() => {
   function movie(k) {
     let box = id('fMovie')
     if (!box) return
+    if (!offline) coach29.watch36.stop(box)
     if (onDisk.has(k) && clips[k])
       box.innerHTML = `<video controls playsinline preload=metadata onerror="mediaFailure9(this)" src="/api/video/${e(k)}"></video><small>${e(clips[k].title)} · 本机文件</small>`
     else box.textContent = '等待本机文件就绪。'
@@ -2344,9 +2349,11 @@ const evening = (() => {
       h += '<button id=fExplainVoice type=button onclick="evening.listen(true)">读讲解</button>'
 
     if (!offline && ['diagram', 'video'].includes(v)) h += '<section id="make23"></section>'
+    if (!offline) coach29.watch36.stop(hold)
     hold.innerHTML = (a.guideOnly ? '<small>本机引导卡 · 可结合原卷和参考答案讲解</small>' : '') + h
     if (!offline) custom23.lesson(v, a, hold, modes, panel)
     if (!offline) coach29.courseVisit(key, a, v, answer)
+    if (!offline && v === 'diagram' && !agent23.preview) coach29.library34.inline(key, hold)
     if (id('make23')) {
       const ref = document.createElement('div')
       ref.innerHTML = check9(key, a)
@@ -2932,6 +2939,9 @@ const areas13 = [
     'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     [
       ['subjects', '全部学科', 'subjectsPage cards11', () => subjectsPage()],
+      ['library34', '教材库', 'library34Page', () => coach29.library34.show('library34')],
+      ['topics34', '考点动画', 'topics34Page', () => coach29.library34.show('topics34')],
+      ['papers34', '试题讲解', 'papers34Page', () => coach29.library34.show('papers34')],
       ...subjects.map((s, i) => ['subject' + i, s, 'subjectDesk' + i, () => subjectPage14(i)]),
     ],
   ],
@@ -3496,12 +3506,15 @@ const log23 = (() => {
       { days, n } = streak(),
       d = today()
     const dates = [...new Set([d, ...list.map((x) => x.date)])]
-    if (!dates.includes(chosen)) chosen = d
+    if (!dates.includes(chosen)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(chosen)) dates.push(chosen)
+      else chosen = d
+    }
 
     ui11(
       'log23',
       `<div class="tools11"><h1>学习记录</h1><button onclick="openPath13('tonight')" class="green">进入讲题</button>
-     <button id="downloadLog23" ${list.length ? '' : 'disabled'}>导出全部记录</button></div>
+     <button onclick="coach29.watch36.history()">观看记录</button><button id="downloadLog23" ${list.length ? '' : 'disabled'}>导出全部记录</button></div>
      <section class="book23"><div class="days23"><div><b>${days.has(d) ? '今日已打卡' : '今日待打卡'}</b>
      <p>连续 ${n} 天　·　累计打卡 ${days.size} 天</p></div>
      <div class="row"><button onclick="openPath13('wishes')">可用证据星 ${reward23.account().balance} · 兑换心愿</button><button onclick="badge23.open()">成长徽章</button><button onclick="openPath13('review')">学习复盘</button></div></div>
@@ -3532,6 +3545,16 @@ const log23 = (() => {
       const correct = listing.filter((x) => x.kind === 'ok').length,
         retry = listing.filter((x) => ['hint', 'retry', 'mistake'].includes(x.kind)).length
       $('history23').innerHTML =
+        design35.compact(
+          [
+            ['独立答对', correct],
+            ['需复讲', retry],
+            ['其他记录', listing.length - correct - retry],
+          ],
+          '本日学习结果',
+          ' 题',
+          '当天没有学习记录。',
+        ) +
         `<h2>共 ${listing.length} 题　·　独立答对 ${correct} 题　·　需复讲 ${retry} 题</h2>` +
         (listing.length
           ? listing
@@ -3898,7 +3921,7 @@ const reward23 = (() => {
       'wishPage23',
       `<div class="tools11"><h1>成长记录与心愿</h1><button onclick="openPath13('study')">今日学习</button></div>
    <div class="book23"><div class="days23"><h2>可用 ${balance} 星</h2><span>待确认冻结 ${frozen} 星　今日获得 ${earned} 星　累计获得 ${received} 星</span></div>
-   <p id="rules24">${student24.rules()}</p>
+   ${design35.earned(earned)}<p id="rules24">${student24.rules()}</p>
    <details><summary>证据星怎么算</summary><p>独立复述并独立通过检测得 2 星，隔天独立回忆得 1 星。同题同日这两项只取首次，掌握后独立通过不同的变式另得 1 星。学生独立登录按 1.5 倍，家庭每天最多 12 星。切换身份不会重新结算。</p>
    <p>打开、打卡、单点“答对”和借助提示都不发星。家长核对或学生自评后保留原答。旧证据星按原值保留，兑换只用可用星，已获得的徽章永久保留。</p></details>
    <h2>我的心愿</h2><form id="wishForm23" class="row">
@@ -4283,7 +4306,7 @@ const review23 = (() => {
       `<div class="tools11"><h1>学习复盘</h1>${['周', '月', '学期'].map((n) => `<button class="${period === n ? 'green' : ''}" data-review="${n}">${n}复盘</button>`).join('')}<button onclick="openPath13('scores')">各科成绩</button><button onclick="openPath13('records')">学习记录</button></div>
    <section class="book23"><div class="row"><button id="prior23">上一${period}</button><button id="this23">本${period}</button><button id="next23" ${offset >= 0 ? 'disabled' : ''}>下一${period}</button></div>
    <form class="row" id="span23"><input type="date" required aria-label="开始日期" value="${a}"> 至 <input type="date" required aria-label="结束日期" value="${b}"><button>按日期复盘</button></form>
-   <div class="days23"><b>打卡 ${days} 天</b><b>学习 ${seen.size} 题</b><b>独立答对 ${ok} 题</b><b>需复讲 ${need.length} 题</b><b>证据星变化 ${pts > 0 ? '+' : ''}${pts}</b></div>
+   ${design35.review(seen.size, ok, need.length)}<div class="days23"><b>打卡 ${days} 天</b><b>学习 ${seen.size} 题</b><b>独立答对 ${ok} 题</b><b>需复讲 ${need.length} 题</b><b>证据星变化 ${pts > 0 ? '+' : ''}${pts}</b></div>
    <p class="note23">同一题只算一次，按所选时段内最后一次答题结果统计。仅打开或标为已讲不算独立答对。周日到周六为一周，学期默认按 2 月和 9 月起算。</p>
    <div class="row" id="reportEntry23"><b></b><button class="green push">生成学习报告</button><button onclick="openPath13('analysis29')">逐题学情报告</button></div><h2>各科独立答对情况</h2>${counts.map(([s, n, t]) => `<div class="row wish23"><b>${H(s)}</b><progress max="${t || 1}" value="${n}"></progress><span>${t ? n + ' / ' + t + ' 题' : '尚未判定'}</span></div>`).join('') || '<p>这段时间没有学习记录，可以切换日期查看。</p>'}
    <h2>下阶段建议</h2>${
@@ -7965,6 +7988,7 @@ const skills25 = (() => {
     ['讲懂一道题', '做一道变式', '换个条件独立练一次，再展开答案。', '@practice', '孩子没听懂 举一反三 相似题'],
     ['讲懂一道题', '看视频讲解', '找配套视频，也可以按这道题生成微课。', '@video', '视频课'],
     ['巩固与复习', '今日学习', '从热身、复述到检测和变式。', 'study', '带课 学习 恢复'],
+    ['巩固与复习', '考点动画', '搜知识点，拖动参数，再换个条件试试。', 'topics34', '考点 动画 互动图解 专题'],
     ['巩固与复习', '知识地图', '按学科、知识点和掌握情况找题。', 'atlas29', '掌握 复习 证据'],
     ['巩固与复习', '记忆训练', '五种训练模式，自建记忆卡。', 'mem29', '课文 背诵 记忆'],
     ['巩固与复习', '备课与计划', '生成次日或一周备课单，加入日历。', 'prep29', '课前 备课 计划'],
@@ -8178,7 +8202,9 @@ const portal25 = (() => {
         ? '今天已有 ' + days.length + ' 道练习记录。可以选一道题复述并检测。'
         : errors.length
           ? '有 ' + errors.length + ' 道错题待复练，先挑一道试试。'
-          : '从一份试卷开始，也可以只问一道题。'
+          : all.length
+            ? '点开最近的试卷，选一道题一起讲。'
+            : '从一份试卷开始，也可以只问一道题。'
     const total = all.reduce((n, o) => n + o.items.length, 0),
       recent = all.findIndex((o) => o.id === remember[hash15]?.recent && remember[o.id]?.last)
     const hour = new Date().getHours(),
@@ -8198,18 +8224,21 @@ const portal25 = (() => {
       'overview25',
       `<section class="page25" id="dash25">
 
-     <div class="title25"><div><h1>${hi}<span id="hello25"></span></h1>
+     <div class="title25"><div><h1>学习概览</h1><p>${hi}<span id="hello25"></span>　·　${design35.dateLabel()}</p>
        <p>${feedback}</p>${review23.home()}</div>
        <div class="row">${nav('papers', '＋ 导入试卷', 'green')}${nav('questions', '导入试题')}${recent >= 0 ? `<button onclick="resumeOld(${recent})">继续讲题</button>` : nav('tonight', '进入讲题')}</div>
      </div>
-     ${coach29.home()}<div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日练习', checked ? '累计打卡 ' + badge23.stats().days + ' 天' : '今日暂无学习记录')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚徽章' : '独立复述可获徽章')}</div>
+     <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日练习', checked ? '累计打卡 ' + badge23.stats().days + ' 天' : '今日暂无学习记录')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚徽章' : '独立复述可获徽章')}</div>
+     ${coach29.home()}
+    <div class="appNav34">${nav('library34', '教材库')}${nav('topics34', '考点动画')}${nav('papers34', '试题讲解')}${nav('videos', '本机视频')}</div>
+    ${design35.activity()}
      <div class="grids25">
        <section>${head('papers', '最近试卷', 'today', '全部')}${
          books
            .slice(0, 4)
            .map(
              ({ o, i }) =>
-               `<button class="line25" onclick="choose(${i})"><b>${H(o.name)}</b><small>${H(subjectOf(o))} · 已学 ${studyCount26(o)} / ${o.items.length} 题</small></button>`,
+               `<button class="line25" onclick="choose(${i})"><b>${H(o.name)}</b><small>${H(subjectOf(o))} · 已学 ${studyCount26(o)} / ${o.items.length} 题</small><progress aria-label="试卷学习覆盖" value="${studyCount26(o)}" max="${o.items.length || 1}"></progress></button>`,
            )
            .join('') || nav('papers', '导入第一份试卷')
        }</section>
@@ -8253,6 +8282,7 @@ const portal25 = (() => {
      </div></section>`,
     )
     guard29.mount()
+    design35.mount(list)
     $('dash25')
       .querySelectorAll('[data-g29]')
       .forEach((b) => (b.onclick = () => openPath13(b.dataset.id29)))
@@ -8302,7 +8332,7 @@ const portal25 = (() => {
     $('barTools25').before($('search13'))
     $('barTools25').append($('mic23'), $('tune23'), top.querySelector('.hubBell'))
     $('mode24').classList.add('legacy25')
-    $('search13').querySelector('span').textContent = '搜功能、技能或学习链接…'
+    $('search13').querySelector('span').textContent = '搜考点、课程或功能…'
     $('family25').onclick = () => menu(true)
     top.insertAdjacentHTML('afterbegin', '<b id="settingsTitle26">系统设置</b>')
     top.insertAdjacentHTML(
@@ -8393,6 +8423,9 @@ const portal25 = (() => {
   function suggest(input, m, links) {
     const out = $('navResults13'),
       quick = [
+        ['topics34', '考点动画', '拖动参数观察变化'],
+        ['library34', '教材库', '按章节学习'],
+        ['papers34', '试题讲解', '从自己的试卷中找题'],
         ['papers', '导入试卷', '拍照、上传 PDF 或 Word 和参考答案'],
         ['questions', '导入试题', '只问一道题，粘贴文字或截图'],
         ['tonight', '进入讲题', '选择题目，一步步讲解'],
@@ -8411,6 +8444,7 @@ const portal25 = (() => {
       : []
     const list = m
       ? [
+          ...coach29.library34.suggest(m),
           ...skills.map((x) => [
             x.key,
             x.name,
@@ -8429,7 +8463,7 @@ const portal25 = (() => {
         ]
       : quick.map(([k, t, desc]) => [k, t, desc, () => openPath13(k)])
     const extra = list.length
-      ? `<section><b>${m ? '相关技能与链接' : '快捷动作'}</b>${list.map(([k, t, desc], i) => action(k, t, desc, i)).join('')}</section>`
+      ? `<section><b>${m ? '相关考点、课程与工具' : '快捷动作'}</b>${list.map(([k, t, desc], i) => action(k, t, desc, i)).join('')}</section>`
       : ''
     out.innerHTML =
       (m ? links + extra : extra + links) || '<p>没有找到。试试「讲题」「打卡」「出版社」或「没听懂」。</p>'
@@ -8882,7 +8916,7 @@ const guard29 = (() => {
       'consent29',
       `<h2>学习记录怎么保存</h2>
    <p>本次学习可以不留档。选择临时学习，分步作答和记忆卡只在当前页面使用，刷新即清除，不写入星星、错题本或日历。</p>
-   <p>监护人同意后，本机保存学习者代号、题目、回答、提示级别、核对结果、复习安排和体验选项，供家长和学生复查。课程库备份也包含这些记录。</p>
+   <p>监护人同意后，本机保存学习者代号、题目、回答、提示级别、核对结果、复习安排和体验选项，以及视频进度、收藏、笔记和动画浏览记录，供家长和学生复查。课程库备份也包含这些记录。</p>
    <p>请勿填写姓名、学校、住址、具体成绩或排名。只记录体验类型和希望家长注意的事项。原有档案、讲题与其他功能仍按原方式保存。</p>
    <div class="row"><button data-temp>仅本次学习</button>${student24.active() ? '' : `<button data-save class="green">我是监护人，同意本机留档</button>${saved() ? '<button data-off>撤回以后留档</button>' : ''}`}<button data-close>取消</button></div>`,
     )
@@ -10494,6 +10528,7 @@ const coach29 = (() => {
     wrapper.className = 'marks30'
     v.parentElement.append(wrapper)
     const draw = () => {
+      v.dispatchEvent(new Event('marks36'))
       const marks = items('mark30:')
         .filter((r) => r.k === k && r.id === id)
         .sort((a, b) => a.sec - b.sec)
@@ -11592,7 +11627,7 @@ const coach29 = (() => {
     <div id="summary33"><h2>${esc(sheet30)} · ${a.first} 至 ${day()}</h2>
     <div class="quote29"><b>${parent() ? '下次可以这样问' : '下一步试一试'}</b><p>${esc(hint)}</p><small>${esc(method)}。先独立复述，再用新题验证。${rulesFor(sheet30).confirmed ? '' : '学科评估方式未确认，只作练习参考。'}</small></div>
     ${overview33(b)}${a.top ? `<p>常见标记　${esc(a.top[0])} · ${a.top[1]} 次。来自需帮助的检测和仍需订正的卷题，原因还需复评。</p>` : ''}
-    ${table33(b.lines)}<small>每段 7 天。待练含用过提示的作答，待核仅含需要家长确认的独立自评。0 表示没有对应记录。不同周题目会变，次数只供对照。</small>
+    ${design35.byWeek(b.lines)}${table33(b.lines)}<small>每段 7 天。待练含用过提示的作答，待核仅含需要家长确认的独立自评。0 表示没有对应记录。不同周题目会变，次数只供对照。</small>
     ${compare33(a, d)}<details><summary>逐题依据 · ${a.exams.length} 次</summary>${
       a.exams
         .slice()
@@ -12902,15 +12937,9 @@ const coach29 = (() => {
   function video(v, k, card) {
     const id = idOf(card, evening.pack[card]),
       last = db().last
+    watch36.attach(v, k)
     videoNotes30(v, k, id)
-    if (last?.id === id && last.clip === k && last.sec > 2)
-      v.addEventListener(
-        'loadedmetadata',
-        () => {
-          if (last.sec < v.duration - 2) v.currentTime = last.sec
-        },
-        { once: true },
-      )
+
     const update = () => {
       if (!v.isConnected || db().last?.id !== id || db().last.panel !== 'video') return
       const sec = v.ended ? 0 : Math.floor(v.currentTime)
@@ -12995,7 +13024,7 @@ const coach29 = (() => {
       if (!map.has(k)) map.set(k, [])
       map.get(k).push(c)
     }
-    return `<p>匹配 ${filtered.length} 项　独立掌握及以上 ${filtered.filter((c) => c.level >= 3).length} 项　按本机资料分组</p>
+    return `${design35.coverage(filtered)}<p>匹配 ${filtered.length} 项　独立掌握及以上 ${filtered.filter((c) => c.level >= 3).length} 项　按本机资料分组</p>
       ${[...map].map(([name, items]) => `<section><h3>${esc(name)}</h3>${items.map((c) => summaryRow(c)).join('')}</section>`).join('')}
       ${filtered.length > limit ? btn('more', '继续显示 ' + Math.min(24, filtered.length - limit) + ' 项') : ''}`
   }
@@ -13072,7 +13101,7 @@ const coach29 = (() => {
     const activity = `<h2>原答与依据 · ${rows.length} 条</h2>${rows.map(evidence).join('') || '<p>这个时段没有分步作答。试试「今日学习」，或选择其他日期范围。</p>'}`
     return `<div class="row">${detail ? btn('allReport', '返回全部报告') : subjectSelect(topic) + [1, 7, 28, 30].map((n) => btn('period', n === 1 ? '今日' : '近 ' + n + ' 天', n, n === timeFilter)).join('')}
      ${detail ? '' : btn('week31', '自然周复盘', 0) + btn('subject33', '分科回顾')}${btn('export', '下载报告')}${btn('route', '周月复盘', 'review')}${btn('route', '成长记录与心愿', 'wishes')}</div>
-   <div id="reportBody29"><section class="prime29"><small>${detail ? '本课' : from + ' 至 ' + day()} · ${parent() ? '家长版' : '学生版'}</small>
+   <div id="reportBody29">${design35.report(graded, independent)}<section class="prime29"><small>${detail ? '本课' : from + ' 至 ' + day()} · ${parent() ? '家长版' : '学生版'}</small>
    <h2>${parent() ? '本次辅导重点' : '我这次做到了什么'}</h2>
    <p>共练 ${unique.size} 项，检测和复测中独立完成 ${tests.filter(independent).length} / ${tests.length} 次。复述单列 ${graded.filter((x) => x.type === 'tell').length} 次。</p>
    ${gain.length ? `<p>${esc(feedback(d.index.get(gain[0].id) || { title: gain[0].title }, gain[0]))}</p>${btn('poster', '分享进步海报', gain[0].id)}` : '<p>可以先从一次不看提示的复述开始。</p>'}
@@ -13630,7 +13659,1646 @@ const coach29 = (() => {
     patch({ session: s })
     show(tab)
   }
+  // Every graph is computed here from its slider value. No media or services required.
+  const figures34 = (() => {
+    const ink = '#24423e',
+      teal = '#106955',
+      orange = '#b04e1b',
+      muted = '#59736e',
+      blue = '#345f9a',
+      soft = '#c5d8d2'
+    const n = (x) => +x.toFixed(2),
+      seq = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('')
+    function line(x, y, u, v, c = ink, w = 3, dash = '') {
+      return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash || 'none'}" stroke-linecap="round"/>`
+    }
+    const txt = (x, y, s, c = ink, size = 22) =>
+      `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="600" fill="${c}">${esc(s)}</text>`
+    const dot = (x, y, c = teal, r = 6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+    const box = (x, y, w, h, c = teal) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>`
+    const pt = (x, y, a, r) => [x + r * Math.cos((a * Math.PI) / 180), y - r * Math.sin((a * Math.PI) / 180)]
+    function ray(x, y, a, r, c, s) {
+      return line(x, y, ...pt(x, y, a, r), c, 4) + (s ? txt(...pt(x, y + 7, a, r + 20), s, c) : '')
+    }
+    function arc(x, y, r, a, b, c) {
+      return `<path d="M${pt(x, y, a, r).join(' ')} A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 0 ${pt(x, y, b, r).join(' ')}" fill="none" stroke="${c}" stroke-width="4"/>`
+    }
+    const scale = () =>
+      line(32, 148, 567, 148) +
+      line(553, 140, 567, 148) +
+      line(553, 156, 567, 148) +
+      seq(13, (i) => line(60 + 40 * i, 139, 60 + 40 * i, 156) + txt(60 + 40 * i, 188, i - 6, muted, 19))
+    const bracket = (x, u, y, s, c) =>
+      line(x, y, u, y, c) +
+      line(x, y - 7, x, y + 7, c) +
+      line(u, y - 7, u, y + 7, c) +
+      txt((x + u) / 2, y - 17, s, c)
+    const data = []
+
+    function add(id, book, ch, level, name, tags, axis, min, max, init, step, plot) {
+      data.push({ id, book, ch, level, name, tags, axis, min, max, init, step, plot })
+    }
+    const season34 = (i) => Math.cos(((i - 6) * Math.PI) / 6)
+    const temps34 = (i) => Math.round(18 + 8 * season34(i))
+    const rain34 = (i) => Math.round(55 - 50 * season34(i))
+    add(
+      'abs',
+      'math',
+      1,
+      0,
+      '数轴、相反数与绝对值',
+      '有理数 正负数 原点 大小比较 距离',
+      '点 P 的坐标',
+      -6,
+      6,
+      -3,
+      0.5,
+      (x) => {
+        let a = 300 + 40 * x,
+          b = 300 - 40 * x
+        return [
+          scale() +
+            line(300, 131, a, 131, teal, 6) +
+            dot(b, 148, orange) +
+            dot(a, 148) +
+            txt(a, 104, 'P') +
+            (x ? txt(b, 223, 'Q', orange) : '') +
+            txt(300, 51, `|${x}| = ${Math.abs(x)}`, teal, 30),
+          `P 的相反数是 ${-x}，P 到原点的距离是 ${Math.abs(x)}。`,
+        ]
+      },
+    )
+    add(
+      'sum',
+      'math',
+      2,
+      0,
+      '有理数加法的方向',
+      '有理数的运算 负数 减法 左移 右移',
+      '第二个加数',
+      -4,
+      7,
+      4,
+      1,
+      (x) => {
+        const end = 220 + 40 * x,
+          h = Math.sign(x) * 10
+        return [
+          scale() +
+            line(300, 127, 220, 127, blue, 5) +
+            line(220, 127, 220, 88, soft) +
+            line(220, 88, end, 88, orange, 5) +
+            (x ? line(end - h, 81, end, 88, orange) + line(end - h, 95, end, 88, orange) : '') +
+            line(end, 88, end, 148, orange, 2, '5 5') +
+            dot(end, 148, orange) +
+            txt(300, 48, `−2 + (${x}) = ${x - 2}`, ink, 27),
+          `从 −2 ${x === 0 ? '不移动' : (x < 0 ? '向左' : '向右') + '走 ' + Math.abs(x) + ' 格'}，终点是 ${x - 2}。`,
+        ]
+      },
+    )
+    add(
+      'bits',
+      'math',
+      3,
+      1,
+      '二进制怎样进位',
+      '进位制 十进制 逢二进一 综合与实践',
+      '十进制数',
+      0,
+      31,
+      7,
+      1,
+      (x) => {
+        const weights = [16, 8, 4, 2, 1]
+        return [
+          txt(300, 46, '位权从右往左依次翻倍', muted) +
+            seq(5, (i) => {
+              const on = x & weights[i]
+              return (
+                box(62 + i * 98, 77, 84, 92, on ? teal : '#e7efeb') +
+                txt(104 + i * 98, 137, on ? 1 : 0, on ? 'white' : muted, 40) +
+                txt(104 + i * 98, 210, weights[i], muted)
+              )
+            }),
+          `${weights.filter((y) => x & y).join(' + ') || '0'} = ${x}，写成二进制是 ${x.toString(2)}。`,
+        ]
+      },
+    )
+    add('expr', 'math', 4, 0, '用字母表示周长', '代数式 求值 长方形', '长 x', 2, 10, 5, 1, (x) => {
+      const w = x * 45
+      return [
+        box(300 - w / 2, 82, w, 90, '#d7eae0') +
+          line(300 - w / 2, 82, 300 + w / 2, 82, teal, 5) +
+          line(300 - w / 2, 172, 300 + w / 2, 172, teal, 5) +
+          txt(300, 59, 'x = ' + x, teal) +
+          txt(325 + w / 2, 134, 2) +
+          txt(300, 225, `2x + 4 = ${2 * x + 4}`, ink, 26),
+        '长增加 1，周长增加 2。',
+      ]
+    })
+    add('terms', 'math', 5, 0, '整式加减与合并同类项', '系数 单项式 多项式', '再添几组 x', 0, 5, 2, 1, (x) => {
+      return [
+        txt(300, 52, `3x + 2 + ${x}x`, ink, 27) +
+          seq(
+            3 + x,
+            (i) => box(48 + i * 52, 86, 43, 92, i < 3 ? teal : blue) + txt(69 + i * 52, 140, 'x', 'white'),
+          ) +
+          seq(2, (i) => box(476 + i * 47, 135, 40, 43, orange) + txt(496 + i * 47, 164, 1, 'white')) +
+          txt(300, 234, `= ${3 + x}x + 2`, teal, 27),
+        '常数 2 不能合进 x 项。',
+      ]
+    })
+    add(
+      'balance',
+      'math',
+      6,
+      1,
+      '一元一次方程与天平',
+      '解方程 等式 两边 移项',
+      '两边同时减去',
+      0,
+      4,
+      0,
+      1,
+      (x) => {
+        return [
+          txt(300, 42, `2x${x === 4 ? '' : ' + ' + (4 - x)} = ${12 - x}`, ink, 28) +
+            seq(2, (i) => box(56 + i * 49, 91, 44, 80) + txt(78 + i * 49, 139, 'x', 'white')) +
+            seq(4 - x, (i) => box(166 + (i % 2) * 39, 136 - 40 * Math.floor(i / 2), 34, 35, orange)) +
+            seq(12 - x, (i) => box(347 + (i % 6) * 35, 136 - 40 * Math.floor(i / 6), 31, 35, orange)) +
+            line(35, 179, 565, 179, ink, 5) +
+            line(300, 179, 260, 230) +
+            line(300, 179, 340, 230) +
+            line(260, 230, 340, 230),
+          x === 4 ? '2 份 x 对应 8 个小块，每份是 4。' : '两边各拿走 ' + x + ' 个，等式仍成立。',
+        ]
+      },
+    )
+    add(
+      'mid',
+      'math',
+      7,
+      1,
+      '线段中点与动点',
+      '中点模型 线段长度 MN AB 几何图形初步 中点距离',
+      'AC 长度（厘米）',
+      2,
+      12,
+      8,
+      0.5,
+      (x) => {
+        const M = 55 + x * 17.5,
+          C = 55 + x * 35,
+          N = M + 245
+        return [
+          bracket(55, 545, 55, 'AB = 14', muted) +
+            line(55, 124, 545, 124) +
+            line(M, 124, N, 124, teal, 8) +
+            [55, M, C, N, 545]
+              .map((u, i) => dot(u, 124, i === 2 ? orange : ink) + txt(u, 161, 'AMCNB'[i], i === 2 ? orange : ink))
+              .join('') +
+            bracket(M, N, 224, 'MN = 7', teal),
+          `MC = ${x / 2}，CN = ${(14 - x) / 2}，合起来始终是 7 厘米。`,
+        ]
+      },
+    )
+    add('bisect', 'math', 7, 2, '两条角平分线的夹角', '角度 平分角 几何类比', '∠BOD（度）', 16, 84, 40, 2, (x) => {
+      const E = (100 + x) / 2,
+        F = x / 2
+      return [
+        ray(183, 223, 100, 175, ink, 'A') +
+          ray(183, 223, 0, 185, ink, 'B') +
+          ray(183, 223, x, 162, orange, 'D') +
+          ray(183, 223, E, 191, teal, 'E') +
+          ray(183, 223, F, 191, teal, 'F') +
+          arc(183, 223, 75, F, E, teal) +
+          txt(160, 251, 'O') +
+          txt(470, 78, '∠EOF', muted) +
+          txt(470, 137, '50°', teal, 46),
+        `∠EOD = ${E - x}°，∠DOF = ${F}°，两角相加仍为 50°。`,
+      ]
+    })
+
+    add('clock', 'math', 7, 1, '钟面角与时针的移动', '钟表 角度 九点半 时钟', '9 点过几分', 0, 60, 30, 1, (x) => {
+      const h = 180 - x / 2,
+        m = 90 - 6 * x,
+        a = Math.abs(h - m) % 360,
+        b = Math.min(a, 360 - a)
+      return [
+        seq(60, (i) => line(...pt(188, 136, i * 6, 111), ...pt(188, 136, i * 6, i % 5 ? 107 : 100), muted, 2)) +
+          seq(12, (i) => txt(...pt(188, 143, 90 - 30 * i, 84), i || 12, ink, 18)) +
+          ray(188, 136, h, 62, teal) +
+          ray(188, 136, m, 93, orange) +
+          dot(188, 136) +
+          txt(435, 107, x === 60 ? '10:00' : '09:' + String(x).padStart(2, '0'), ink, 30) +
+          txt(435, 170, b + '°', teal, 42),
+        '时针转过 ' + x / 2 + '°，分针转过 ' + 6 * x + '°。',
+      ]
+    })
+    add('deg', 'math', 7, 0, '度、分、秒怎样进位', '度分秒 小数度 换算 角度', '增加的角分', 0, 90, 20, 1, (x) => {
+      const d = 12 + Math.floor((40 + x) / 60),
+        m = (40 + x) % 60
+      return [
+        txt(300, 53, `12°40′ + ${x}′`, ink, 27) +
+          seq(60, (i) => box(61 + i * 8, 111, 6, 38, i < m ? teal : soft)) +
+          txt(65, 181, '0′', muted) +
+          txt(536, 181, '60′', muted) +
+          txt(300, 227, `${d}°${m}′`, teal, 30),
+        '每 60′ 换成 1°，每 60″ 换成 1′。',
+      ]
+    })
+    add(
+      'short',
+      'math',
+      7,
+      0,
+      '两点之间线段最短',
+      '折线 路线 弯路 直路 怎样走',
+      '弯折高度',
+      0,
+      4,
+      3,
+      0.25,
+      (x) => {
+        const y = 209 - 39 * x
+        return [
+          line(105, 209, 495, 209, teal, 5) +
+            line(105, 209, 300, y, orange) +
+            line(300, y, 495, 209, orange) +
+            dot(300, y, orange) +
+            txt(300, y - 17, 'C', orange) +
+            txt(105, 243, 'A') +
+            txt(495, 243, 'B') +
+            txt(300, 243, '10', teal),
+          `经 C 的路程${x ? '约为 ' : '为 '}${n(2 * Math.hypot(5, x))}，${x ? '比直走更长。' : '和直走一样长。'}`,
+        ]
+      },
+    )
+    add(
+      'track',
+      'math',
+      8,
+      2,
+      '跑道外圈要前移多远',
+      '运动场 运动会 跑道 圆周长 综合与实践',
+      '两条跑线间距（米）',
+      1,
+      6,
+      2,
+      0.5,
+      (x) => {
+        const oval = (r, c) =>
+          `<rect x="${165 - r}" y="${134 - r}" width="${270 + 2 * r}" height="${2 * r}" rx="${r}" stroke="${c}" stroke-width="5" fill="none"/>`
+        return [
+          oval(60, teal) + oval(60 + x * 8, orange) + txt(300, 143, '相差 ' + 2 * x + 'π 米', ink, 26),
+          `外圈比内圈多约 ${n(2 * Math.PI * x)} 米，等距离比赛时外圈起点要前移。`,
+        ]
+      },
+    )
+    add(
+      'rain',
+      'geo',
+      1,
+      0,
+      '读气温曲线与降水柱',
+      '天气与气候 地中海气候 夏干冬雨 降水量 气候类型 月份',
+      '月份',
+      1,
+      12,
+      7,
+      1,
+      (x) => {
+        const T = Array.from({ length: 12 }, (_, i) => temps34(i)),
+          R = T.map((_, i) => rain34(i))
+        return [
+          txt(148, 33, T[x - 1] + ' °C', orange, 26) +
+            txt(450, 33, R[x - 1] + ' mm', blue, 26) +
+            seq(
+              4,
+              (i) =>
+                line(62, 215 - i * 50, 536, 215 - i * 50, soft, 1) +
+                txt(36, 221 - i * 50, 10 * i, orange, 18) +
+                txt(565, 221 - i * 50, 40 * i, blue, 18),
+            ) +
+            seq(
+              12,
+              (i) =>
+                box(71 + 39 * i, 215 - R[i] * 1.25, 25, R[i] * 1.25, i + 1 === x ? blue : '#b7d3e9') +
+                txt(83 + 39 * i, 248, i + 1, i + 1 === x ? blue : ink, 19),
+            ) +
+            seq(11, (i) => line(83 + 39 * i, 215 - 5 * T[i], 122 + 39 * i, 215 - 5 * T[i + 1], orange)) +
+            dot(83 + (x - 1) * 39, 215 - 5 * T[x - 1], orange, 8),
+          `${x} 月平均气温 ${T[x - 1]} °C，降水量 ${R[x - 1]} 毫米。`,
+        ]
+      },
+    )
+    add(
+      'hill',
+      'geo',
+      1,
+      1,
+      '海拔与气温变化',
+      '天气与气候 海拔高度 地形 纬度 山地',
+      '海拔（米）',
+      0,
+      4000,
+      1800,
+      100,
+      (x) => {
+        const u = 64 + x / 16,
+          v = 227 - x / 22,
+          t = n(26 - x * 0.006)
+        return [
+          '<path d="M64 227 L314 45 L506 227 Z" fill="#d7eae0"/>' +
+            line(64, 227, 314, 45, teal) +
+            line(u, v, 428, v, orange, 2, '5 6') +
+            dot(u, v, orange, 8) +
+            txt(504, v + 6, t + ' °C', orange, 23) +
+            txt(170, 52, x + ' m', teal, 26),
+          '估计比山脚低 ' + n(26 - t) + ' °C。实际气温还会受天气等因素影响。',
+        ]
+      },
+    )
+    add(
+      'hemisphere',
+      'geo',
+      2,
+      1,
+      '南北半球的季节',
+      '地球运动 昼夜长短 公转 正午太阳高度 夏至 冬至',
+      '月份',
+      1,
+      12,
+      6,
+      1,
+      (x) => {
+        const lat = 23.44 * Math.cos(((x - 6) * Math.PI) / 6),
+          y = 135 - 101 * Math.sin((lat * Math.PI) / 180)
+        return [
+          dot(339, 135, '#dbeae7', 101) +
+            seq(
+              3,
+              (i) =>
+                line(249, 95 + 40 * i, 429, 95 + 40 * i, i === 1 ? teal : muted, 2, '5 5') +
+                txt(506, 102 + 40 * i, ['北回归线', '赤道', '南回归线'][i], ink, 19),
+            ) +
+            txt(339, 62, '北') +
+            txt(339, 222, '南') +
+            line(73, y, 249, y, orange, 4) +
+            dot(73, y, orange, 23) +
+            dot(249, y, orange, 6) +
+            txt(146, 55, x + ' 月', orange, 27),
+          '直射纬度约为 ' +
+            (Math.abs(lat) < 0.01 ? '0°' : (lat > 0 ? '北纬' : '南纬') + n(Math.abs(lat)) + '°') +
+            '，南北半球季节相反。',
+        ]
+      },
+    )
+    add('cells', 'bio', 1, 1, '数量的倍增', '数量变化 翻倍 指数', '翻倍次数', 0, 6, 3, 1, (x) => {
+      return [
+        seq(2 ** x, (i) => box(59 + (i % 8) * 39, 26 + Math.floor(i / 8) * 27, 26, 17, i % 2 ? blue : teal)) +
+          txt(464, 113, '第 ' + x + ' 轮', muted) +
+          txt(464, 168, 2 ** x + ' 个', teal, 36),
+        '连续翻倍 ' + x + ' 次，数量为 2 的 ' + x + ' 次方。',
+      ]
+    })
+    // Later grades live in a separate collection, never in the grade-seven syllabus.
+    add(
+      'ineq',
+      'extra',
+      1,
+      1,
+      '不等式两边除以负数',
+      '含字母系数的一元一次不等式 变号 分类 解集 数轴',
+      '系数 k',
+      -4,
+      4,
+      -2,
+      1,
+      (k) => {
+        if (!k) return [scale() + txt(300, 66, '0x > 4　无解', orange, 28), '0 乘任何数都是 0，不能除以 0。']
+        const a = 300 + 160 / k,
+          u = k > 0 ? 563 : 38,
+          d = Math.sign(k) * 11,
+          y = 93
+        return [
+          scale() +
+            txt(300, 44, k + 'x > 4', ink, 26) +
+            line(a, y, a, 148, muted, 2, '4 4') +
+            line(a, y, u, y, teal, 5) +
+            line(u - d, y - 7, u, y, teal) +
+            line(u - d, y + 7, u, y, teal) +
+            dot(a, y, teal, 9) +
+            dot(a, y, 'white', 5) +
+            txt(300, 237, 'x ' + (k > 0 ? '>' : '<') + ' ' + (4 % k ? '4/(' + k + ')' : 4 / k), teal, 27),
+          k > 0 ? '同除以正数，不等号方向保持不变。' : '同除以负数，不等号方向改变。',
+        ]
+      },
+    )
+    add(
+      'overlap',
+      'extra',
+      1,
+      2,
+      '不等式组的公共部分',
+      '解集 交集 数轴 一元一次不等式组 端点',
+      '右边界 a',
+      -4,
+      5,
+      3,
+      1,
+      (x) => {
+        const a = 300 + 40 * x
+        return [
+          scale() +
+            txt(300, 32, `x ≥ −2　且　x < ${x}`) +
+            line(220, 63, 555, 63, blue, 5) +
+            dot(220, 63, blue, 7) +
+            line(220, 63, 220, 148, blue, 2, '5 4') +
+            line(40, 108, a, 108, orange, 5) +
+            line(a, 108, a, 148, orange, 2, '5 4') +
+            dot(a, 108, orange, 8) +
+            dot(a, 108, 'white', 4) +
+            (x > -2
+              ? line(220, 148, a, 148, teal, 7) +
+                dot(220, 148, teal, 8) +
+                dot(a, 148, teal, 9) +
+                dot(a, 148, 'white', 5)
+              : '') +
+            txt(300, 237, x > -2 ? '−2 ≤ x < ' + x : '无解', teal, 26),
+          x > -2 ? '绿色部分同时满足两个条件。' : '两条范围没有重叠的取值。',
+        ]
+      },
+    )
+    function plane() {
+      return (
+        seq(17, (i) => line(76 + i * 28, 23, 76 + i * 28, 247, soft, 1)) +
+        seq(9, (i) => line(76, 23 + 28 * i, 524, 23 + 28 * i, soft, 1)) +
+        line(60, 135, 540, 135, ink, 2) +
+        line(300, 256, 300, 13, ink, 2) +
+        txt(557, 143, 'x') +
+        txt(319, 22, 'y') +
+        txt(286, 156, 'O', ink, 16) +
+        txt(328, 154, 1, muted, 16) +
+        txt(287, 112, 1, muted, 16)
+      )
+    }
+    add(
+      'slope',
+      'extra',
+      2,
+      1,
+      '一次函数的斜率',
+      '正比例函数 坐标系 直线 增减性 一次函数图象',
+      '斜率 k',
+      -3,
+      3,
+      1,
+      0.5,
+      (k) => {
+        const a = k ? Math.max(-8, Math.min(-5 / k, 3 / k)) : -8,
+          b = k ? Math.min(8, Math.max(-5 / k, 3 / k)) : 8
+        return [
+          plane() +
+            line(300 + 28 * a, 107 - 28 * k * a, 300 + 28 * b, 107 - 28 * k * b, teal, 5) +
+            dot(300, 107, orange) +
+            dot(328, 107 - 28 * k, blue),
+          '图象经过 (0, 1) 和 (1, ' +
+            (k + 1) +
+            ')。' +
+            (k ? '从左往右' + (k > 0 ? '上升。' : '下降。') : '此时是常数函数，不是一次函数。'),
+        ]
+      },
+    )
+    add(
+      'parabola',
+      'extra',
+      2,
+      2,
+      '二次函数的顶点平移',
+      '抛物线 对称轴 最小值 平移 函数图象',
+      '水平位移 h',
+      -5,
+      5,
+      2,
+      0.5,
+      (h) => {
+        const u = 300 + 28 * h,
+          w = 28 * Math.sqrt(6)
+        return [
+          plane() +
+            line(u, 23, u, 247, orange, 2, '6 5') +
+            `<path d="M${u - w} 23 Q${u} 359 ${u + w} 23" fill="none" stroke="${teal}" stroke-width="4"/>` +
+            dot(u, 191, orange, 7),
+          '顶点为 (' + h + ', −2)，对称轴 x = ' + h + '，最小值始终是 −2。',
+        ]
+      },
+    )
+    return data
+  })()
+
+  // The answer is calculated from an alternate slider value each time the diagram opens.
+  function variableCheck34(f) {
+    const steps = Math.round((f.max - f.min) / f.step)
+    const x =
+      f.min +
+      ((Math.round((f.init - f.min) / f.step) + 1 + Math.floor(Math.random() * steps)) % (steps + 1)) * f.step
+    const result = {
+      abs: ['P 到原点的距离', Math.abs(x)],
+      sum: ['从 −2 出发所得的和', -2 + x],
+      bits: ['二进制写法中的 1 有几个', x.toString(2).split('1').length - 1],
+      expr: ['长方形周长', 2 * x + 4],
+      terms: ['合并后 x 的系数', 3 + x],
+      balance: ['等号右侧还剩多少', 12 - x],
+      mid: ['线段 MC 的长度', x / 2],
+      bisect: ['∠DOF 的度数', x / 2],
+      clock: ['时针从 9 点整开始转过的度数', x / 2],
+      deg: ['换算后的角分部分', (40 + x) % 60],
+      short: ['经 C 的总路程', 2 * Math.hypot(5, x)],
+      track: ['两条跑道的长度相差多少米', 2 * Math.PI * x],
+      rain: ['模拟的月降水量（毫米）', Math.round(55 - 50 * Math.cos(((x - 7) * Math.PI) / 6))],
+      hill: ['图中的估算气温（℃）', 26 - 0.006 * x],
+      hemisphere: ['模拟直射纬度（北纬为正，南纬为负）', 23.44 * Math.cos(((x - 6) * Math.PI) / 6)],
+      cells: ['从一个方块开始，最后有几个', 2 ** x],
+      ineq: ['当 x = 2 时，左边 kx 的值', 2 * x],
+      overlap: ['满足两个条件的整数有几个', Math.max(0, x + 2)],
+      slope: ['当横坐标为 1 时的纵坐标', x + 1],
+      parabola: ['顶点的横坐标', x],
+    }[f.id]
+    return { question: f.axis + '取 ' + x + '，' + result[0] + '？', answer: Math.round(result[1] * 100) / 100, x }
+  }
+  const library34 = (() => {
+    const books = [
+      {
+        id: 'math',
+        name: '数学',
+        edition: '互动工具',
+        label: '数与形',
+        chapters: ['数轴', '加法', '进位制', '代数式', '同类项', '等式', '线段与角', '周长'],
+      },
+      { id: 'geo', name: '地理', edition: '互动工具', label: '气候与地球', chapters: ['气温与降水', '地球运动'] },
+      { id: 'bio', name: '生物', edition: '互动工具', label: '数量模型', chapters: ['数量变化'] },
+      {
+        id: 'extra',
+        name: '数学',
+        edition: '拓展工具',
+        label: '代数拓展',
+        chapters: ['不等式与不等式组', '函数与图象'],
+      },
+    ]
+    const labels = { library34: '教材库', topics34: '考点动画', papers34: '试题讲解' }
+    const levels = ['基础', '进阶', '培优'],
+      byId = (id) => figures34.find((f) => f.id === id)
+    const bookOf = (f) => books.find((b) => b.id === f.book),
+      lessons = (b, ch) => figures34.filter((f) => f.book === b.id && (!ch || ch === f.ch))
+    const read = (id) => db()['visual34:' + id] || {}
+    const saved = (f) => read(f.id).done,
+      starred = (f) => read(f.id).star
+    const stats = (fs) => fs.filter(saved).length + ' / ' + fs.length
+    const unique = (xs) => [...new Set(xs)]
+    const rules = {
+      abs: /^(?:\d+)?(?:有理数的概念|有理数的分类|有理数比较大小|数轴|相反数|绝对值)(?:例\d+)?$/,
+      sum: /有理数的加法|有理数的加减|有理数加减|数轴上数的比较与运算/,
+      expr: /代数式|用字母表示数/,
+      terms: /合并同类项|整式的加减/,
+      balance: /^(?:\d+)?(?:一元一次方程|等式的性质|合并同类项与移项)(?:例\d+)?$/,
+      mid: /线段.*中点|双中点|线段计算/,
+      bisect: /角平分线/,
+      clock: /钟表|钟面/,
+      deg: /度分秒|角度换算/,
+      short: /两点之间|最短路径/,
+      track: /圆的周长|跑道/,
+      cells: /细菌.*分裂/,
+      rain: /地中海气候|气温曲线/,
+      hill: /海拔.*气温/,
+      hemisphere: /地球的公转|地球公转/,
+      ineq: /^不等式$|不等式的性质|一元一次不等式$|系数含参的不等式/,
+      overlap: /不等式组/,
+      slope: /一次函数的图|一次函数的性|^一次函数$/,
+      parabola: /二次函数.*图|抛物线.*平移|^二次函数$/,
+    }
+
+    function connects(f, q) {
+      if (!q || q.subject !== bookOf(f).name) return false
+      const text = [q.title, q.stem].join(' ')
+      return (
+        !!rules[f.id]?.test(q.title) ||
+        [
+          f.name,
+          ...f.tags.split(' '),
+          ...({
+            abs: ['绝对值', '相反数'],
+            mid: ['中点'],
+            bisect: ['角平分线'],
+            balance: ['方程'],
+            deg: ['度分秒'],
+            parabola: ['二次函数'],
+            slope: ['一次函数'],
+            terms: ['同类项'],
+            bits: ['二进制'],
+            ineq: ['不等式'],
+            hill: ['海拔'],
+            overlap: ['不等式组'],
+            rain: ['降水'],
+            clock: ['钟面'],
+            track: ['跑道'],
+          }[f.id] || []),
+        ].some((k) => k.length >= 2 && text.includes(k))
+      )
+    }
+    const clipIds = (qs, fs = []) =>
+      unique12([
+        ...qs.flatMap((q) => q.video),
+        ...actualFiles27([...onDisk]).filter((id) =>
+          fs.some((f) => bookOf(f).name === clips[id].subject && connects(f, clips[id])),
+        ),
+      ])
+    const findVideos = (s, subject = '') =>
+      s
+        ? actualFiles27([...onDisk]).filter(
+            (id) =>
+              (!subject || subject === clips[id].subject) && matches(s, clips[id].subject + ' ' + clips[id].title),
+          )
+        : []
+    function videoList(ids, all = false) {
+      return `<section class="list34"><h2>本机视频 · ${ids.length} 个</h2>${
+        ids.length
+          ? ids
+              .slice(0, all ? ids.length : 12)
+              .map(
+                (id) =>
+                  `<div class="entry34"><b>${esc(clips[id].title)}</b><div class="row">${duration23.label('/api/video/' + id)}${button('clip', '播放', id)}</div></div>`,
+              )
+              .join('')
+          : link('videos', '浏览本机视频')
+      }${!all && ids.length > 12 ? button('more', '展开其余 ' + (ids.length - 12) + ' 个') : ''}</section>`
+    }
+    const related = (fs, qs) => qs.filter((q) => fs.some((f) => connects(f, q)))
+    const clean = (t) =>
+      String(t || '')
+        .normalize('NFKC')
+        .replace(/\s/g, '')
+        .toLowerCase()
+    const matches = (words, t) =>
+      words
+        .trim()
+        .split(/\s+/)
+        .every((w) => clean(t).includes(clean(w)))
+    function match(f, s) {
+      const b = bookOf(f)
+      return matches(
+        s,
+        [
+          f.name,
+          b.label,
+          b.name,
+          b.edition,
+          b.chapters[f.ch - 1],
+          f.tags,
+          f.axis,
+          levels[f.level],
+          '初中 考点 动画 图解',
+          b.id === 'extra' ? '拓展' : '七年级',
+        ].join(' '),
+      )
+    }
+    function go(route) {
+      if (guard29.blocked) return guard29.crisis()
+      if (location.hash !== '#' + route) history.pushState(null, '', '#' + route)
+      openPath13(route.split('/')[0], false)
+    }
+    const target = (f) => 'topics34/' + f.id
+    const chapterURL = (b, ch) => 'library34/' + b.id + '/' + ch
+    function suggest(s) {
+      if (!s) return []
+      const media = findVideos(s)
+        .slice(0, 4)
+        .map((id) => ['videos', clips[id].title, clips[id].subject + ' · 本机视频', () => openClip(id)])
+      const topics = figures34
+        .filter((f) => match(f, s))
+        .sort((a, b) => Number(clean(b.name).includes(clean(s))) - Number(clean(a.name).includes(clean(s))))
+        .slice(0, 5)
+        .map((f) => [
+          'topics34',
+          f.name,
+          bookOf(f).name + ' · ' + levels[f.level] + ' · 互动图解',
+          () => go(target(f)),
+        ])
+      return [...topics, ...media]
+    }
+    function button(action, label, value = '', cls = '') {
+      return `<button type="button" class="${cls}" data-act34="${action}" data-value34="${esc(value)}">${esc(label)}</button>`
+    }
+    const link = (path, text, style) => button('go', text, path, style)
+    const svg = (f, g) =>
+      `<svg viewBox="0 0 600 270" role="img" aria-label="${esc(f.name)}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`
+    const thumb = (f) => `<span class="fig34" aria-hidden="true">${svg(f, f.plot(f.init)[0])}</span>`
+    function chip(f) {
+      return `<small>${bookOf(f).name} · ${f.book === 'extra' ? '拓展 · ' : ''}${levels[f.level]}${saved(f) ? ' · 已看完' : ''}${starred(f) ? ' · 已收藏' : ''}</small>`
+    }
+    function card(f, qs) {
+      const rel = related([f], qs)
+      return `<button type="button" class="tile34" data-act34="go" data-value34="${target(f)}">${chip(f)}<strong>${esc(f.name)}</strong>${thumb(f)}<span>${esc('拖动调节' + f.axis)}</span><small>关联 ${rel.length} 题 · 本机视频 ${clipIds(rel, [f]).length} 个　→</small></button>`
+    }
+    const icon = (b) => thumb(byId({ math: 'bisect', geo: 'hill', bio: 'cells', extra: 'parabola' }[b.id]))
+    function recommend() {
+      const fav = books.filter((b) => read(b.id).pin),
+        pool = fav.length ? fav : books.slice(0, 1)
+      const fs = pool.flatMap((b) => lessons(b))
+      const recent = fs.filter((f) => !saved(f) && read(f.id).at).sort((a, b) => read(b.id).at - read(a.id).at)[0]
+      const f = recent || fs.find((f) => !saved(f)) || fs[0],
+        b = bookOf(f)
+      return `<section class="pick34"><div><small>${recent ? '接着看' : saved(f) ? '回看图解' : '建议先看'} · ${b.name} · ${b.label} · ${b.chapters[f.ch - 1]}</small><h2>${esc(f.name)}</h2></div><div class="row">${link(target(f), recent ? '继续演示' : '看动画', 'green')}${link(chapterURL(b, f.ch), '查看目录')}</div></section>`
+    }
+    function shelf(bs) {
+      return `<div class="grid34">${bs
+        .map((b) => {
+          const fs = lessons(b),
+            pin = read(b.id).pin
+          return `<article class="volume34"><button class="cover34" data-act34="go" data-value34="${chapterURL(b, 1)}"><small>${b.id === 'extra' ? '初中' : '七年级'} · ${b.name} · ${b.edition}</small><strong>${b.label}</strong>${icon(b)}</button><ol>${b.chapters
+            .slice(0, 3)
+            .map((ch) => '<li>' + ch + '</li>')
+            .join(
+              '',
+            )}</ol><small>共 ${b.chapters.length} ${b.id === 'math' ? '章' : '组'} · 看完 ${stats(fs)} 个动画</small><div class="row">${link(chapterURL(b, 1), '打开目录')}${button('pin', pin ? '移出常用' : '＋ 常用教材', b.id)}</div></article>`
+        })
+        .join('')}</div>`
+    }
+    function picker(kind, label, pairs, value = '') {
+      return `<label>${label} <select aria-label="${label}" data-filter34="${kind}">${options(pairs, value)}</select></label>`
+    }
+    function qrow(q) {
+      const fs = figures34.filter((f) => connects(f, q))
+      return `<div class="entry34"><div><small>${esc(q.subject)} · ${q.n ? '第 ' + esc(q.n) + ' 题' : esc(q.ref)}</small><b>${esc(q.title)}</b><small>本机视频 ${q.video.length} 个</small></div><div class="row">${fs.map((f) => link(target(f), f.name)).join('')}${button('ask', '原题与讲解', q.key, 'green')}${q.video.length ? button('video', '看视频', q.key) : ''}</div></div>`
+    }
+    function resources(qs, f) {
+      const ids = clipIds(qs, [f])
+      return `<section class="list34"><h2>关联题目 · ${qs.length} 题</h2>${qs.map(qrow).join('') || '<p>当前试卷还没有配套题，可以先试上面的随堂小题。</p>'}</section>
+       ${videoList(ids)}`
+    }
+    function reader(b, ch, qs) {
+      const fs = lessons(b, ch),
+        all = lessons(b),
+        rel = related(fs, qs),
+        videos = clipIds(rel, fs),
+        first = fs.find((f) => !saved(f)) || fs[0]
+      return `<section class="pick34"><div><small>${b.name} · ${b.edition} · ${b.label}　看完 ${stats(all)} 个动画</small><h2>${b.chapters[ch - 1]}</h2></div><div class="row">${link(target(first), saved(first) ? '回看本章' : '开始学习', 'green')}${link('library34', '切换教材')}</div></section>
+     <div class="reader34"><div class="chSelect34">${picker(
+       'chapter',
+       '切换章节',
+       b.chapters.map((s, i) => [String(i + 1), i + 1 + '. ' + s]),
+       String(ch),
+     )}</div><aside aria-label="章节目录">${b.chapters.map((s, i) => `<button data-act34="go" data-value34="${chapterURL(b, i + 1)}" aria-pressed="${ch === i + 1}"><span>${i + 1}. ${s}</span><small>${stats(lessons(b, i + 1))}</small></button>`).join('')}</aside>
+     <div><div class="row">${button('switch', '知识点动画 ' + fs.length, 'fig', 'green')}${button('switch', '关联题目 ' + rel.length, 'questions')}${button('switch', '本机视频 ' + videos.length, 'videos')}</div>
+     <div id="fig34">${fs.map((f) => `<div class="entry34">${thumb(f)}<div>${chip(f)}<b>${esc(f.name)}</b></div>${link(target(f), '看图解')}</div>`).join('')}</div>
+     <div id="chapterVideos34" hidden>${videoList(videos)}</div>
+     <div id="questions34" hidden>${rel.map(qrow).join('') || '<p>本章暂未匹配到原题，可先看动画，做随堂小题。</p>'}</div>
+     <div class="row">${ch > 1 ? link(chapterURL(b, ch - 1), '← 上一章') : ''}${ch < b.chapters.length ? link(chapterURL(b, ch + 1), '下一章 →') : link('library34', '回教材库')}</div></div></div>`
+    }
+
+    function demo(f, qs) {
+      const check = (f.check = variableCheck34(f))
+      const b = bookOf(f),
+        seq = lessons(b),
+        i = seq.indexOf(f),
+        record = read(f.id)
+      return `<div class="row">${link('topics34', '← 全部动画')}${link(chapterURL(b, f.ch), b.label + ' · ' + b.chapters[f.ch - 1])}</div>
+     <section class="stage34">
+      <div class="head34"><div>${chip(f)}<h2>${esc(f.name)}</h2></div><div class="row">${button('star', record.star ? '取消收藏' : '☆ 收藏', f.id)}${button('done', record.done ? '撤销看完' : '标为看完', f.id)}</div></div>
+      <div class="demo34"><div><div id="graph34"></div>
+       <div class="head34"><label for="val34">${esc(f.axis)}</label><output for="val34" id="num34"></output></div>
+       <input id="val34" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.init}">
+       <div class="row">${button('play', '播放演示', '', 'green')}${button('step', '退一步', '-1')}${button('step', '前进一步', '1')}${button('reset', '复位')}</div>
+       <p id="line34"></p></div>
+
+ <section><h3>换个条件试试</h3><p>${esc(check.question)}</p>
+ <form class="quiz34"><input type="number" step="any" required aria-label="填写计算结果" placeholder="填入数字"><button class="green">核对</button>
+ <button type="button" data-act34="verify" data-value34="${check.x}">拖到这个值</button>
+ <output id="reply34" role="status">可保留两位小数。随堂练习不计星。</output></form>
+ <p>${f.id === 'rain' ? '图中气温和降水按公式模拟，不代表真实地区。' : ''}</p></section></div>
+      <div class="row">${i ? link(target(seq[i - 1]), '← ' + seq[i - 1].name) : ''}${seq[i + 1] ? link(target(seq[i + 1]), seq[i + 1].name + ' →') : link('library34', '选其他教材')}</div></section>
+      ${resources(related([f], qs), f)}`
+    }
+    function player(root, f) {
+      const range = root.querySelector('#val34'),
+        play = root.querySelector('[data-act34="play"]')
+      let raf = 0,
+        last,
+        acted = false
+      function draw(x) {
+        range.value = String(x)
+        const v = Number(range.value)
+        if (v === last) return
+        last = v
+        const [g, explain] = f.plot(v)
+        $('graph34').innerHTML = svg(f, g)
+        $('line34').textContent = explain
+        $('num34').textContent = v
+      }
+      function stop() {
+        cancelAnimationFrame(raf)
+        raf = 0
+        play.textContent = last === f.max ? '重新播放' : '播放演示'
+      }
+      function remember() {
+        if (!acted) markHelp(f)
+        acted = true
+        if (guard29.saved() || guard29.visitor) write(f.id, { at: Date.now(), v: last })
+      }
+      range.oninput = () => {
+        stop()
+        draw(+range.value)
+        markHelp(f)
+      }
+      range.onchange = remember
+      const graph = $('graph34')
+      if (['mid', 'bisect', 'abs', 'sum', 'short', 'rain', 'hill'].includes(f.id)) {
+        graph.classList.add('drag34')
+        const move = (e) => {
+          const rect = graph.querySelector('svg').getBoundingClientRect()
+          const x = ((e.clientX - rect.left) * 600) / rect.width,
+            y = ((e.clientY - rect.top) * 270) / rect.height
+          const raw = {
+            mid: (x - 55) / 35,
+            bisect: (Math.atan2(223 - y, Math.max(0, x - 183)) * 180) / Math.PI,
+            abs: (x - 300) / 40,
+            sum: (x - 220) / 40,
+            short: (209 - y) / 39,
+            rain: (x - 83) / 39 + 1,
+            hill: (227 - y) * 22,
+          }[f.id]
+          draw(f.min + Math.round((raw - f.min) / f.step) * f.step)
+        }
+        graph.onpointerdown = (e) => {
+          if (e.isPrimary && e.button === 0) {
+            stop()
+            graph.setPointerCapture(e.pointerId)
+            move(e)
+          }
+        }
+        graph.onpointermove = (e) => {
+          if (graph.hasPointerCapture(e.pointerId)) move(e)
+        }
+        graph.onlostpointercapture = () => {
+          if (graph.isConnected) remember()
+        }
+      }
+
+      const form = root.querySelector('.quiz34')
+      const quiz = f.check
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        stop()
+        remember()
+        const good = Math.abs(form.querySelector('input').valueAsNumber - quiz.answer) < 0.005
+        $('reply34').textContent = good
+          ? '答对了！试着说说你的推理过程。'
+          : '再看看图中对应的数值，留意单位和正负号。'
+      }
+      draw(read(f.id).v ?? f.init)
+      return (op, value, b) => {
+        if (op === 'play') {
+          if (raf) {
+            stop()
+            remember()
+            return
+          }
+          const start = last === f.max ? f.min : last,
+            ts = performance.now()
+          if (last === f.max) draw(start)
+          play.textContent = '暂停'
+          remember()
+          const tick = (now) => {
+            if (!range.isConnected) return
+            const x = Math.min(f.max, start + ((f.max - f.min) * Math.max(0, now - ts)) / 7500)
+            draw(Math.round((x - f.min) / f.step) * f.step + f.min)
+            if (x < f.max) raf = requestAnimationFrame(tick)
+            else {
+              stop()
+              remember()
+            }
+          }
+          raf = requestAnimationFrame(tick)
+        } else if (op === 'step' || op === 'reset') {
+          stop()
+          draw(op === 'reset' ? f.init : last + Number(value) * f.step)
+          remember()
+        } else if (op === 'verify') {
+          stop()
+          draw(Number(value))
+          remember()
+        }
+      }
+    }
+
+    function write(id, delta) {
+      patch({ ['visual34:' + id]: { ...read(id), ...delta } })
+    }
+    function markHelp(f) {
+      const s = current(),
+        p = s?.steps[s.step]
+      if (!p || p.type === 'read' || s.level29 >= 4) return
+      if (!connects(f, build().index.get(p.id))) return
+      s.help = true
+      s.level29 = 4
+      patch({ session: s })
+    }
+    function inline(key, hold) {
+      const card = [...catalog().values()].find((c) => c.key === key)
+      const fs = figures34.filter((f) => connects(f, card))
+      if (!fs.length) return
+      const node = document.createElement('div')
+      node.className = 'row inline34'
+      node.innerHTML = '<b>拖动看变化</b>' + fs.map((f) => link(target(f), f.name)).join('')
+      node.onclick = (e) => {
+        const b = e.target.closest('[data-act34]')
+        if (b) go(b.dataset.value34)
+      }
+      hold.prepend(node)
+    }
+    function filters(mode, qs) {
+      const paper = mode === 'papers34',
+        shelf = mode === 'library34'
+      const subjects = unique(
+        paper
+          ? qs.map((q) => q.subject)
+          : [...books.map((b) => b.name), ...(shelf ? library.map((x) => x.subject) : [])],
+      )
+      const menu = (k, l, all, arr) => picker(k, l, [['', all], ...arr.map((x) => [x, x])])
+      return `<div class="bar34"><input type="search" maxlength="100" id="search34" aria-label="搜索${labels[mode]}" placeholder="${paper ? '搜试卷、考点或题号' : shelf ? '搜教材或章节，如几何' : '搜考点或本机课名，如中点、降水'}">
+       ${menu('subject', '学科', '全部学科', subjects)}
+       ${paper ? menu('paper', '来源', '全部试卷与练习', unique(qs.map((q) => q.bookName))) : shelf ? menu('edition', '版本', '全部版本', unique(books.map((b) => b.edition))) : menu('level', '难度', '全部难度', levels)}
+       ${paper ? '' : menu('mine', '范围', '全部', shelf ? ['常用教材'] : ['我的收藏', '最近看过', '还没看完'])}
+       ${button('clear', '清空')}</div><div id="found34"></div>`
+    }
+    const lastFilter = {}
+    function results(root, mode, qs) {
+      const params = Object.fromEntries(
+        [...root.querySelectorAll('[data-filter34]')].map((x) => [x.dataset.filter34, x.value]),
+      )
+      const text = $('search34').value.trim(),
+        { subject, edition, paper, level, mine } = params
+      lastFilter[mode] = { ...params, text }
+      let html = '',
+        count = 0,
+        unit = ''
+      if (mode === 'library34') {
+        const bs = books.filter(
+          (b) =>
+            (!subject || b.name === subject) &&
+            (!edition || b.edition === edition) &&
+            (!mine || read(b.id).pin) &&
+            lessons(b).some((f) => match(f, text)),
+        )
+        bs.sort((a, b) => Number(!!read(b.id).pin) - Number(!!read(a.id).pin))
+
+        const own =
+          edition || mine
+            ? []
+            : library.filter(
+                (x) =>
+                  !x.type.startsWith('video/') &&
+                  (!subject || x.subject === subject) &&
+                  matches(text, x.subject + ' ' + x.name),
+              )
+        const documents = own
+          .map(
+            (x) =>
+              `<div class="entry34"><span><small>${esc(x.subject)}</small> ${esc(x.name)}</span>${button('file', '查看资料', x.id)}</div>`,
+          )
+          .join('')
+        html =
+          shelf(bs) + (own.length ? `<section class="list34"><h2>自备教材与文档</h2>${documents}</section>` : '')
+        count = bs.length + own.length
+        unit = '项 · ' + bs.length + ' 组互动工具，' + own.length + ' 份自备资料'
+      } else if (mode === 'topics34') {
+        const fs = figures34.filter(
+          (f) =>
+            (!subject || bookOf(f).name === subject) &&
+            (!level || levels[f.level] === level) &&
+            match(f, text) &&
+            (!mine || (mine === '我的收藏' ? starred(f) : mine === '最近看过' ? read(f.id).at : !saved(f))),
+        )
+        if (mine === '最近看过') fs.sort((a, b) => read(b.id).at - read(a.id).at)
+        for (const group of mine === '最近看过' ? ['最近看过'] : unique(books.map((b) => b.name))) {
+          const set = fs.filter((f) => group === '最近看过' || bookOf(f).name === group)
+          if (set.length)
+            html += `<h2>${group} <small>${set.length} 个考点</small></h2><div class="grid34">${set.map((f) => card(f, qs)).join('')}</div>`
+        }
+        count = fs.length
+        unit = '个互动图解 · 选择一个考点，拖动或播放'
+        if (text && !level && !mine) {
+          const ids = findVideos(text, subject)
+          if (ids.length) html += videoList(ids)
+        }
+      } else {
+        const fs = figures34.filter((f) => match(f, text))
+        const number = clean(text).match(/^第?(\d+)题?$/)
+        const rows = qs.filter(
+          (q) =>
+            (!subject || q.subject === subject) &&
+            (!paper || q.bookName === paper) &&
+            (number
+              ? Number(q.n) === Number(number[1])
+              : matches(
+                  text,
+                  [q.subject, q.bookName, q.section, q.title, q.ref, q.stem, q.n ? '第' + q.n + '题' : ''].join(
+                    ' ',
+                  ),
+                ) || fs.some((f) => connects(f, q))),
+        )
+        const groups = unique(rows.map((q) => q.bookName))
+        for (const name of groups) {
+          const set = rows.filter((q) => q.bookName === name)
+          html += `<details class="list34" ${groups.length === 1 || (text && rows.length <= 10) ? 'open' : ''}><summary>${esc(name)} <small>${set.length} 题 · 本机视频 ${clipIds(set).length} 个</small></summary>${set.map(qrow).join('')}</details>`
+        }
+        count = rows.length
+        unit = '题 · ' + groups.length + ' 份本机试卷与练习'
+      }
+      $('found34').innerHTML =
+        `<p role="status">${count} ${unit}</p>` +
+        (count || html.includes('data-act34="clip"')
+          ? html
+          : `<section class="list34">${mine ? '这个范围内还没有内容。' : '没有匹配的内容，换个词或清空筛选再试。'} ${button('clear', '显示全部')}</section>`)
+      if (mode === 'topics34') {
+        duration23.clear()
+        duration23.observe(root)
+      }
+    }
+    function show(mode) {
+      const [, id, num] = location.hash.slice(1).split('/')
+      const b = mode === 'library34' && books.find((b) => b.id === id)
+      const f = mode === 'topics34' && byId(id),
+        ch = b && b.chapters[Number(num) - 1] ? Number(num) : 1
+      const qs = build().list.filter((c) => c.key)
+      const active = guard29.saved() || guard29.visitor
+      if (f) {
+        markHelp(f)
+        if (active) write(f.id, { at: Date.now() })
+      }
+      const head = `<div class="head34"><h1>${labels[mode]}</h1><small>${mode === 'topics34' ? '输入考点，或按 Ctrl K 全局搜索' : mode === 'library34' ? '按章节学习 · 已看完只计浏览进度' : '只列出你已导入并完成分题的试题'}</small></div>`
+      const info = `<div class="row minor34"><small>${guard29.saved() ? '收藏和进度保存在本机' : guard29.visitor ? '仅本次学习，刷新清除' : '可直接浏览，选择留档方式后可记录进度'}</small>${button('privacy', '记录与隐私')}</div>`
+      const body =
+        mode === 'papers34' && !qs.length
+          ? '<section class=list34><p>还没有试题。导入自己的试卷后，就可以按题号或考点找题。</p>' +
+            link('papers', '导入试卷', 'green') +
+            link('questions', '粘贴试题') +
+            '</section>'
+          : f
+            ? demo(f, qs)
+            : b
+              ? reader(b, ch, qs)
+              : (mode === 'library34'
+                  ? '<p>下方是程序绘制的互动工具。自己的课本、讲义和视频请从自备资料导入。</p>' +
+                    link('own', '添加或查看自备教材') +
+                    recommend()
+                  : '') + filters(mode, qs)
+      ui11(mode + 'Page', `<div id="lib34">${head}${body}${info}</div>`)
+      const root = $('lib34'),
+        control = f ? player(root, f) : null
+      if (f) duration23.observe(root)
+      if (b) {
+        const select = root.querySelector('[data-filter34=chapter]')
+        select.onchange = () => go(chapterURL(b, select.value))
+      }
+      if (!f && !b && $('search34')) {
+        const prev = lastFilter[mode] || {}
+        for (const el of root.querySelectorAll('[data-filter34]'))
+          if (prev[el.dataset.filter34]) el.value = prev[el.dataset.filter34]
+        $('search34').value = prev.text || ''
+        root.oninput = (e) => {
+          if (!e.isComposing) results(root, mode, qs)
+        }
+        root.oncompositionend = () => results(root, mode, qs)
+        results(root, mode, qs)
+      }
+      root.onclick = (e) => {
+        const el = e.target.closest('[data-act34]')
+        if (!el) return
+        const { act34: op, value34: v } = el.dataset
+        if (guard29.blocked) return guard29.crisis()
+        if (op === 'go') return go(v)
+        if (op === 'clear') {
+          root.querySelectorAll('input,select').forEach((x) => (x.value = ''))
+          results(root, mode, qs)
+          $('search34').focus()
+          return
+        }
+        if (op === 'switch') {
+          $('fig34').hidden = v !== 'fig'
+          $('questions34').hidden = v !== 'questions'
+          $('chapterVideos34').hidden = v !== 'videos'
+          if (v === 'videos') duration23.observe(root)
+          root.querySelectorAll('[data-act34=switch]').forEach((x) => x.classList.toggle('green', x === el))
+          return
+        }
+        if (op === 'privacy') return guard29.consent(() => go(location.hash.slice(1)), true)
+        if (['star', 'done', 'pin'].includes(op)) {
+          return guard29.consent(() => {
+            if (!root.isConnected) return
+            const flag = !read(v)[op]
+            write(v, { [op]: flag, ...(f ? { at: Date.now(), v: +$('val34').value } : {}) })
+            const y = scrollY
+            go(location.hash.slice(1))
+            scrollTo(0, y)
+            tip(
+              {
+                star: flag ? '已收藏' : '已取消收藏',
+                done: flag ? '已记为看完，掌握状态不变' : '已撤销看完',
+                pin: flag ? '已加入常用教材' : '已移出常用教材',
+              }[op],
+            )
+          })
+        }
+        if (op === 'more') {
+          const ids = f
+            ? clipIds(related([f], qs), [f])
+            : b
+              ? clipIds(related(lessons(b, ch), qs), lessons(b, ch))
+              : findVideos(lastFilter[mode].text, lastFilter[mode].subject)
+          el.closest('section').outerHTML = videoList(ids, true)
+          duration23.observe(root)
+          return
+        }
+        if (op === 'file') return playFile(v)
+        if (op === 'clip') {
+          openClip(v)
+          $('videoPane')
+            ?.querySelector('video')
+            ?.play()
+            .catch(() => {})
+          return
+        }
+        if (op === 'ask' || op === 'video') {
+          const c = qs.find((q) => q.key === v)
+          if (!c) return
+          if (guard29.visitor) {
+            tip('临时学习不打开会记录历史的原题页，可继续使用互动图解。')
+            return
+          }
+          return guard29.consent(() => {
+            if (!guard29.visitor) openResource(c, op === 'ask' ? 'source' : op)
+            else tip('临时学习请在本页看图解，原题页会记录历史。')
+          })
+        }
+        control?.(op, v, el)
+      }
+    }
+    function refresh() {
+      const root = $('lib34')
+      if (!root) return
+      if ($('found34') && view === 'topics34Page') {
+        results(
+          root,
+          'topics34',
+          build().list.filter((c) => c.key),
+        )
+        return
+      }
+      if ($('found34') && view === 'library34Page') return
+      const f = byId(location.hash.split('/')[1])
+      if (f) {
+        const block = root.querySelector('.stage34')
+        if (!block) return
+        for (const x of root.querySelectorAll('section.list34')) x.remove()
+        block.insertAdjacentHTML(
+          'afterend',
+          resources(
+            related(
+              [f],
+              build().list.filter((c) => c.key),
+            ),
+            f,
+          ),
+        )
+        duration23.observe(root)
+      } else if ($('found34') && view === 'papers34Page') {
+        const expanded = [...root.querySelectorAll('details[open] summary')].map((x) => x.firstChild.textContent)
+        results(
+          root,
+          'papers34',
+          build().list.filter((c) => c.key),
+        )
+        root.querySelectorAll('details summary').forEach((x) => {
+          if (expanded.includes(x.firstChild.textContent)) x.parentNode.open = true
+        })
+      } else if ($('fig34')) {
+        const active = root.querySelector('[data-act34=switch].green')?.dataset.value34,
+          y = scrollY
+        go(location.hash.slice(1))
+        if (active)
+          $('lib34')
+            ?.querySelector('[data-act34=switch][data-value34=' + active + ']')
+            ?.click()
+        scrollTo(0, y)
+      }
+    }
+    function linked(k, qs) {
+      const direct = (f) => connects(f, clips[k])
+      const source = (f) => qs.find((q) => connects(f, q))
+      return figures34
+        .filter((f) => bookOf(f).name === clips[k].subject && (direct(f) || source(f)))
+        .sort((a, b) => Number(direct(b)) - Number(direct(a)))
+        .map((f) => ({
+          name: f.name,
+          route: target(f),
+          chapter: direct(f) ? bookOf(f).chapters[f.ch - 1] : '来自' + source(f).ref,
+        }))
+    }
+    return { show, suggest, inline, go, refresh, linked }
+  })()
+  // Viewing position, bookmarks and notes never call track(), grade() or the rewards ledger.
+  const watch36 = (() => {
+    const clock = (n) =>
+      [n >= 3600 ? Math.floor(n / 3600) : null, Math.floor(n / 60) % 60, Math.floor(n % 60)]
+        .filter((x) => x != null)
+        .map((x) => String(x).padStart(2, '0'))
+        .join(':')
+    const progress = (k) => db()['position36:' + k]
+    const favorite = (k) => db()['favorite36:' + k]
+    const status = () => (guard29.saved() ? '本机留档' : '仅本次 · 刷新清除')
+    const notes = () => [
+      ...items('note36:'),
+      ...items('mark30:').map((m) => ({ ...m, title: m.label, quick: true })),
+    ]
+    const noteList = (k) =>
+      notes()
+        .filter((n) => n.k === k)
+        .sort((a, b) => a.sec - b.sec)
+    const posText = (p) =>
+      p.end ? '已到片尾' : clock(p.sec) + ' · ' + Math.min(99, Math.floor((100 * p.sec) / p.len)) + '%'
+    const dateText = (ts) =>
+      ts
+        ? new Date(ts).toLocaleString('zh-CN', {
+            month: 'numeric',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : ''
+    const play = (v) => v.play().catch(() => {})
+    const seek = (v, time) => {
+      if (Number.isFinite(v.duration)) v.currentTime = Math.min(v.duration, Math.max(0, time))
+    }
+    const badge = (k) => {
+      const p = progress(k)
+      return p || favorite(k)
+        ? `<div class="seen36">${favorite(k) ? '★ 已收藏　' : ''}${p ? `${p.end ? '' : '上次 '}${posText(p)}<progress aria-label="上次播放位置" value="${p.end ? p.len : p.sec}" max="${p.len}"></progress>` : ''}</div>`
+        : ''
+    }
+    let words = new Map(),
+      shelfLimit = 36
+    function index() {
+      words = new Map()
+      for (const n of notes()) words.set(n.k, (words.get(n.k) || '') + ' ' + n.title + ' ' + (n.body || ''))
+    }
+    const keywords = (k) => words.get(k) || ''
+    const noteHtml = (n) =>
+      `<button type="button" class="jump36" data-jump="${n.sec}"><time>▶ ${clock(n.sec)}</time><span>${esc(n.title)}${n.quick ? '<small>讲题标记</small>' : ''}${n.body ? `<small>${esc(n.body)}</small>` : ''}</span></button>`
+    function shelf(rows, result, norm, terms, named) {
+      const tabs = $('tabs36'),
+        mode = tabs.dataset.mode
+      const repeat = $('mediaQuery').nextElementSibling
+      if (repeat?.tagName === 'LABEL') repeat.hidden = mode !== 'all'
+      const visits = rows.filter((c) => progress(c.id)).sort((a, b) => progress(b.id).ts - progress(a.id).ts)
+      const stars = rows.filter((c) => favorite(c.id)).sort((a, b) => favorite(b.id).ts - favorite(a.id).ts)
+      const byId = new Map(rows.map((c) => [c.id, c]))
+      const list = notes()
+        .filter((n) => {
+          const c = byId.get(n.k)
+          if (!c) return false
+          const text = norm(
+            [c.title, c.file, c.folder, c.subject, ...(named[c.id] || []), n.title, n.body || ''].join(' '),
+          )
+          return terms.every((t) => text.includes(t))
+        })
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      const counts = {
+        all: unique12(rows, (c) => c.id).length,
+        history: visits.length,
+        notes: list.length,
+        star: stars.length,
+      }
+      const types = { all: '全部视频', history: '观看记录', notes: '我的笔记', star: '视频收藏' }
+      tabs.innerHTML =
+        Object.keys(types)
+          .map(
+            (key) =>
+              `<button type="button" data-tab="${key}" aria-pressed="${key === mode}">${types[key]} <span>${counts[key]}</span></button>`,
+          )
+          .join('') + `<small>${status()}</small>`
+      tabs.onclick = (e) => {
+        const b = e.target.closest('[data-tab]')
+        if (!b) return
+        shelfLimit = 36
+        tabs.dataset.mode = b.dataset.tab
+        result.redraw()
+      }
+      result.onclick = null
+      if (mode === 'all') return false
+      const isNote = mode === 'notes'
+      const data = isNote ? list : mode === 'history' ? visits : stars
+      const empty = {
+        notes: '播放时点「记笔记」，或在讲题页标记关键步骤。',
+        history: '播放本机视频后，可以从这里接着看。',
+        star: '打开一节视频，点「收藏」即可加入。',
+      }
+      result.innerHTML = `<div class="shelf36"><div class="strip36"><small>${isNote ? '点时间回到原片段，讲题标记也会列在这里。' : '进度只记录播放位置，不计为独立掌握。'}</small></div>${
+        data
+          .slice(0, shelfLimit)
+          .map((r, i) => {
+            const c = isNote ? byId.get(r.k) : r,
+              p = progress(c.id)
+            return `<div class="srow36" data-row="${i}"><div><small>${esc(c.subject)}　·　${esc(c.folder)}　${dateText(isNote ? r.ts : mode === 'star' ? favorite(c.id).ts : p.ts)}</small><h3>${esc(c.title)} ${duration23.label('/api/video/' + c.id)}</h3>${isNote ? noteHtml(r) : badge(c.id)}</div><button type="button" class="green">${isNote ? '回看此处' : !p ? '看视频' : p.end ? '重新观看' : '接着看'}</button></div>`
+          })
+          .join('') ||
+        `<div class="empty15"><strong>${vidSearch || vidSubject || edition9 ? '当前筛选没有结果' : empty[mode]}</strong><button data-all>查看全部视频</button></div>`
+      }${data.length > shelfLimit ? '<button data-more>再看更多</button>' : ''}</div>`
+      result.onclick = (e) => {
+        if (e.target.closest('[data-all]')) return resetVideos15()
+        if (e.target.closest('[data-more]')) {
+          shelfLimit += 36
+          return result.redraw()
+        }
+        const b = e.target.closest('button')?.closest('[data-row]')
+        if (!b) return
+        const r = data[+b.dataset.row]
+        openClip(isNote ? r.k : r.id, isNote ? r.sec : null)
+      }
+      duration23.clear()
+      duration23.observe(result)
+      return true
+    }
+    function history() {
+      openPath13('videos')
+      $('tabs36')?.querySelector('[data-tab=history]')?.click()
+    }
+    function editor(v, k, n, draw) {
+      v.pause()
+      const sec = n?.sec ?? Math.floor(v.currentTime)
+      guard29.consent(() => {
+        if (!v.isConnected || $('editor36')) return
+        const d = document.createElement('dialog')
+        d.id = 'editor36'
+        d.innerHTML = `<form><div class="strip36"><h2>${n ? '编辑笔记' : '记笔记'}</h2><time>${clock(sec)}</time></div><small>${esc(clips[k].title)}</small>
+       <label>标题<input name="heading" maxlength="48" required autofocus placeholder="这一秒，记住什么？"></label>
+       <label>内容（选填）<textarea name="body" maxlength="500" rows="4" placeholder="用自己的话记下关键步骤"></textarea></label>
+       <small role="status">${status()} · 请勿填写姓名、学校等个人信息</small>
+       <div class="strip36"><button type="button" data-back>取消</button><button class="green">保存笔记</button></div></form>`
+        const form = d.querySelector('form'),
+          heading = form.elements.heading,
+          body = form.elements.body,
+          msg = form.querySelector('[role=status]')
+        heading.value = n?.title || ''
+        body.value = n?.body || ''
+        d.onclose = () => d.remove()
+        form.querySelector('[data-back]').onclick = () => d.close()
+        form.onsubmit = (e) => {
+          e.preventDefault()
+          if (!heading.value.trim()) {
+            msg.textContent = '先写一句标题，再保存。'
+            heading.focus()
+            return
+          }
+          if (guard29.blocked || guard29.boundary(heading.value + ' ' + body.value)) {
+            msg.textContent = '先休息一下，这里只记录学习步骤。'
+            if (guard29.blocked) {
+              d.close()
+              v.closest('dialog')?.close()
+            }
+            return
+          }
+          const uid = n?.uid || crypto.randomUUID()
+          patch({
+            ['note36:' + uid]: {
+              uid,
+              k,
+              sec,
+              title: guard29.clean(heading.value.trim()),
+              body: guard29.clean(body.value.trim()),
+              ts: Date.now(),
+            },
+          })
+          d.close()
+          draw(true)
+        }
+        document.body.append(d)
+        d.showModal()
+      })
+    }
+    function tools(v, k, wrap) {
+      const draw = (reveal = false) => {
+        const ns = noteList(k),
+          fav = !!favorite(k),
+          expanded = reveal || wrap.querySelector('details')?.open
+        wrap.innerHTML = `<div class="strip36"><button type="button" class="green" data-add>＋ 记笔记</button><button type="button" data-star aria-pressed="${fav}">${fav ? '★ 已收藏' : '☆ 收藏'}</button><button type="button" data-back>回退 10 秒</button><button type="button" data-next>前进 10 秒</button>
+         <label>倍速 <select aria-label="播放速度">${[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => `<option value="${r}" ${v.playbackRate === r ? 'selected' : ''}>${r}×</option>`).join('')}</select></label><small>${status()}</small></div>
+         <details ${expanded ? 'open' : ''}><summary>本节笔记 · ${ns.length}</summary>${ns.map((r, i) => `<div class="note36" data-i="${i}">${noteHtml(r)}${r.quick ? '' : '<button data-edit>编辑</button><button data-delete>删除</button>'}</div>`).join('') || '<small>遇到关键步骤，点击「记笔记」会自动暂停并记住时间。</small>'}</details>`
+        wrap.querySelector('select').onchange = (e) => {
+          v.playbackRate = +e.target.value
+        }
+        wrap.onclick = (e) => {
+          const b = e.target.closest('button')
+          if (!b) return
+          const n = ns[b.closest('[data-i]')?.dataset.i]
+          if (b.hasAttribute('data-star'))
+            return guard29.consent(() => {
+              patch({ ['favorite36:' + k]: fav ? null : { k, ts: Date.now() } })
+              draw()
+            })
+          if (b.hasAttribute('data-add') || b.hasAttribute('data-edit')) return editor(v, k, n, draw)
+          if (b.hasAttribute('data-delete')) {
+            if (confirm('删除这条笔记？视频和播放位置会保留。')) {
+              patch({ ['note36:' + n.uid]: null })
+              draw(true)
+            }
+            return
+          }
+          if (b.hasAttribute('data-jump')) {
+            seek(v, n.sec)
+            play(v)
+            return
+          }
+          seek(v, v.currentTime + (b.hasAttribute('data-back') ? -10 : 10))
+        }
+      }
+      v.addEventListener('marks36', () => draw())
+      v.addEventListener('ratechange', () => {
+        wrap.querySelector('select').value = String(v.playbackRate)
+      })
+      draw()
+    }
+    function attach(v, k, at = null) {
+      const old = progress(k),
+        resume = at ?? (old && !old.end ? old.sec : 0)
+      let started = false,
+        last = -1,
+        done = false,
+        ready = false
+      const restore = () => {
+        if (resume > 0 && resume < v.duration) seek(v, resume)
+        ready = true
+      }
+      if (v.readyState >= 1) restore()
+      else v.addEventListener('loadedmetadata', restore, { once: true })
+      const flush = () => {
+        const sec = Math.floor(v.currentTime),
+          len = v.duration
+        if (!ready || !started || done || !Number.isFinite(len) || len <= 0 || !Number.isFinite(sec)) return
+        if (last === sec && progress(k)?.end === v.ended) return
+        last = sec
+        patch({ ['position36:' + k]: { k, sec, len, end: v.ended, ts: Date.now() } })
+      }
+      v.addEventListener('playing', () => {
+        started = true
+      })
+      v.addEventListener('timeupdate', () => {
+        if (Math.abs(last - v.currentTime) >= 10) flush()
+      })
+      for (const event of ['pause', 'seeked', 'ended']) v.addEventListener(event, flush)
+      v._flush36 = flush
+      v._stop36 = () => {
+        flush()
+        done = true
+        v.pause()
+      }
+      const wrap = document.createElement('div')
+      wrap.className = 'tools36'
+      v.parentElement.append(wrap)
+      tools(v, k, wrap)
+    }
+    const stop = (d) => d.querySelector('video')?._stop36?.()
+    window.addEventListener('pagehide', () =>
+      document.querySelectorAll('#watch36 video,#fMovie video').forEach((v) => {
+        v._flush36?.()
+        v.pause()
+      }),
+    )
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) document.querySelectorAll('#watch36 video,#fMovie video').forEach((v) => v._flush36?.())
+    })
+    function sync() {
+      const row = $('pending36'),
+        notice = $('unsaved28')
+      if (!row) return
+      row.hidden = !notice || notice.hidden
+      if (!row.hidden) row.querySelector('span').textContent = notice.querySelector('span').textContent
+    }
+    function open(d, k, at) {
+      stop(d)
+      const c = clips[k],
+        allCards = [...catalog().values()]
+      const folder = c.folder.split(' / ').slice(-2).join(' / ')
+      const related = allCards.filter((q) => q.key && q.video?.some((x) => (same12[x] || x) === (same12[k] || k)))
+      const figures = library34.linked(k, related)
+      const unit = [...onDisk].filter((x) => clips[x]?.subject === c.subject && clips[x]?.folder === c.folder)
+      const siblings = actualFiles27(unit.map((x) => ((same12[x] || x) === (same12[k] || k) ? k : x)))
+      if (!siblings.includes(k)) siblings.unshift(k)
+      const books = [...new Set(related.map((r) => r.bookId).filter(Boolean))]
+      const paperGrid = books
+        .map((id) => {
+          const qs = allCards.filter((r) => r.bookId === id && r.key && r.n).sort((a, b) => a.n - b.n)
+          return qs.length
+            ? `<details class="paper36"><summary>${esc(qs[0].bookName)} · 同卷选题</summary><div>${qs.map((r) => `<button data-paper="${allCards.indexOf(r)}" title="${esc(r.title)}" aria-label="第 ${r.n} 题 ${esc(r.title)}" class="${related.includes(r) ? 'match36' : ''}">${r.n}</button>`).join('')}</div><small>高亮题目与这节视频关联</small></details>`
+            : ''
+        })
+        .join('')
+      const pos = siblings.indexOf(k),
+        more = siblings.length > 1
+      const controls = `<button type="button" data-prev ${pos ? '' : 'disabled'}>‹ 上一节</button><button type="button" data-forward ${pos + 1 < siblings.length ? '' : 'disabled'}>下一节 ›</button>`
+      d.innerHTML = `<div id="watch36">
+       <div class="strip36 top36"><div><small>${esc(c.subject)}　/　本机视频　·　${esc(folder)}</small><h2>${esc(c.title)}</h2></div><button type="button" data-close>关闭，回到原处</button></div>
+       <div id="pending36" role="status" hidden><span></span><button type="button">立即重试</button></div>
+       <div class="body36"><div class="main36"><video controls playsinline preload="metadata" src="/api/video/${esc(k)}"></video></div>
+       <aside><div class="strip36 nav36"><button data-list aria-pressed="true">课程目录 ${siblings.length}</button><button data-practice aria-pressed="false">关联学习 ${related.length + figures.length}</button></div>
+       <div class="list36"></div>${more ? `<div class="strip36 foot36">${controls}</div>` : ''}</aside></div></div>`
+      d.scrollTop = 0
+      const q = (s) => d.querySelector(s),
+        v = q('video'),
+        list = q('.list36')
+      v.addEventListener(
+        'error',
+        () => {
+          q('.tools36')?.remove()
+          mediaFailure9(v)
+        },
+        { once: true },
+      )
+      q('#pending36 button').onclick = () => pending28.restore()
+      sync()
+      const change = (i) => {
+        if (siblings[i] && i !== pos) open(d, siblings[i], null)
+      }
+      const show = (practice) => {
+        q('[data-list]').setAttribute('aria-pressed', String(!practice))
+        q('[data-practice]').setAttribute('aria-pressed', String(practice))
+        if (practice) {
+          list.innerHTML =
+            (figures.length
+              ? `<h3>考点动画</h3>${figures.map((f, i) => `<button data-fig="${i}"><span>${esc(f.name)}<small>${esc(f.chapter)} · 互动图解</small></span> ›</button>`).join('')}`
+              : '') +
+            (related.length
+              ? `<h3>关联题目</h3>${related.map((r, i) => `<div class="related36"><small>${esc(r.bookName)} · ${esc(r.ref)}</small><b>${esc(r.title)}</b><div class="strip36">${guard29.visitor ? '' : '<button data-ask="' + i + '">看原题</button>'}<button data-test="${i}">独立复测</button></div></div>`).join('')}`
+              : '') +
+            (guard29.visitor ? '' : paperGrid) +
+            (!related.length && !figures.length
+              ? '<small>这节课暂未关联题目或图解。</small><button data-browse>浏览考点动画 ›</button>'
+              : '')
+          list.scrollTop = 0
+        } else {
+          list.innerHTML = siblings
+            .map(
+              (id, i) =>
+                `<button type="button" data-index="${i}" ${pos === i ? 'aria-current="true"' : ''}><span class="num36">${pos === i ? '▶' : String(i + 1).padStart(2, '0')}</span><span>${esc(clips[id].title)}${progress(id) ? `<small>${posText(progress(id))}</small>` : ''}</span>${duration23.label('/api/video/' + id)}</button>`,
+            )
+            .join('')
+          duration23.observe(list)
+          requestAnimationFrame(() => {
+            const a = list.querySelector('[aria-current]')
+            if (a) list.scrollTop = Math.max(0, a.offsetTop - list.clientHeight / 3)
+          })
+        }
+      }
+      list.addEventListener(
+        'toggle',
+        (e) => {
+          if (e.target.matches('.paper36[open]')) list.scrollTop = e.target.offsetTop - 8
+        },
+        true,
+      )
+      q('[data-close]').onclick = () => d.close()
+      q('[data-list]').onclick = () => show(false)
+      q('[data-practice]').onclick = () => show(true)
+      if (more) {
+        q('[data-prev]').onclick = () => change(pos - 1)
+        q('[data-forward]').onclick = () => change(pos + 1)
+      }
+      list.onclick = (e) => {
+        const b = e.target.closest('button')
+        if (!b) return
+        const a = b.dataset
+        if (a.index != null) return change(+a.index)
+        v.pause()
+        if (a.ask != null || a.paper != null)
+          return guard29.consent(() => {
+            if (guard29.visitor) return show(true)
+            d.close()
+            openResource(a.paper != null ? allCards[a.paper] : related[a.ask], 'source')
+          })
+        d.close()
+        if (a.test != null) return start(related[a.test].id, 'review')
+        library34.go(figures[a.fig]?.route || 'topics34')
+      }
+      attach(v, k, at)
+      show(!more && !!(related.length || figures.length))
+      play(v)
+    }
+    return { attach, open, stop, sync, progress, badge, shelf, index, keywords, history }
+  })()
+
   return {
+    watch36,
+    library34,
     home,
     show,
     courseVisit,
@@ -13649,6 +15317,229 @@ const coach29 = (() => {
   }
 })()
 
+// Read-only charts. A visit, an independent answer and a verified item have different denominators.
+const design35 = (() => {
+  const colors = ['var(--brand)', '#109988', '#f2a042', '#8770ca', '#4999d2', '#df6e69', '#60934e', '#76869b']
+  const dayKey = (d) =>
+    [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+  const dateLabel = () =>
+    new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())
+  const fmt = (s) => s.slice(5).replace('-', '/')
+  const color = (i) => colors[i % colors.length]
+  const key = (text, i) => `<span class="key35" style="--mark:${color(i)}">${H(text)}</span>`
+  const title = (t) => `<h3 class="title35">${H(t)}</h3>`
+  const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0)
+  const sum = (a) => a.reduce((total, n) => total + n, 0)
+  function group(rows, fn) {
+    const vals = new Map()
+    for (const row of rows) {
+      const name = fn(row) || '其他'
+      vals.set(name, (vals.get(name) || 0) + 1)
+    }
+    return [...vals.entries()].sort((a, b) => b[1] - a[1])
+  }
+  function series(rows, len, now = new Date()) {
+    const axis = new Map()
+    for (let n = len - 1; n >= 0; n--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 12),
+        day = dayKey(d)
+      axis.set(day, { day, n: 0, ok: 0 })
+    }
+    const selected = []
+    for (const x of rows) {
+      const r = axis.get(x.date)
+      if (!r) continue
+      r.n++
+      r.ok += Number(x.kind === 'ok')
+      selected.push(x)
+    }
+    return { values: [...axis.values()], subjects: group(selected, (x) => x.subject), n: selected.length }
+  }
+  function ring(items, caption) {
+    const total = sum(items.map((x) => x[1]))
+    let offset = 0
+    const arcs = items
+      .map(([, v], i) => {
+        const share = pct(v, total),
+          from = offset
+        offset += share
+        if (!v) return ''
+        const arc = items.length === 1 ? share : Math.max(share * 0.8, share - 0.55)
+        return `<circle cx="65" cy="65" r="54" fill="none" stroke="${color(i)}" stroke-width="15" pathLength="100" stroke-dasharray="${arc} ${100 - arc}" stroke-dashoffset="-${from}" transform="rotate(-90 65 65)"/>`
+      })
+      .join('')
+    return `<div class="ringGrid35"><div class="ring35"><svg viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="54" fill="none" stroke="#e9edf4" stroke-width="15"/>${arcs}</svg><div><b>${total}</b><span>${caption}</span></div></div>
+   <div class="parts35">${items.map(([name, n], i) => `<div>${key(name, i)}<b>${n}</b><span>${pct(n, total).toFixed(1).replace(/\.0$/, '')}%</span></div>`).join('') || '<span>这段时间暂无记录，换个时间范围试试。</span>'}</div></div>`
+  }
+  function trend(values) {
+    const max = Math.max(1, ...values.map((r) => r.n)),
+      unit = Math.pow(10, Math.floor(Math.log10(max / 4)))
+    const step = Math.max(1, Math.ceil(max / 4 / Math.max(unit, 1)) * Math.max(unit, 1)),
+      top = 4 * step
+    const x = (i) => ((i + 0.5) * 100) / values.length
+    const points = values.map((r, i) => x(i) + ',' + (100 - pct(r.ok, top))).join(' ')
+    const focus = values.findLast?.((r) => r.n) || values[values.length - 1]
+    const axis = Array.from(
+      { length: 5 },
+      (_, i) => `<div class="guide35" style="bottom:${25 * i}%"><span>${step * i}</span></div>`,
+    ).join('')
+    const labels = values.length > 14 ? 5 : values.length > 7 ? 2 : 1
+    const controls = values
+      .map(({ day, n, ok }, i) => {
+        const show = i === 0 || i === values.length - 1 || (i % labels === 0 && i < values.length - labels)
+        const caption = fmt(day) + '　记录 ' + n + ' 条，独立答对 ' + ok + ' 条'
+        return `<button type="button" class="day35" data-day35="${day}" aria-label="${caption}，查看当天记录" style="--v:${pct(n, top)}%;--p:${pct(ok, top)}%"><i></i><em></em>${show ? `<span>${fmt(day)}</span>` : ''}</button>`
+      })
+      .join('')
+    return `<div class="legend35">${key('学习记录', 0)}${key('独立答对', 1)}<span class="read35" aria-live="polite">${fmt(focus.day)}　记录 ${focus.n} 条，独立答对 ${focus.ok} 条</span></div>
+     <div class="plot35 size${values.length}">${axis}${controls}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points}" fill="none" stroke="${color(1)}" stroke-linejoin="round" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>`
+  }
+  function mount(rows) {
+    const root = $('activity35')
+    if (!root) return
+    function paint(n) {
+      const { values, subjects } = series(rows, n)
+      root.querySelector('#trend35').innerHTML = trend(values)
+      root.querySelector('#share35').innerHTML = ring(subjects, '条记录')
+      root
+        .querySelectorAll('[data-span35]')
+        .forEach((b) => b.setAttribute('aria-pressed', +b.dataset.span35 === n))
+      root.querySelector('#period35').textContent = '近 ' + n + ' 天'
+      root.querySelectorAll('[data-day35]').forEach((b, i) => {
+        const r = values[i]
+        const read = () => {
+          root.querySelector('.read35').textContent =
+            fmt(r.day) + '　记录 ' + r.n + ' 条，独立答对 ' + r.ok + ' 条'
+        }
+        b.onmouseenter = b.onfocus = read
+        b.onclick = () => log23.at(r.day)
+      })
+    }
+    root.querySelectorAll('[data-span35]').forEach((b) => (b.onclick = () => paint(+b.dataset.span35)))
+    paint(7)
+  }
+  function activity() {
+    return `<div class="pair35" id="activity35">
+     <div class="viz35"><div class="top35">${title('学习趋势')}<div class="range35" role="group" aria-label="趋势与学科分布的时间范围">${[7, 14, 30].map((n) => `<button type="button" data-span35="${n}">${n} 天</button>`).join('')}</div></div><div id="trend35"></div>
+      <div class="note35">同题每天仅计最后一条记录，点日期可查看明细。</div></div>
+     <div class="viz35"><div class="top35">${title('学科分布')}<span id="period35"></span></div><div id="share35"></div>
+      <div class="note35">按学习记录统计，反映各学科的练习量。</div></div></div>`
+  }
+  function compact(rows, heading, unit, empty = '暂无记录') {
+    const total = sum(rows.map((r) => r[1]))
+    return `<div class="compact35 viz35"><div class="top35">${title(heading)}<div class="keys35">${rows.map(([s, n], i) => key(s + ' ' + n + unit, i)).join('')}</div></div>
+    ${total ? `<div class="track35" aria-hidden="true">${rows.map(([, n], i) => `<i style="width:${pct(n, total)}%;background:${color(i)}"></i>`).join('')}</div>` : `<div class="note35">${H(empty)}</div>`}</div>`
+  }
+  function bars(heading, rows, unit, foot = '') {
+    const max = Math.max(1, ...rows.map((x) => x[2] ?? x[1]))
+    return `<div class="viz35 bars35">${title(heading)}${rows.map(([label, n, total], i) => `<div class="hbar35"><span>${H(label)}</span><div class="track35" aria-hidden="true"><i style="width:${pct(n, total ?? max)}%;background:${color(i)}"></i></div><b>${n}${total == null ? '' : ' / ' + total} ${unit}</b></div>`).join('')}${foot ? `<div class="note35">${H(foot)}</div>` : ''}</div>`
+  }
+  function ledger(rows, filter) {
+    const todo = rows.filter((x) => x.status === '待复练').length,
+      done = rows.filter((x) => x.status === '已订正').length
+    const removed = rows.length - todo - done
+    const visible = filter === '待复练' ? todo : filter === '已订正' ? done : rows.length
+    const parts = [
+      ['待复练', todo],
+      ['已订正', done],
+    ]
+    if (removed) parts.push(['手动移出', removed])
+    return rows.length ? compact(parts, '当前列表 · ' + visible + ' 题', ' 题') : ''
+  }
+  function report(graded, independent) {
+    if (!graded.length) return ''
+    const types = [
+      ['复述', 'tell'],
+      ['即时检测', 'test'],
+      ['复测', 'review'],
+      ['变式', 'transfer'],
+    ]
+    const pairs = types.map(([label, k]) => {
+      const sub = graded.filter((x) => x.type === k)
+      return [label, sub.filter(independent).length, sub.length]
+    })
+    const cues = group(graded, (x) =>
+      Number(x.level29) > 0 ? 'S' + x.level29 : x.help || x.grade === 'hint' ? '有提示，未分级' : 'S0',
+    ).sort(([a], [b]) => a.localeCompare(b, 'en'))
+    return `<div class="pair35 equal35">${bars('各环节独立完成', pairs, '次', '独立完成次数 / 该环节已核对次数，含学生自评。')}
+   <div class="viz35">${title('提示使用分布')}${ring(
+     cues.filter((x) => x[1]),
+     '次核对',
+   )}<div class="note35">S0 无提示，S1 至 S5 表示不同程度的帮助。</div></div></div>`
+  }
+  function coverage(list) {
+    return bars(
+      '学习证据',
+      [
+        ['接触过', list.filter((c) => c.visits.length || c.events.length).length, list.length],
+        ['独立验证', list.filter((c) => c.verified).length, list.length],
+        ['隔周保持', list.filter((c) => c.stable).length, list.length],
+        ['迁移验证', list.filter((c) => c.transferred).length, list.length],
+      ],
+      '项',
+      '按当前筛选范围统计。同一项可有多种证据，各行不能相加。',
+    )
+  }
+  function byWeek(rows) {
+    return bars(
+      '近四周独立完成',
+      rows.map(([a, b, n, ok]) => [fmt(a) + ' – ' + fmt(b), ok, n]),
+      '次',
+      '每周无提示完成次数 / 检测、复测和变式总次数。',
+    )
+  }
+  function review(seen, ok, need) {
+    return compact(
+      [
+        ['独立答对', ok],
+        ['需复讲', need],
+        ['仅有学习记录', seen - ok - need],
+      ],
+      '练习结果',
+      ' 题',
+      '这个时段还没有练习，可切换日期。',
+    )
+  }
+  function earned(n) {
+    return bars(
+      '今天的证据星',
+      [['今日获得', n, 12]],
+      '星',
+      '每日上限 12 星。证据星用于兑换心愿，和掌握判定分开记录。',
+    )
+  }
+  function resources(rows) {
+    const units = ['个', '张', '个', '份']
+    return `<section id="resources35" class="viz35"><div class="top35">${title('各科资源对比')}<div class="range35" role="group" aria-label="对比项目">${['知识点', '知识卡', '视频', '试卷'].map((s, i) => `<button type="button" aria-pressed="${!i}" onclick="design35.compare(this,${i})">${s}</button>`).join('')}</div></div>
+   ${units
+     .map((unit, i) => {
+       const max = Math.max(1, ...rows.map((r) => r[i + 1]))
+       return `<div data-kind35="${i}" ${i ? 'hidden' : ''}>${rows.map((r) => `<div class="hbar35"><span>${H(r[0])}</span><div class="track35" aria-hidden="true"><i style="width:${pct(r[i + 1], max)}%"></i></div><b>${r[i + 1]} ${unit}</b></div>`).join('')}</div>`
+     })
+     .join('')}</section>`
+  }
+  function compare(button, index) {
+    const scope = button.closest('#resources35')
+    scope.querySelectorAll('[data-kind35]').forEach((el) => (el.hidden = +el.dataset.kind35 !== index))
+    scope.querySelectorAll('button').forEach((el) => el.setAttribute('aria-pressed', el === button))
+  }
+  return {
+    resources,
+    compare,
+    dateLabel,
+    activity,
+    mount,
+    ledger,
+    report,
+    coverage,
+    byWeek,
+    review,
+    earned,
+    series,
+    compact,
+  }
+})()
+
 async function init5() {
   try {
     await refreshLocal()
@@ -13658,7 +15549,7 @@ async function init5() {
     student24.render()
     await student24.begin28()
     await pending28.restore()
-    if (location.hash && paths13.has(location.hash.slice(1))) {
+    if (location.hash && paths13.has(location.hash.slice(1).split('/')[0])) {
       startRoute()
     } else portal25.dashboard()
     navReady13 = true
