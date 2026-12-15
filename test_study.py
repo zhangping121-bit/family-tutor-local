@@ -30,7 +30,9 @@ def check_awards(server):
     }).json()["id"]
 
     def answer(result):
-        return post("answer", dict(book=book, n=1, result=result))
+        progress = client.get("/api/state").json()["progress"][book].get("1", {})
+        revision = progress.get("review", {}).get("rev", 0)
+        return post("answer", dict(book=book, n=1, result=result, revision=revision))
 
     assert answer("independent").status_code == 409
     assert points()["days"] == 0
@@ -39,9 +41,13 @@ def check_awards(server):
     assert post("checkin", {}).json()["added"] == 0
     assert answer("retry").json()["added"] == 0
     assert answer("independent").json()["added"] == 2
+    assert answer("retell").json()["record"]["wrong"]
+    assert answer("independent").json()["added"] == 0
     assert answer("independent").status_code == 409
     assert answer("mistake").json()["added"] == 0
     assert answer("independent").json()["added"] == 0
+    assert answer("independent").json()["record"]["wrong"]
+    assert not answer("retell").json()["record"]["wrong"]
     assert points()["available"] == 3 and points()["reviews"] == 1
     record = client.get("/api/state").json()["progress"][book]["1"]
     assert record["verified17"] == "test" and not record["wrong"]

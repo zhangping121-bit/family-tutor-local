@@ -8,11 +8,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, StrictInt
 
-
-class Answer(BaseModel):
-    book: str = Field(pattern=r"^[a-f0-9]{64}$")
-    n: StrictInt = Field(ge=1, le=2147483647)
-    result: Literal["mastered", "mistake", "retry", "independent"]
+from review import Answer, advance, report
 
 
 class Wish(BaseModel):
@@ -64,24 +60,29 @@ def install(app, connect):
             old = db.execute("SELECT val FROM saved WHERE id=?", (book,)).fetchone()
             progress = json.loads(old[0]) if old else {}
             record = progress.setdefault(str(n), {})
-            day = date.today().isoformat()
-            added = check_in(db, day)
+            today = date.today()
+            events = advance(record, item, today)
+            day = today.isoformat()
+            added = check_in(db, day) if item.result in (
+                "mastered", "mistake", "assisted", "independent", "retry"
+            ) else 0
             if item.result == "independent":
-                if not record.get("wrong"):
-                    raise HTTPException(409, "这道题已经移出错题本，请刷新后再练。")
                 added += 2 * db.execute(
                     "INSERT OR IGNORE INTO successes VALUES (?,?,?,?)",
                     (day, book, n, int(bool(record.get("retry"))))
                 ).rowcount
-            if item.result == "retry":
-                record["retry"] = True
-            record.update(wrong=item.result in ("mistake", "retry"), studied=day)
             db.execute("INSERT OR REPLACE INTO saved VALUES (?,?)",
                        (book, json.dumps(progress, ensure_ascii=False)))
-            kind = {"independent": "ok", "mastered": "done"}.get(item.result, item.result)
-            db.execute("INSERT INTO history(book,num,kind,ts) VALUES (?,?,?,?)",
-                       (book, n, kind, time.time() * 1000))
-            return {"added": added}
+            db.executemany("INSERT INTO history(book,num,kind,ts) VALUES (?,?,?,?)",
+                           [(book, n, kind, time.time() * 1000) for kind in events])
+            return {"added": added, "record": record}
+
+    @app.get("/api/study/report")
+    def study_report(days: int = 7):
+        if days not in (1, 7, 30):
+            raise HTTPException(422, "请选择今天、近 7 天或近 30 天。")
+        with closing(connect()) as db:
+            return report(db, days)
 
     @app.get("/api/study")
     def summary():

@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert news["version"]==news["releases"][0]["version"]==client.get("/api/health").json()["version"]
     assert len(set(r["version"] for r in news["releases"]))==len(news["releases"])
     assert all(r["date"] and r["changes"] and r["title"] for r in news["releases"])
-    for key in ("hub.css","hub.js"):
+    for key in ("hub.css","hub.js","study.js","review.js","review.css"):
         assert client.get("/"+key).status_code==200
     assert client.get("/releases.json").status_code==404
     assert not client.get("/api/state").json()["books"]

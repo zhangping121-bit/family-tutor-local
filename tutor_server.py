@@ -7,7 +7,8 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from PIL import Image,ImageOps,ImageFont,ImageDraw
 import pymupdf as pdf
 import uvicorn
-import study
+import study, review
+from datetime import date
 ROOT=Path(__file__).resolve().parent
 RELEASES=json.loads((ROOT/'releases.json').read_text(encoding='utf-8-sig'))
 VERSION=RELEASES[0]['version']
@@ -53,6 +54,10 @@ def main():return FileResponse(ROOT/'classroom.html')
 @app.get('/hub.css')
 def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
 study.install(app, con)
+@app.get('/review.js')
+def review_js():return FileResponse(ROOT/'review.js',media_type='text/javascript')
+@app.get('/review.css')
+def review_css():return FileResponse(ROOT/'review.css',media_type='text/css')
 @app.get('/study.js')
 def study_js():return FileResponse(ROOT/'study.js',media_type='text/javascript')
 @app.get('/hub.js')
@@ -93,7 +98,7 @@ def getbook(c,v):
 @app.get('/api/state')
 def snapshot():
  with closing(con()) as c:
-  return dict(resources=[json.loads(x[0]) for x in c.execute("select data from resources")],books=[getbook(c,v) for v in c.execute('select * from books order by created desc')],progress={r[0]:json.loads(r[1]) for r in c.execute('select * from saved')},events=[list(r) for r in c.execute('select book,num,kind,ts from history order by seq desc limit 5000')])
+  return dict(today=date.today().isoformat(),causes=review.CAUSES,resources=[json.loads(x[0]) for x in c.execute("select data from resources")],books=[getbook(c,v) for v in c.execute('select * from books order by created desc')],progress={r[0]:json.loads(r[1]) for r in c.execute('select * from saved')},events=[list(r) for r in c.execute('select book,num,kind,ts from history order by seq desc limit 5000')])
 @app.get('/api/jobs')
 def jobs():
  with closing(con()) as c:return [dict(id=k['id'],book=k['book'],state=k['state'],n=k['num'],q=json.loads(k['info'])) for k in c.execute('select * from tasks')]

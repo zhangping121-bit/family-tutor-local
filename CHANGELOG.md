@@ -1,5 +1,18 @@
 # AI 家教更新日志
 
+## [v1.3.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.3.0) · 2026-12-15 · 错因、分级提示与复习计划
+
+[下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.3.0/FamilyTutor-Windows-x64.zip) · [核对 SHA-256](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.3.0/SHA256SUMS.txt)
+
+- Windows 免安装包仅提供程序、运行依赖、说明和许可，使用时请自备试卷与参考答案。
+- 错题可以选择 12 类错因或「待确认」，记录具体卡点。五级提示按需展开，刷新后仍保留当前提示级别。
+- 复练区分独立答对、提示后完成和还需复习。连续两次独立答对，并通过一次复述，才自动标为已订正。手动移出单列。同一道错题每天首次独立答对仍加 2 分。
+- 复习计划按到期时间排题，可按学科、错因和可用时间选题。打印练习单可另附参考答案，不含错因笔记。
+- 学情报告提供今天、近 7 天和近 30 天的复练与复述统计，可以按当前错因直接练习。
+- 新增 `test_review.py`，覆盖旧记录、提示与订正、并发自评、打印分页和窄屏操作。
+
+**升级前请先备份学习记录与原卷**，关闭旧版控制台，再把新版解压到新目录。沿用原数据目录，旧版错题和积分保留。原先已移出的题不会重新加入，旧版的自评不会自动补记复述。
+
 ## [v1.2.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.2.0) · 2026-12-15 · 课文背诵、积分与心愿、学习进度
 
 [下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.2.0/FamilyTutor-Windows-x64.zip) · [核对 SHA-256](https://github.com/zhangping121-bit/family-tutor-local/blob/v1.2.0/SHA256SUMS.txt)
