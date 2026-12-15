@@ -49,6 +49,11 @@ jobs:
             test -z "$(find /usr/local -iname "*.onnx" -o -iname "*.gguf")"'
       - name: Check login, documents, persistence and optional OCR
         run: python test_docker.py --container
+      - name: Exercise installer with an existing image
+        run: |
+          sh -n install-docker.sh
+          sh install-docker.sh
+          docker compose exec -T tutor python docker_access.py healthcheck
       - name: Container diagnostics
         if: failure()
         run: docker compose logs --tail=80

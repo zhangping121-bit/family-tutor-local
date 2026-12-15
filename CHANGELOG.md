@@ -1,5 +1,12 @@
 # AI 家教更新日志
 
+## [v2.3.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.3.0) · 2026-12-15
+
+- 增加 Linux AMD64 和 ARM64 镜像、Docker Compose 配置及安装脚本，保留 Windows x64 安装版。
+- 新增家庭密码、登录限速、会话过期和退出登录。使用 HTTPS 反向代理后，家里的电脑和平板可访问同一个家庭实例。
+- 学习记录、自备资料和可选的 OCR 组件独立存放。管理员可指定家庭模型服务，并通过只读密钥文件接入腾讯 IMA。
+- 新增 [安装与配置说明](DOCKER.md)，包括 NAS 部署、离线安装、密码重置、备份及恢复。安装包和应用镜像不附带家庭记录、课程素材或模型。
+
 ## [v2.2.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.2.0) · 2026-12-15
 
 - 在「学习概览」点「我的勋章」，查看讲得清、独立过关、自己改对、换题也会、隔天想起和隔周仍会六类勋章。可以选一枚佩戴在首页。
