@@ -546,12 +546,85 @@ function geometry() {
   draw()
 }
 function climate() {
+  ids11.climate38 = '256bbb156e1e0e108f2a3bd54a3bb3ddade4457f9113de9220bbc2ef9fde5e4f'
+  const state = get11('climate38')
   ui11(
     'own_climate',
     `<h1>气候图解</h1><article><p>按 1 至 12 月依次填入数据，数字之间用空格隔开。</p>
- <label>气温 ℃ <input style="width:80%" id=temperatures></label><p><label>降水 mm <input style="width:80%" id=rainfall></label></p>
- <button class=green id=plot>绘制气候图</button><div id=plotArea></div></article>`,
+  <label>气温 ℃ <input style="width:80%" id=temperatures></label><p><label>降水 mm <input style="width:80%" id=rainfall></label></p>
+  <button class=green id=plot>绘制气候图</button><div id=plotArea></div></article>
+  <article class=climateRecall38><h2>气候特征背诵</h2>
+  <p>每行写一种气候，名称和特征用空格隔开。先看名称，写完再展开核对。</p>
+  <textarea id=traits38 rows=3 maxlength=5000 aria-label="气候与特征" placeholder="气候名称 特征"></textarea>
+  <div class=row><label>每轮 <select id=size38><option>2</option><option>3</option><option>4</option></select> 种</label>
+  <button class=green id=recite38>开始背诵</button><button hidden id=nextGroup38>下一组</button></div><div id=cards38></div></article>`,
   )
+  const plot = $('plotArea'),
+    notes = $('traits38'),
+    size = $('size38'),
+    cards = $('cards38'),
+    next = $('nextGroup38')
+  notes.value = state.notes || ''
+  size.value = state.size || '2'
+  let offset = 0
+  function recall(saveChanges) {
+    const rows = [
+      ...new Set(
+        notes.value
+          .trim()
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+    ].map((s) => s.match(/^(\S+)\s+(.+)$/))
+    if (rows.some((x) => !x)) return tip('每行都要填写名称和特征，中间用空格隔开。')
+    if (saveChanges) {
+      put11('climate38', 'notes', notes.value)
+      put11('climate38', 'size', size.value)
+    }
+    const batch = Number(size.value)
+    cards.replaceChildren()
+    next.hidden = rows.length <= batch
+    if (offset >= rows.length) offset = 0
+    const date = day11(),
+      checks = state.checks?.date === date ? state.checks : { date, done: {} }
+    for (const [, name, text] of rows.slice(offset, offset + batch)) {
+      const el = document.createElement('section')
+      el.innerHTML =
+        '<details><summary></summary><p></p></details><label><input type=checkbox> 今天已抄写</label><label><input type=checkbox> 第一次默写</label><label><input type=checkbox> 第二次默写</label>'
+      el.querySelector('summary').textContent = name + ' · 展开核对'
+      el.querySelector('p').textContent = text
+      el.querySelectorAll('input').forEach((input, i) => {
+        const k = JSON.stringify([name, text, i])
+        input.checked = !!checks.done[k]
+        input.onchange = () => {
+          if (date !== day11()) {
+            recall(false)
+            return tip('已切换到今天，请重新勾选。')
+          }
+          if (input.checked) checks.done[k] = true
+          else delete checks.done[k]
+          put11('climate38', 'checks', checks)
+        }
+      })
+      cards.append(el)
+    }
+  }
+  $('recite38').onclick = () => {
+    offset = 0
+    recall(true)
+  }
+  next.onclick = () => {
+    offset += Number(size.value)
+    recall(true)
+  }
+  size.onchange = $('recite38').onclick
+  notes.oninput = () => {
+    cards.replaceChildren()
+    next.hidden = true
+  }
+  recall(false)
+  let timer
   $('plot').onclick = () => {
     const [t, r] = ['temperatures', 'rainfall'].map((k) =>
       $(k)
@@ -564,9 +637,42 @@ function climate() {
       r.some((v) => v < 0)
     )
       return tip('请核对每行 12 个数字，降水不能是负数。')
+    clearInterval(timer)
     const y = (v) => 250 - ((v - Math.min(...t)) * 210) / (Math.max(...t) - Math.min(...t) || 1)
-    $('plotArea').innerHTML =
-      `<p>橙线为气温（℃），蓝柱为降水量（mm）。</p><svg viewBox="0 0 740 330" width="100%">${r.map((v, i) => `<rect x="${24 + 60 * i}" y="${265 - (v * 215) / Math.max(1, ...r)}" width="32" height="${(v * 215) / Math.max(1, ...r)}" fill="#8ac7ec"/><text x="${23 + 60 * i}" y="286">${v}</text><text x="${23 + 60 * i}" y="315">${i + 1}月</text><text fill="#a34d13" x="${23 + 60 * i}" y="${y(t[i]) - 10}">${t[i]}</text>`).join('')}<polyline fill="none" stroke="#d86416" stroke-width="3" points="${t.map((v, i) => [40 + i * 60, y(v)]).join(' ')}"/></svg>`
+    plot.innerHTML = `<div class=row><button id=playMonth38>逐月播放</button><input type=range id=month38 min=1 max=12 value=1 aria-label="选择月份"><output id=monthText38></output></div><p>橙线为气温（℃），蓝柱为降水量（mm）。</p><svg viewBox="0 0 740 330" width="100%">${r.map((v, i) => `<rect x="${24 + 60 * i}" y="${265 - (v * 215) / Math.max(1, ...r)}" width="32" height="${(v * 215) / Math.max(1, ...r)}" fill="#8ac7ec"/><text x="${23 + 60 * i}" y="286">${v}</text><text x="${23 + 60 * i}" y="315">${i + 1}月</text><text fill="#a34d13" x="${23 + 60 * i}" y="${y(t[i]) - 10}">${t[i]}</text>`).join('')}<polyline fill="none" stroke="#d86416" stroke-width="3" points="${t.map((v, i) => [40 + i * 60, y(v)]).join(' ')}"/><circle r="6" fill="#b13d0b"/></svg>`
+    const play = $('playMonth38'),
+      slider = $('month38'),
+      out = $('monthText38')
+    const draw = () => {
+      const i = +slider.value - 1
+      out.textContent = i + 1 + ' 月 · ' + t[i] + ' ℃ · ' + r[i] + ' mm'
+      plot.querySelectorAll('rect').forEach((rect, j) => rect.setAttribute('fill', i === j ? '#185889' : '#8ac7ec'))
+      const mark = plot.querySelector('circle')
+      mark.setAttribute('cx', 40 + i * 60)
+      mark.setAttribute('cy', y(t[i]))
+    }
+    const stop = () => {
+      clearInterval(timer)
+      timer = null
+      play.textContent = +slider.value === 12 ? '重新播放' : '逐月播放'
+    }
+    slider.oninput = () => {
+      stop()
+      draw()
+    }
+    play.onclick = () => {
+      if (timer) return stop()
+      if (+slider.value === 12) slider.value = 1
+      draw()
+      play.textContent = '暂停'
+      timer = setInterval(() => {
+        if (!slider.isConnected) return stop()
+        slider.stepUp()
+        draw()
+        if (+slider.value === 12) stop()
+      }, 1000)
+    }
+    draw()
   }
 }
 

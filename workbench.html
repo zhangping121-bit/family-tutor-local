@@ -2446,6 +2446,391 @@ body dialog.studio37 small[role=status]:not(:empty){display:block;padding:10px;t
  body dialog.studio37 .style37 span{height:29px}
 }
 @media(prefers-reduced-motion:reduce){#medals23 :is(.case37,.badge37) img{transition:none;transform:none}}
+#root #flatEight #tools38 {
+  margin-left: auto;
+  position: relative;
+}
+#tools38 summary,
+.last38 summary {
+  cursor: pointer;
+  list-style-position: inside;
+  color: var(--deep);
+  font-weight: 600;
+}
+#tools38 summary {
+  border: 1px solid var(--rule);
+  padding: 7px 12px;
+  background: white;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+#root #tools38[open] > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(335px, 90vw);
+  padding: 12px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px #182f551f;
+  border: 1px solid var(--rule);
+  z-index: 9;
+}
+#root #tools38 > div button {
+  flex: 1 1 42%;
+  margin: 0;
+}
+#root #strip38 {
+  display: none;
+}
+#root #decision38 {
+  min-height: 40px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#root #decision38 #nmsg {
+  white-space: normal;
+  max-width: none;
+  line-height: 1.5;
+}
+#root #decision38 #nmsg:empty {
+  display: none;
+}
+#root #decision38 .restart38 {
+  color: var(--deep);
+  font-weight: bold;
+}
+#root #coach29 .last38 {
+  padding: 14px 18px;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  margin: 12px 0;
+}
+#root .bar37 .actions38 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#challenge38 {
+  max-width: min(520px, 94vw);
+  width: 100%;
+  padding: 22px;
+}
+#challenge38 .choice38 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding: 14px 0;
+}
+#challenge38 .choice38 small {
+  display: block;
+  margin-top: 3px;
+}
+#challenge38 .choice38 b {
+  overflow-wrap: anywhere;
+}
+#challenge38 .choice38 button {
+  flex: none;
+}
+@media (max-width: 939px) {
+  #root #flatEight #strip38 {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+    margin: 0 0 6px;
+  }
+  #root #flatEight #strip38 #fRightTabs {
+    display: contents;
+  }
+  #root #nightRoot #flatEight #strip38 button {
+    font-size: 14px;
+    flex: 1 0 auto;
+    padding: 6px 5px;
+    min-width: 0;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  #root #flatEight:not(.showLesson38) #strip38 #fRightTabs button.green {
+    background: white;
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+  #root #flatEight #strip38 > button[aria-pressed='true'] {
+    background: var(--brand, #245fe4);
+    color: white;
+    border-color: transparent;
+  }
+  #root #flatEight:has(#strip38):not(.showLesson38) #fGrid > .fPane:last-child,
+  #root #flatEight.showLesson38 #fGrid > .fPane:first-child {
+    display: none;
+  }
+  #root #flatEight #fHead #nSelect {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+  }
+  #root #flatEight #fGrid {
+    scroll-margin-top: 190px;
+  }
+  #root #flatEight .nGrade #decision38 {
+    flex: 1 1 auto;
+  }
+  #root #flatEight .nGrade #decision38 button {
+    font-size: 14px;
+    padding-inline: 7px;
+  }
+  #root #flatEight #fGrid #fContent {
+    padding: 12px;
+  }
+  #root #flatEight #fGrid #fSource {
+    padding: 10px;
+  }
+  #root #coach29 > .tools11 nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 2px 0;
+  }
+  #root #coach29 > .tools11 nav button {
+    white-space: nowrap;
+    flex: none;
+  }
+  #root #coach29 > .tools11 {
+    min-width: 0;
+  }
+  #root #coach29 .prime29 {
+    padding: 14px;
+  }
+  #root #coach29 .prime29 .row {
+    gap: 6px;
+  }
+  #root #coach29 .prime29 button {
+    padding-inline: 9px;
+  }
+  #root #medals23 .bar37 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  #root #flatEight #fHead #nSelect {
+    grid-column: 1/3;
+  }
+  #root #flatEight #fHead #tools38 {
+    grid-column: 3;
+  }
+  #root #flatEight #strip38 button .count27 {
+    font-size: 12px;
+  }
+  #root #flatEight .nGrade {
+    position: static;
+  }
+  #root #flatEight .nGrade #decision38 {
+    flex-basis: 100%;
+  }
+  #root #flatEight .nGrade #decision38 #nmsg {
+    flex-basis: 100%;
+  }
+}
+#root #tools38[hidden],
+#root .actions38 button[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  #root #nightRoot #flatEight #fHead:has(#tools38) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  #root #nightRoot #flatEight #fHead:has(#tools38) h1 {
+    grid-area: 1/1/2/2;
+  }
+  #root #nightRoot #flatEight #fHead:has(#tools38) small {
+    grid-area: 1/2/2/3;
+    text-align: right;
+  }
+  #root #nightRoot #flatEight #fHead #nSelect {
+    grid-area: 2/1/3/2 !important;
+    max-width: none;
+  }
+  #root #nightRoot #flatEight #fHead #tools38 {
+    grid-area: 2/2/3/3;
+  }
+}
+@media (max-width: 500px) {
+  #root #coach29 .prime29 .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root #coach29 .prime29 .row button {
+    width: 100%;
+    margin: 0;
+  }
+  #root #coach29 > .tools11 nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  #root #coach29 > .tools11 nav button {
+    padding-inline: 4px;
+    min-width: 0;
+    text-align: center;
+  }
+  #root #coach29 > .tools11 nav button.green {
+    display: none;
+  }
+}
+#root #flatEight #tools38 {
+  position: relative;
+  z-index: 8;
+}
+#root #nightRoot #flatEight #fHead:has(#tools38) {
+  overflow: visible !important;
+}
+#root #nightRoot #flatEight #fHead #tools38[open] {
+  z-index: 18;
+}
+#root #nightRoot #flatEight #fHead #tools38[open] > div {
+  overscroll-behavior: contain;
+}
+#root #flatEight #tools38 > div {
+  max-height: min(54dvh, 370px);
+  overflow: auto;
+}
+#root #nightRoot #flatEight .fPane .fBar button:not(.green),
+#root #nightRoot #flatEight #fVoice,
+#root #flatEight > .fBar:first-child button {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  color: #425570;
+  font-weight: 500;
+}
+#root #nightRoot #flatEight .fPane .fBar button.green {
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+  border-radius: 0;
+  border-bottom: 2px solid currentColor;
+  color: var(--deep);
+}
+#root #nightRoot #flatEight .fPane .fBar button:hover,
+#root #nightRoot #flatEight #fVoice:hover,
+#root #flatEight > .fBar:first-child button:hover {
+  background: #fff;
+  color: var(--deep);
+}
+#root #nightRoot #flatEight #coach23 {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 14px 0;
+  background: none;
+}
+#coach23 > summary {
+  cursor: pointer;
+  color: var(--deep);
+  font-size: 0.96rem;
+}
+#root #decision38 button.nRate {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--deep);
+}
+#root #decision38 button.nRate:hover {
+  background: #e8eef8;
+}
+#root #decision38 {
+  gap: 5px;
+}
+#root #resume38 {
+  margin: 6px 0 12px;
+  color: var(--deep);
+  background: white;
+  position: relative;
+  z-index: 2;
+}
+#root #resume38:hover {
+  background: #f3f6fd;
+}
+@media (min-width: 940px) {
+  #root #nightRoot #flatEight #fHead:has(#tools38) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #root #nightRoot #flatEight #fHead #nSelect {
+    flex: 0 1 470px;
+    margin-left: auto;
+    width: auto;
+    min-width: 0;
+  }
+  #root #nightRoot #flatEight #fHead #tools38 {
+    margin-left: 0;
+  }
+}
+
+#root .sharedEditor38,
+#root .sharedText38,
+#root .climateRecall38 {
+  background: white;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+#root .sharedEditor38 summary {
+  cursor: pointer;
+  color: var(--deep);
+  font-weight: 600;
+}
+#root .sharedEditor38 form {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+#root .sharedEditor38 textarea {
+  width: 100%;
+}
+#root .sharedText38 p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#root .climateRecall38 textarea {
+  width: 100%;
+}
+#root .climateRecall38 summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+#root .climateRecall38 section {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+#root .climateRecall38 input[type='checkbox'] {
+  width: 18px;
+  vertical-align: middle;
+}
+#root .climateRecall38 label {
+  display: inline-block;
+  margin: 6px 15px 6px 0;
+}
+#root #month38 {
+  min-width: 110px;
+  flex: 1;
+  accent-color: var(--deep);
+}
 </style>
 <body><header id="app13">
 <aside id=rail13>

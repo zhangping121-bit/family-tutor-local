@@ -90,7 +90,7 @@ def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
 def updates():return {'version':VERSION,'releases':RELEASES}
 @app.get('/api/health')
 def health():
- return {'app':'family-tutor-local','version':VERSION,'ready':True,'model':local_model['name'] or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
+ return {'app':'family-tutor-local','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
 
 def require_space(size):
  if shutil.disk_usage(DATA).free < size:
@@ -135,14 +135,84 @@ def progress(data:dict):
    old=c.execute('select val from saved where id=?',(k,)).fetchone()
    merged=json.loads(old[0]) if old else {}
    for key,v in changes.items():
+    if key.startswith('receipt38:'):continue
     if key.isdigit() and isinstance(v,dict):merged[key]={**merged.get(key,{}),**v}
     else:merged[key]=v
    c.execute('insert or replace into saved values(?,?)',(k,j(merged)))
  return True
+def commit_attempt38(book,num,kind,request):
+ """Commit a result and its receipt together. A retry reuses the same receipt."""
+ if not isinstance(request,dict):raise HTTPException(400,'请重新打开题目。')
+ token=request.get('id','')
+ source=request.get('source')
+ level=request.get('level',0)
+ if not isinstance(token,str) or not re.fullmatch(r'[a-f0-9-]{36}',token) or source not in ('lesson','oral','coach') or type(level)!=int or not 0<=level<=5:
+  raise HTTPException(400,'练习记录不完整，请重新打开题目。')
+ if kind not in (('hint','ok','retry') if source=='lesson' else ('retell','retry') if source=='oral' else ('ok','hint','retry','retell')):
+  raise HTTPException(400,'请核对练习类型。')
+ field='receipt38:'+source+':'+str(num)
+ with closing(con()) as c,c:
+  c.execute('begin immediate')
+  if not c.execute('select 1 from tasks where book=? and num=?',(book,num)).fetchone():
+   raise HTTPException(404,'找不到对应的试题，请刷新题目列表。')
+  row=c.execute('select val from saved where id=?',(book,)).fetchone()
+  data=json.loads(row[0]) if row else {}
+  prev=data.get(field,{})
+  if token==prev.get('id'):return prev
+  if request.get('previous','')!=prev.get('id',''):
+   raise HTTPException(409,'这题已有更新，请刷新后核对。')
+  edit=request.get('edit') is True
+  state=data.setdefault(str(num),{})
+  had_error=bool(state.get('wrong') or state.get('collected'))
+  if edit:
+   if source!='lesson' or not prev or not c.execute("select 1 from history where seq=? and book=? and num=? and kind=?",(prev['seq'],book,num,prev['kind'])).fetchone():
+    raise HTTPException(409,'只能更正当前一轮。')
+   if time.localtime(prev['ts']/1000)[:3]!=time.localtime()[:3]:
+    raise HTTPException(409,'已跨天，请重新独立测。')
+   if c.execute("select 1 from history where seq>? and book=? and num=? and kind not in ('retell','done')",(prev['seq'],book,num)).fetchone():
+    raise HTTPException(409,'已开始其他复测，请刷新后核对最新记录。')
+   level=prev['level']
+  if kind=='ok' and level:kind='hint'
+  ts=time.time()*1000
+  if edit:
+   seq=prev['seq']
+   ts=prev['ts']
+   c.execute('update history set kind=? where seq=?',(kind,seq))
+  else:
+   seq=c.execute('insert into history(book,num,kind,ts) values(?,?,?,?)',(book,num,kind,ts)).lastrowid
+  receipt=dict(id=token,seq=seq,kind=kind,ts=ts,level=level)
+  data[field]=receipt
+  state['requires29']=True
+  if kind in ('hint','retry'):
+   state.update(collected=state.get('collected') or ts,removed=False,wrong=True)
+  if state.get('collected') or state.get('wrong'):
+   latest=c.execute("select kind from history where book=? and num=? and kind!='done' order by seq desc limit 12",(book,num))
+   streak=[]
+   for item in latest:
+    if item[0] in ('hint','retry','mistake'):break
+    streak.append(item[0])
+   if not state.get('removed'):state['wrong']=not (streak.count('ok')>=2 and 'retell' in streak)
+  if source!='oral':state['support29']=level
+  if source=='lesson':
+   state['due']=date.today().toordinal()-date(1970,1,1).toordinal()+max(1,min(365,int(state['days']) if re.fullmatch(r'[0-9]{1,3}',str(state.get('days',''))) else 1))
+   state.update(done=True,test=kind,openHint29=0,support29=level,answerShown38=False,retest38=False,removed=False)
+   if edit and prev.get('hadError') is False and kind=='ok':
+    state.update(wrong=False,collected=0)
+   receipt['hadError']=prev.get('hadError',False) if edit else had_error
+  c.execute('insert or replace into saved values(?,?)',(book,j(data)))
+  return receipt
+
+
 @app.post('/api/event')
 def event(data:dict):
+ missing=[k for k in ('kind','n','book') if k not in data]
+ if missing:raise HTTPException(400,'缺少字段 '+', '.join(missing))
+ if data['kind'] not in ['ok','retry','hint','mistake','done','retell']:raise HTTPException(400,'不支持的 kind')
+ n=data['n']
+ if isinstance(n,bool) or not isinstance(n,(int,str)) or not re.fullmatch('[0-9]{1,10}',str(n)) or int(n)<1:raise HTTPException(400,'n 必须是正整数题号')
+ if not isinstance(data['book'],str) or not data['book'].strip() or len(data['book'])>256:raise HTTPException(400,'请提供有效的 book')
+ if 'attempt38' in data:return commit_attempt38(data['book'],int(n),data['kind'],data['attempt38'])
  with closing(con()) as c,c:
-  if data['kind'] not in ['ok','retry','hint','mistake','done']:raise HTTPException(400)
   c.execute('insert into history(book,num,kind,ts) values(?,?,?,?)',(data['book'],int(data['n']),data['kind'],time.time()*1000))
  return True
 @app.get('/api/backup')

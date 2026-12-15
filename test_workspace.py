@@ -16,6 +16,85 @@ from docx import Document
 from playwright.sync_api import sync_playwright
 
 
+def check_attempts(page, client):
+    page.evaluate("() => {book=all[0];list()}")
+    page.click(".sharedEditor38 summary")
+    page.select_option("#sharedEditor38 [name=last]", "2")
+    sample = "两道题共用材料 <b>保留文字</b>"
+    page.fill("#sharedEditor38 textarea", sample)
+    page.click("#sharedEditor38 button")
+    page.evaluate("()=>writes")
+    book_id = page.evaluate("book.id")
+    state = lambda: client.get("/api/state").json()
+    progress = state()['progress'][book_id]
+    assert progress['shared38_1'] == progress['shared38_2'] == sample
+    page.locator("#item2").get_by_text("讲这道题",exact=True).click()
+    assert page.locator('.sharedText38 p').inner_text() == sample
+    page.set_viewport_size({"width":390,"height":844})
+    page.wait_for_selector("#strip38 #fRightTabs")
+    assert page.locator('#tools38 summary').is_visible()
+    assert page.locator('#decision38').count() == 1
+    page.locator('#fRightTabs').get_by_text('提示',exact=True).click()
+    page.get_by_text("逐步提示",exact=True).click()
+    assert "S2" in page.locator("#decision38").inner_text()
+    assert not page.locator('#decision38').get_by_text("独立答对",exact=True).count()
+    rows = lambda: [e[2] for e in state()['events'] if e[:2] == [book_id,2]]
+    # Simulate losing the server response after a successful write.
+    def lost(route):
+        assert route.fetch().ok
+        route.abort()
+    page.route('**/api/event',lost,times=1)
+    page.evaluate("evening.rate('ok')")
+    assert rows() == ['hint']
+    page.locator('#decision38').get_by_text("重试保存",exact=True).click()
+    page.wait_for_selector('#decision38 .restart38')
+    page.evaluate("()=>writes")
+    assert rows() == ['hint']
+    page.evaluate("evening.edit38(true)")
+    page.evaluate("evening.rate('retry')")
+    page.evaluate("()=>writes")
+    assert rows() == ['retry']
+    page.evaluate("evening.new38()")
+    page.evaluate("evening.rate('ok')")
+    page.evaluate("()=>writes")
+    assert rows() == ['ok','retry']
+    import uuid
+    req = dict(book=book_id,n=2,kind='ok',attempt38=dict(id=str(uuid.uuid4()),previous='',source='lesson'))
+    assert client.post('/api/event',json=req).status_code == 409
+    req['n'] = 999
+    assert client.post('/api/event',json=req).status_code == 404
+    client.post('/api/progress',json={book_id:{'receipt38:lesson:2':{'kind':'retry'}}}).raise_for_status()
+    assert state()['progress'][book_id]['receipt38:lesson:2']['kind']=='ok'
+    page.set_viewport_size({"width":1480,"height":950})
+    page.reload()
+    page.wait_for_function("navReady13")
+    assert page.evaluate("studyCount26(all[0])===2")
+    page.evaluate("coach29.challenge38(10)")
+    page.wait_for_selector('#challenge38')
+    page.click('#challenge38 [data-close]')
+    print("Shared material, mobile controls, grading retry, edit, retest and challenge OK")
+
+
+def check_climate(page):
+    page.click("#playMonth38")
+    page.wait_for_function("document.querySelector('#month38').value==='2'")
+    page.click("#playMonth38")
+    assert "2 月" in page.inner_text("#monthText38")
+    page.fill("#traits38","类型甲 特征甲\n类型乙 特征乙\n类型丙 特征丙")
+    page.click("#recite38")
+    assert page.locator("#cards38 details").count()==2
+    assert not page.locator("#cards38 details p").first.is_visible()
+    page.locator("#cards38 input").first.check()
+    page.click("#nextGroup38")
+    assert "类型丙" in page.inner_text("#cards38")
+    page.evaluate("()=>writes")
+    page.reload()
+    page.wait_for_function("navReady13")
+    page.evaluate("openPath13('climate')")
+    assert page.locator("#cards38 input").first.is_checked()
+    print("Climate playback and self-authored recall notes OK")
+
+
 def exercise(page, client):
     errors = []
     page.on("pageerror", lambda err: errors.append(err.stack))
@@ -54,6 +133,7 @@ def exercise(page, client):
     assert page.evaluate("studyCount26(all[0])===1 && errorRows().length>0")
     visit("today")
     assert page.locator(".meter14 progress").first.evaluate("el=>el.value") == 1
+    check_attempts(page, client)
     visit("poems")
     page.fill("#textForm input[name=title]","测试材料")
     page.fill("#textForm textarea","甲乙丙丁。")
@@ -71,6 +151,7 @@ def exercise(page, client):
     page.fill("#rainfall","1 2 3 4 5 6 7 8 9 10 11 12")
     page.click("#plot")
     assert page.locator("#plotArea rect").count() == 12
+    check_climate(page)
     for key in keys:
         visit(key)
     assert not errors, errors

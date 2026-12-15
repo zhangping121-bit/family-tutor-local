@@ -1,7 +1,7 @@
 name: family-tutor
 services:
   tutor:
-    image: ghcr.io/zhangping121-bit/family-tutor-local:2.3.0
+    image: ghcr.io/zhangping121-bit/family-tutor-local:2.4.0
     restart: unless-stopped
     init: true
     ports:

@@ -1,5 +1,12 @@
 # AI 家教更新日志
 
+## [v2.4.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.4.0) · 2026-12-15
+
+- 讲题时记录使用过的提示和讲解。合上答案可以重新独立测，当天可更正本轮结果，重试保存不会重复计次。
+- 题目列表可以按起止题号添加共用文字材料。手机上可切换看题与讲解，常用操作收进工具菜单。
+- 从学习勋章进入对应挑战，选择练习。生成进步海报时可沿用上次的主题与版式。
+- 气候图支持按月播放和拖动月份。自己录入气候特征后可按每轮 2 至 4 种背诵，记录当天抄写和两次默写。
+
 ## [v2.3.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.3.0) · 2026-12-15
 
 - 增加 Linux AMD64 和 ARM64 镜像、Docker Compose 配置及安装脚本，保留 Windows x64 安装版。

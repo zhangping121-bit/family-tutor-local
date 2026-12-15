@@ -2,9 +2,9 @@
 
 **AI 家庭辅导工作台**　儿子写作业，我拿他的卷子备课。今晚从他卡住的那一步开始问，周末再让他自己做一遍。
 
-**[下载 Windows 安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/FamilyTutor-Setup-x64.exe)**　**[下载 Docker 配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/FamilyTutor-Docker-2.3.0.zip)**
+**[下载 Windows 安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/FamilyTutor-Setup-x64.exe)**　**[下载 Docker 配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/FamilyTutor-Docker-2.4.0.zip)**
 
-[安装指南](#安装与升级) · [v2.3.0 发布页](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.3.0) · [快速体验](#快速体验) · [实机截图](#使用场景)
+[安装指南](#安装与升级) · [v2.4.0 发布页](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.4.0) · [快速体验](#快速体验) · [实机截图](#使用场景)
 
 我儿子上初一。陪了他一个星期，我才发现，好多知识点他是真不会。
 
@@ -24,6 +24,8 @@
 
 我就动手给儿子做了这套系统。打开家长首页，上回讲到哪儿了，今天有哪几道题该复习了，都能找着。
 
+**这次更新到 v2.4.0，我把“听懂了”和“自己会做了”分开记。** 我在旁边提醒一句，他接着就能做。那我不提醒呢？现在点过提示，系统就记下我帮到了哪一步。等周末把讲解合上，点「重新独立测」，让他自己再做一遍。哪次我手快点错了，当天还能改这轮记录，孩子也不用白多做一次。
+
 [功能清单](#已实现功能) · [数据与隐私](#数据与隐私) · [未来规划](#未来规划) · [联系我](#联系与反馈)
 
 > **第一次打开，资料库是空的。** 可以先粘贴一道题试用。分题、引导卡、错题复练和互动图解都能直接用。针对题目的 AI 备课和追问需要自行连接模型。试卷、教材、图片、音视频和模型由每个家庭自备。
@@ -32,7 +34,7 @@
 
 ![学习概览 · 从待复练的题开始。切换 7、14 或 30 天，点某一天，就能看那天练了什么。](docs/screenshots/01-overview.png)
 
-*本页 30 张图均截自 v2.3.0 公开版。试题、讲解卡、视频示例和学习记录均为演示数据，用于说明操作。点击图片可看大图。*
+*本页 30 张图均截自 v2.4.0 公开版。试题、讲解卡、视频示例和学习记录均为演示数据，用于说明操作。点击图片可看大图。*
 
 ## 开发初衷和产品理念
 
@@ -195,9 +197,9 @@
 
 ![线段中点与动点 · 拖动点 C，观察两段长度的变化。换一个条件，算完再核对。](docs/screenshots/21-midpoint.png)
 
-**22　气候图解**　输入 12 个月的气温和降水量，放在一张图里读。
+**22　气候图解**　输入 12 个月的气温和降水量，拖动月份逐月看。也可以自己填气候特征，分组默写再核对。
 
-![气候图解 · 输入 12 个月的气温和降水量，放在一张图里读。](docs/screenshots/22-climate.png)
+![气候图解 · 输入 12 个月的气温和降水量，拖动月份逐月看。也可以自己填气候特征，分组默写再核对。](docs/screenshots/22-climate.png)
 
 </details>
 
@@ -243,9 +245,9 @@
 
 </details>
 
-**27　我的勋章**　点开「讲得清」，就能看到哪些练习让这枚勋章升了级。
+**27　我的勋章**　点开「讲得清」，查看升级记录。还没解锁的学习勋章，可以点进去找对应的练习。
 
-![我的勋章 · 点开「讲得清」，就能看到哪些练习让这枚勋章升了级。](docs/screenshots/27-medals.png)
+![我的勋章 · 点开「讲得清」，查看升级记录。还没解锁的学习勋章，可以点进去找对应的练习。](docs/screenshots/27-medals.png)
 
 我挺喜欢“自己改对”这枚勋章。上回这道题，我得坐在旁边给他讲。这回他自己做出来了。哪怕考试成绩一时还没上去，这道题他从不会到会，也值得高兴。
 
@@ -287,7 +289,7 @@
 
 ### Windows 安装版
 
-[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
+[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
 
 1. 下载并运行安装程序。默认安装在当前用户目录，不需要另装 Python 或 Docker。
 2. 在开始菜单打开「AI家教（开源版）」，浏览器会打开 [本机工作台](http://127.0.0.1:17933/)。按下方[快速体验](#快速体验)试一道题。
@@ -308,9 +310,9 @@ Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256
 
 ### Docker 家庭部署版
 
-[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/FamilyTutor-Docker-2.3.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.3.0)
+[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/FamilyTutor-Docker-2.4.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.4.0)
 
-v2.3.0 新增 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.3.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
+v2.4.0 提供 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.4.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
 
 ```sh
 docker compose up -d --wait
@@ -337,8 +339,8 @@ docker compose exec tutor python docker_access.py password
 
 1. 打开「试卷与试题 → 导入试题」，选择数学。题干粘贴 `1. 解方程 3x + 5 = 20。`，参考答案粘贴 `1. x = 5`。
 2. 点「保存试题并备课」，核对题干和答案，点「讲这道题」。没有连接模型时，先用通用引导卡。
-3. 试着问一句“哪一项里有 x？你想先把哪个数去掉？”听完孩子的思路，选「独立答对」「提示后答对」或「再讲一次」。
-4. 回到「我的试卷」看进度。在讲题页点「记错因」保存过的题，可以从「错题本」找回来。Docker 家庭部署完成后，也可以在平板上打开同一个家庭地址，检查能否看到刚才那道题。
+3. 试着问一句“哪一项里有 x？你想先把哪个数去掉？”听完孩子的思路，按实际情况记结果。用过提示就选「提示后答对」或「再讲一次」。要看他能不能自己做，点「重新独立测」。
+4. 回到「我的试卷」看进度。在讲题页点「工具 → 记错因」保存过的题，可以从「错题本」找回来。Docker 家庭部署完成后，也可以在平板上打开同一个家庭地址，检查能否看到刚才那道题。
 
 ## 数据与隐私
 
