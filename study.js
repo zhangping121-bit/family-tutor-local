@@ -125,13 +125,10 @@ window.StudyApps = (() => {
     try { await refresh() } catch (err) { status.textContent = err.message }
   }
 
-  const examples = {
-    en: 'We plant a little tree by the window.\nEvery morning I give it water.\nOne day a bird will rest in its branches.',
-    zh: '夫君子之行，静以修身，俭以养德。\n非淡泊无以明志，非宁静无以致远。'
-  }
+  const examples = {en:'',zh:''}
   function recite() {
     const {d, content, status} = panel('课文背诵')
-    add(content, 'small', '换成自己的课文，每行一句。关掉窗口后，课文和未下载的录像都会清除。')
+    add(content, 'small', '请输入自己的课文，每行一句。关掉窗口后，课文和未下载的录像都会清除。')
     const language = add(content, 'select', '')
     language.setAttribute('aria-label', '课文类型')
     language.add(new Option('英语课文', 'en'))

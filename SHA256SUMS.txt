@@ -1,1 +1,1 @@
-f5fb08d36f21dc60aa31eabaab5e1c5fcfef86b663b63a40a0aa649f34d4adb7  FamilyTutor-Windows-x64.zip
+da3438761be686f0002bbede1e2d6d1d5c6bc6ce0a48d153439425bab6031f5c  FamilyTutor-Setup-x64.exe

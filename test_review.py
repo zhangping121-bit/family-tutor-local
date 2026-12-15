@@ -66,7 +66,7 @@ def review_checks(url, capture=None):
             page.set_default_timeout(7000)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
-            page.goto(url)
+            page.goto(url.rstrip('/')+'/simple')
             card = page.locator("article").first
             dialog = page.locator("dialog[open]").last
             drill = page.locator("#round")

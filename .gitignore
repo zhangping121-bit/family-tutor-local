@@ -30,3 +30,12 @@
 !review.css
 !review.js
 !test_review.py
+
+!workspace.py
+!workbench.html
+!workbench.js
+!materials.js
+!windows_ocr.py
+!installer.iss
+!test_workspace.py
+!requirements-windows.txt

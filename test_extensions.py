@@ -34,7 +34,7 @@ def browser():
         page.set_default_timeout(12000)
         page.on('pageerror',lambda e:print(str(e),flush=True))
         page.on('dialog',lambda d:(print(d.message,flush=True),d.accept()))
-        page.goto(url)
+        page.goto(url.rstrip('/')+'/simple')
         doc=pymupdf.open()
         doc.new_page().insert_text((50,100),'1. Calculate 3 + 2')
         r=page.request.post(url+'/api/import',headers={'Origin':url,'X-Tutor':'local'},multipart={'papers':{'name':'demo.pdf','mimeType':'application/pdf','buffer':doc.tobytes()}})

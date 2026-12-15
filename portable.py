@@ -1,25 +1,58 @@
-import os, threading, time, webbrowser, urllib.request, json
+"""Entry point for the installed Windows application."""
+import json
+import os
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+
 import tutor_server as app
+
 
 def ready():
     try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(app.ORIGIN+'/api/health',timeout=1) as res:
-            return json.load(res).get('app')=='family-tutor-local'
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+            app.ORIGIN + '/api/health', timeout=1
+        ) as res:
+            return json.load(res).get('app') == 'family-tutor-local'
     except Exception:
         return False
 
+
 def launch():
-    for _ in range(60):
+    for _ in range(80):
         if ready():
             webbrowser.open(app.ORIGIN)
             return
         time.sleep(.25)
 
-if __name__=='__main__':
-    print('Family Tutor Local',app.VERSION,'|',app.ORIGIN,'| Ctrl+C to stop',flush=True)
-    if os.getenv('TUTOR_NO_BROWSER')!='1':
-        threading.Thread(target=launch,daemon=True).start()
+
+if __name__ == '__main__':
+    show = os.getenv('TUTOR_NO_BROWSER') != '1'
     if ready():
-        launch()
-    else:
-        app.uvicorn.run(app.app,host='127.0.0.1',port=app.PORT,log_level='warning',access_log=False)
+        if show:
+            launch()
+        sys.exit()
+    if app.local_model['name'] or app.use_gguf:
+        app.prepare()
+    server = app.uvicorn.Server(app.uvicorn.Config(
+        app.app, host='127.0.0.1', port=app.PORT,
+        log_config=None, log_level='warning', access_log=False
+    ))
+
+    @app.app.post('/api/quit')
+    def stop():
+        server.should_exit = True
+        return True
+
+    if show:
+        threading.Thread(target=launch, daemon=True).start()
+    try:
+        server.run()
+    except (OSError, SystemExit):
+        if show and sys.platform == 'win32':
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                None, '无法启动本机服务。请先关闭旧版 AI家教，然后重试。', 'AI家教', 16)
+        raise

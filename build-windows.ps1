@@ -1,8 +1,31 @@
+param([string]$Python='python',[string]$Iscc='ISCC.exe')
 $ErrorActionPreference='Stop'
-Set-Location $PSScriptRoot
-python -m PyInstaller --clean --noconfirm --onedir --name FamilyTutor --add-data "classroom.html;." --add-data "hub.css;." --add-data "hub.js;." --add-data "study.js;." --add-data "review.js;." --add-data "review.css;." --add-data "releases.json;." --collect-all pymupdf --collect-submodules uvicorn --exclude-module numpy --exclude-module onnxruntime --exclude-module pymupdf4llm --exclude-module pymupdf.layout --exclude-module rapidocr --exclude-module llama_cpp portable.py
-if($LASTEXITCODE){throw 'Build failed'}
-# Only distribute software and documentation. Never copy local study materials.
-Copy-Item README.md,LICENSE,START-HERE.txt,CHANGELOG.md dist/FamilyTutor
-tar.exe -a -cf FamilyTutor-Windows-x64.zip -C dist FamilyTutor
-if($LASTEXITCODE){throw 'Archive failed'}
+Set-Location -LiteralPath $PSScriptRoot
+$files='classroom.html','hub.css','hub.js','study.js','review.js','review.css','releases.json','workbench.html','workbench.js','materials.js'
+$arguments=@('--clean','--noconfirm','--onedir','--windowed','--icon','NONE','--name','FamilyTutor','--collect-submodules','uvicorn','--collect-submodules','winrt')
+foreach($file in $files){$arguments+='--add-data'; $arguments+=($file+';.')}
+foreach($module in 'numpy','onnxruntime','pymupdf4llm','pymupdf.layout','rapidocr','llama_cpp','pytest','playwright'){$arguments+='--exclude-module';$arguments+=$module}
+& $Python -m PyInstaller @arguments portable.py
+if($LASTEXITCODE){throw 'PyInstaller failed'}
+Copy-Item LICENSE,START-HERE.txt -Destination dist/FamilyTutor
+# python-docx includes a sample document and thumbnail for creating blank files.
+# The reader always receives an existing document.
+$dist=(Resolve-Path -LiteralPath 'dist/FamilyTutor').Path
+$template=Join-Path $dist '_internal/docx/templates'
+if(Test-Path -LiteralPath $template){
+    $actual=(Resolve-Path -LiteralPath $template).Path
+    if($actual -ne [IO.Path]::GetFullPath($template) -or !(($actual).StartsWith($dist+[IO.Path]::DirectorySeparatorChar))){throw 'Unexpected template path'}
+    $omit=Join-Path $PSScriptRoot ('build/omitted-'+[guid]::NewGuid().ToString('N'))
+    Move-Item -LiteralPath $actual -Destination $omit
+}
+# Reject lessons, media, databases and model weights even if added by a dependency.
+$blocked=Get-ChildItem -LiteralPath dist/FamilyTutor -File -Recurse | Where-Object {
+    $_.Extension -match '^\.(png|jpe?g|webp|bmp|ico|gif|svg|pdf|docx?|xlsx?|pptx?|mp3|mp4|mov|wav|flac|ogg|webm|m4a|srt|gguf|onnx|bin|pt|db|sqlite3?|dpapi|env|csv)$'
+}
+if($blocked){throw ('Unexpected files: '+($blocked.Name -join ', '))}
+& $Iscc /Qp installer.iss
+if($LASTEXITCODE){throw 'Installer build failed'}
+$name='FamilyTutor-Setup-x64.exe'
+$sha=(Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash.ToLowerInvariant()
+Set-Content -LiteralPath SHA256SUMS.txt -Encoding ASCII -Value ($sha+'  '+$name)
+Write-Output $sha

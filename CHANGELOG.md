@@ -1,5 +1,13 @@
 # AI 家教更新日志
 
+## [v2.0.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.0.0) · 2026-12-15
+
+- 发布 Windows x64 安装向导，支持开始菜单、可选桌面快捷方式、覆盖安装和保留学习数据的卸载。
+- 首页换成家庭辅导工作台，提供学习看板、试卷、错题、学科、应用中心及设置。保留旧版记录入口。
+- 新增高拍仪导入、Windows OCR、原题与讲解双栏、分步微课和本机模型连接。
+- 开放自备资料导入、听写与背诵、动态几何、日历、任务看板、星星、心愿和勋章。
+- 安装包从空资料库开始，不捆绑教材、图片、音视频、试题库、家庭记录或模型。
+
 ## [v1.3.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v1.3.0) · 2026-12-15 · 错因、分级提示与复习计划
 
 [下载 Windows x64 免安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.3.0/FamilyTutor-Windows-x64.zip) · [核对 SHA-256](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v1.3.0/SHA256SUMS.txt)
