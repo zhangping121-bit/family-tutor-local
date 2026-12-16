@@ -32,7 +32,7 @@ const config=el('textarea',extra);config.readOnly=true;config.rows=6;config.setA
 const tab=crypto.randomUUID()
 const headers={'X-Tutor':'local','Content-Type':'application/json'}
 async function post(url,data,keepalive=false){
-  const res=await fetch(url,{method:'POST',headers,body:JSON.stringify(data),keepalive})
+  const res=await fetch(url,{method:'POST',headers:{...headers,'X-Learner':typeof learner47==='string'&&learner47||'main'},body:JSON.stringify(data),keepalive})
   if(!res.ok)throw Error('家教服务暂时不可用')
   return res.json()
 }
@@ -110,7 +110,9 @@ async function show(cmd){
     openPath13(id);return {ok:true}
   }
   if(cmd.name!=='show_question')return {error:'不支持的操作'}
-  const o=all.find(x=>x.id===a.paper),q=o?.items.find(x=>x.n===a.number)
+  const o=all.find(x=>x.id===a.paper)
+  if(o?.lazy47&&typeof fillBook47==='function')await fillBook47(o)
+  const q=o?.items.find(x=>x.n===a.number)
   if(!q)return {error:'找不到题目'}
   if(typeof agent23.handle==='function'&&(o.built||q.ai)){
     const r=agent23.handle(cmd)
@@ -189,6 +191,10 @@ function renderPanel(key){
   panel.id='lesson11'
   const head=el('div',panel,'','tools11')
   el('h1',head,'WorkBuddy')
+  const currentGrade=typeof profileGrade45==='function'?profileGrade45():'七年级'
+  const child=typeof familyState47==='object'&&familyState47?.children.find(c=>c.id===familyState47.active)
+  const who=el('span',head,[child?.name,currentGrade].filter(Boolean).join(' · '),'wbMeta')
+  who.id='wbLearner'
   const connect=el('button',head,connected?'连接管理':'连接助手')
   connect.type='button';connect.id='wbConnect';connect.onclick=open
   const tabs=el('div',panel)
@@ -201,6 +207,8 @@ function renderPanel(key){
   }
   const frame=el('iframe',panel)
   frame.id='wbFrame'
+  frame.dataset.grade=currentGrade
+  frame.dataset.learner=typeof learner47==='string'&&learner47||'main'
   frame.title='WorkBuddy · '+views[key]
   frame.src=key==='worksheet'?'/worksheet':key==='curriculum'?'/curriculum':'/assistant#'+key
   frame.onload=()=>{
@@ -237,6 +245,13 @@ window.addEventListener('message',event=>{
   }
 })
 function contextualActions(){
+  const log=document.querySelector('#root .updateLog')
+  if(log&&typeof learner47!=='undefined'&&!log.querySelector('[data-wb-sync]')){
+    const section=document.createElement('section')
+    section.dataset.wbSync='46'
+    section.innerHTML='<h2><time datetime="2026-12-17">2026年12月17日</time><small>WorkBuddy · 家庭档案</small></h2><ul><li><div><h3>两个入口，接着上次学</h3><p>家庭版和 W 版共用教材、成绩与手机收件箱。打开专家工具时自动带入孩子和年级，错题、记忆卡、自学进度与计划分别保存。切换孩子后，请为当前孩子重新连接专家。</p></div></li></ul>'
+    log.prepend(section)
+  }
   const s=typeof student24!=='undefined'&&student24.active()
   const t=document.querySelector('#sub11 [data-page="wb"]')
   if(t&&t.hidden!==s)t.hidden=s
@@ -272,10 +287,36 @@ window.addEventListener('focus',async()=>{
     if(modal.open)describe()
   }catch{}finally{refreshing=false}
 })
+// Use the same temporary inbox as family imports. Keep photos until the
+// parent chooses to discard them, so an OCR failure cannot lose the source.
+if(typeof hub47!=='undefined'&&typeof hub47.phone==='function')window.openPhoneWB=()=>hub47.phone()
+function phoneInboxWB(){
+  const inbox=document.querySelector('dialog[open] #inbox53')
+  if(!inbox)return
+  const frame=document.getElementById('wbFrame')
+  const target=frame?.contentDocument?.getElementById('wbPhoto')
+  if(!target||frame.dataset.learner!==learner47)return
+  for(const img of inbox.querySelectorAll('img')){
+    const row=img.nextElementSibling
+    if(!row||row.querySelector('[data-to-wb]'))continue
+    const button=el('button',row,'送到拍题批改','green')
+    button.dataset.toWb='1'
+    row.prepend(button)
+    button.onclick=async()=>{
+      button.disabled=true
+      try{
+        const photo=await (await fetch(img.src)).blob()
+        if(!target.isConnected||!frame.isConnected||frame.dataset.learner!==learner47)throw Error('请重新打开拍题批改。')
+        if(await target.receive(new File([photo],'手机拍题.jpg',{type:photo.type})))inbox.closest('dialog').close()
+      }catch(e){tip(e.message)}finally{button.disabled=false}
+    }
+  }
+}
 function tick(){
   student=typeof student24!=='undefined'&&student24.active()
   if(student){modal.close();leave()}
   contextualActions()
+  phoneInboxWB()
   poll()
 }
 tick();setInterval(tick,1200)

@@ -10,6 +10,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
+import wb_scope
 from coach_schema import obj, valid
 from curriculum_schema import TOOLS
 
@@ -178,6 +179,6 @@ def install(core):
         reject_if(not isinstance(d, dict) or not isinstance(d.get("name"), str), "操作名无效")
         def execute():
             with closing(core.con()) as c, c:
-                c.execute("BEGIN IMMEDIATE" if d["name"] in WRITES else "BEGIN")
-                return dispatch(core, c, d["name"], d.get("args", {}))
+                records=wb_scope.begin(c,req.headers.get("x-learner","main"),"BEGIN IMMEDIATE" if d["name"] in WRITES else "BEGIN")
+                return dispatch(core, records, d["name"], d.get("args", {}))
         return await run_in_threadpool(execute)

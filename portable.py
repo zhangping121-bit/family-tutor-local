@@ -7,6 +7,14 @@ import time
 import urllib.request
 import webbrowser
 
+if '--transfer' in sys.argv:
+    import family_transfer
+    family_transfer.gui()
+    sys.exit(0)
+if '--independent' in sys.argv or (getattr(sys,'frozen',False) and os.path.isfile(os.path.join(os.path.dirname(sys.executable),'independent.flag'))):
+    import family_transfer
+    os.environ.setdefault('TUTOR_PORT','18963')
+    os.environ.setdefault('TUTOR_DATA',str(family_transfer.active()))
 import tutor_server as app
 
 

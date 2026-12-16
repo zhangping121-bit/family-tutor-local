@@ -133,16 +133,20 @@ def load(root:Path):
         return None
 
 
-_ERROR = {'retry','hint','mistake'}
+_ERROR = {'retry','hint','mistake','unclear','removed'}
 _REASON = {'概念没懂':'概念混淆','漏读条件':'条件漏读','计算出错':'运算失误',
            '没有思路':'思路断点','表达不完整':'表达缺口','忘了知识点':'记忆消退'}
 
 
 def index_events(c):
     """Build once per read snapshot. Mirrors state + restoreHistory29 ordering."""
-    events = list(c.execute('select book,num,kind,ts from history order by seq desc limit 5000'))
+    import wb_scope
+    p=getattr(c,'prefix','')
+    condition,pattern=wb_scope.events(c)
+    events=[(b[len(p):],n,k,t) for b,n,k,t in c.execute('select book,num,kind,ts from history where '+condition+' order by seq desc limit 5000',(pattern,))]
     oral = []
-    for bid,raw in c.execute("select id,val from saved where instr(val,'retold29')>0"):
+    for bid,raw in c.execute("select id,val from saved where instr(val,'retold29')>0 and "+condition.replace('book','id'),(pattern,)):
+        bid=bid[len(p):]
         try:
             progress = json.loads(raw)
         except (TypeError,ValueError):
@@ -168,10 +172,12 @@ def index_events(c):
 def correct_progress(c,bid,num,stored,events=None):
     """Project a single original question's status into WB. No writes or shared updates."""
     st = dict(stored or {})
+    if (st.get('review') or {}).get('status') in ('corrected','pending','removed'):
+        return st
     if events is None:
         events=index_events(c)
     history=events.get((bid,int(num)),())
-    recent=history[:12]
+    recent=history
     count=0
     told=False
     for kind in recent:
@@ -189,7 +195,7 @@ def correct_progress(c,bid,num,stored,events=None):
         return st
     st['wrong']=not (passed or removed)
     review=dict(st.get('review') or {})
-    review.update(streak=count,retold=told,status='corrected' if passed else 'removed' if removed else 'pending')
+    review.update(streak=min(2,count),retold=told,status='corrected' if passed else 'removed' if removed else 'pending')
     reason=st.get('reason') or review.get('reason') or '待确认'
     review['reason']=_REASON.get(reason,reason)
     if st.get('reasonDesc'):

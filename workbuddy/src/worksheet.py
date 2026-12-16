@@ -16,7 +16,7 @@ def expression(q):
     x=coach.normalize(q)
     x=re.sub(r'^(?:第\s*\d+\s*题[.:、]?|\d+、|\d+\.\s+)\s*','',x)
     x=re.sub(r'^(?:计算|口算|求值)\s*:?\s*','',x).rstrip('=? ').strip()
-    if len(x)>120 or not re.search(r'\d\s*[+\-*/]|\)\s*[+\-*/]',x):
+    if len(x)>120 or not re.search(r'[\d)]\s*[+\-*/^]',x):
         return ''
     return x if coach.calculate(x) is not None else ''
 
@@ -40,7 +40,7 @@ def preview(line,position):
             reason='参考答案与验算值 '+str(v)+' 不一致，请先核对'
         elif s and coach.number(s) is not None:
             ok=coach.number(s)==v
-            reason='已按四则运算验算'
+            reason='已按算式验算'
         else:reason='原答为空或不是单个数值，请核对'
     elif a and s and re.fullmatch('[A-Ha-h]',a) and re.fullmatch('[A-Ha-h]',s):
         ok=coach.compare(a,s)

@@ -318,7 +318,7 @@ function subjectsPage() {
     return '<div class="paper11"><section><b>'+B(s+' ›','subjectPage14('+i+')','subjectName14')+'</b>'+
       B('试卷 '+books.length,"deskSubject14('"+s+"')")+'</section><div class="nums11">'+buttons+'</div></div>'
   }).join('')
-  ui11('subjectsPage','<div class="tools11"><h1>七年级学科</h1>'+B('＋ 导入试卷',"openPath13('papers')",'main11')+
+  ui11('subjectsPage','<div class="tools11"><h1>${profileGrade45()}学科</h1><button onclick="openPacks50()">学习资源中心</button>'+B('＋ 导入试卷',"openPath13('papers')",'main11')+
     '</div><p class="mut11">点击数字查看内容。同一视频跨版本只计一次。试卷可按学期和考试类型筛选。</p>'+
     facetBox()+'<div class="count11">'+grid+'</div>'+design35.resources(stats))
 }
@@ -331,6 +331,7 @@ function subjectPage14(i) {
  <div class=row>${B('我的试卷', 'deskSubject14(activeSubject)')}${B('知识点与知识卡', 'indexKnowledge()')}${B('本学科错题', 'logSubject=activeSubject;ledger()')}${B('自备资料', 'own13()')}</div>
  <div class=grid>${links.map(([k, t, , , desc]) => `<article><h2>${B(t, "openPath13('" + k + "')", 'flat')}</h2><small>${desc}</small></article>`).join('')}</div>`,
   )
+  window.showLinks53?.($('root'),s)
 }
 function bookCards() {
   today()

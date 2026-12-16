@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家有同桌 · 手机联动</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#142744;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;padding:22px 16px 44px;max-width:680px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:19px;font-weight:750}header svg{vertical-align:middle;margin-right:8px}small,p{color:#526582;font-size:14px}
+header small{font-weight:500}h1{font-size:24px;line-height:1.45;overflow-wrap:anywhere;margin:26px 0 12px}
+nav{border-bottom:1px solid #d7dfeb;justify-content:flex-start}button,label{appearance:none;cursor:pointer;background:#225de4;font:inherit;font-weight:600;color:white;border:0;padding:10px 16px;border-radius:10px;min-height:44px}
+button:disabled{color:#14745e;background:#e3f4ee}nav button{background:none;color:#526582;border-radius:0;border-bottom:3px solid transparent}
+nav button.on{color:#225de4;border-color:#225de4}section,article{padding:18px;margin:14px 0;background:white;border:1px solid #e0e6ef;border-radius:16px}
+article>div,details div{white-space:pre-wrap;overflow-wrap:anywhere}summary{color:#225de4;cursor:pointer;margin:14px 0}details div{margin-bottom:18px}
+progress{width:100%;accent-color:#19856d;height:10px}#preview{max-width:100%;max-height:50vh;display:block;margin:16px auto}
+.alt,label+label{background:#ecf1ff;color:#2051bb}#status{color:#176950}#status.bad{color:#a33518}#learn b{color:#597195;font-size:13px}
+[hidden]{display:none!important}
+</style>
+<main><header><span><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><circle cx="14" cy="5" r="3.4" fill="#f79b2a"/><path fill="#225de4" d="M1 8Q7 8 12.5 12V28Q7 24 1 24Z"/><path fill="#749afa" d="M27 8Q21 8 15.5 12V28Q21 24 27 24Z"/></svg>家有同桌</span><small>手机联动</small></header>
+<h1 id="title">正在连接电脑…</h1>
+<nav hidden id="nav"><button id="studyTab">做练习</button><button id="imageTab">拍照传回</button></nav>
+<p id="status" role="status"></p>
+<div id="learn" hidden><div class="row"><strong id="count"></strong><button class="alt" id="sync">刷新进度</button></div><progress id="bar"></progress>
+<div id="lessons"></div><div class="row"><button id="prev" class="alt">上一页</button><button id="next">下一页</button></div></div>
+<section id="camera" hidden><strong>把题目传到电脑</strong><p>尽量拍全题干和配图，避开姓名与个人信息。选好照片后再确认发送。</p>
+<div class="row"><label>拍照<input hidden id="capture" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden id="album" type="file" accept="image/*"></label></div>
+<img hidden id="preview" alt="待发送照片"><button id="upload" hidden>确认传到电脑</button>
+<p id="feedback" role="status"></p></section>
+<button hidden id="retry">重新连接</button><p>请保持电脑开机并连接同一个 Wi-Fi。连接结束后，未接收的照片会自动清除。</p></main>
+<script>
+const el=id=>document.getElementById(id),last=location.hash.slice(1)
+let ticket=last,token=sessionStorage.getItem('fd53'),page=0,total=0,queued=[],image
+history.replaceState(null,'','/')
+function say(text,bad=false){el('status').textContent=text;el('status').className=bad?'bad':''}
+async function ask(path,body){
+ const r=await fetch('/'+path,{method:'POST',headers:{'X-Session':path==='join'?ticket:token},body})
+ const x=await r.json()
+ if(!r.ok){const e=Error(x.detail||'连接已结束');e.code=r.status;throw e}
+ return x
+}
+function tab(learn){
+ el('learn').hidden=!learn;el('camera').hidden=learn
+ el('studyTab').className=learn?'on':'';el('imageTab').className=!learn?'on':''
+}
+function progress(done){
+ el('bar').max=total||1;el('bar').value=done.length
+ el('count').textContent='已学完 '+done.length+' / '+total
+ document.querySelectorAll('[data-index]').forEach(b=>{
+  const i=+b.dataset.index,ok=done.includes(i),pending=queued.includes(i)
+  b.disabled=ok||pending;b.textContent=ok?'已学完 ✓':pending?'等待同步':'我学会了'
+ })
+}
+let sending=false
+async function send(){
+ if(sending)return
+ sending=true
+ try{
+  while(queued.length){
+   const x=await ask('done?i='+queued[0]);queued.shift()
+   sessionStorage.setItem('queue53',JSON.stringify(queued));progress(x.done)
+   say(x.done.length===total?'全部学完了！进度已回到电脑。':'已同步到电脑，继续加油。')
+  }
+ }catch(e){say(e.code?e.message:'连接中断，进度留在本页，恢复后自动重试。',true)}
+ finally{sending=false}
+}
+function make(parent,tag,text){const x=document.createElement(tag);x.textContent=text;parent.append(x);return x}
+async function load(first=false){
+ try{
+  if(ticket){
+   const x=await ask('join');ticket='';token=x.token
+   sessionStorage.setItem('fd53',token);sessionStorage.removeItem('queue53')
+  }
+  if(!token)throw Error('请使用电脑上的二维码打开此页。')
+  const x=await ask('study?page='+page)
+  total=x.total;el('title').textContent=x.title;el('nav').hidden=!total;el('retry').hidden=true
+  if(first){tab(total>0);queued=JSON.parse(sessionStorage.getItem('queue53')||'[]')}
+  say('已连接电脑 · '+(total?'学完一题，点一下「我学会了」。':'请在电脑上确认收到的照片。'))
+  el('lessons').replaceChildren()
+  x.lessons.forEach((l,j)=>{
+   const i=page*10+j,a=make(el('lessons'),'article','')
+   make(a,'b','第 '+(i+1)+' 题');make(a,'div',l.question)
+   const d=make(a,'details','');make(d,'summary','查看解答');make(d,'div',l.answer)
+   const b=make(a,'button','我学会了');b.dataset.index=i
+   b.onclick=()=>{b.disabled=true;queued.push(i);sessionStorage.setItem('queue53',JSON.stringify(queued));b.textContent='同步中…';send()}
+  })
+  progress(x.done);el('prev').hidden=!page;el('next').hidden=(page+1)*10>=total;send()
+ }catch(e){say(e.code||!token?e.message:'暂时连不上电脑，请检查 Wi-Fi。',true);el('retry').hidden=false;if(first)el('title').textContent='连接未完成'}
+}
+el('prev').onclick=()=>{page--;load();scrollTo(0,0)};el('next').onclick=()=>{page++;load();scrollTo(0,0)}
+el('sync').onclick=()=>load();el('retry').onclick=()=>load(true)
+el('studyTab').onclick=()=>{tab(true);load()};el('imageTab').onclick=()=>tab(false)
+el('capture').onchange=el('album').onchange=async event=>{
+ const f=event.target.files[0];if(!f)return
+ event.target.value='';image=null;el('feedback').textContent='正在准备预览…';el('upload').hidden=el('preview').hidden=true
+ const url=URL.createObjectURL(f)
+ try{
+  const im=new Image();im.src=url;await im.decode()
+  const c=document.createElement('canvas'),k=Math.min(1,2800/Math.max(im.height,im.width))
+  c.width=Math.round(k*im.width);c.height=Math.round(k*im.height)
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height)
+  image=await new Promise(r=>c.toBlob(r,'image/jpeg',.91))
+  if(!image)throw Error()
+  URL.revokeObjectURL(el('preview').src);el('preview').src=URL.createObjectURL(image)
+  el('preview').hidden=el('upload').hidden=false;el('feedback').textContent='请核对照片是否清晰。'
+ }catch{el('feedback').textContent='无法预览，请改选 JPG 或图片截图。'}
+ finally{URL.revokeObjectURL(url)}
+}
+el('upload').onclick=async()=>{
+ const b=el('upload');b.disabled=true;el('capture').disabled=el('album').disabled=true
+ try{
+  await ask('photo',image);b.hidden=el('preview').hidden=true;URL.revokeObjectURL(el('preview').src);image=null
+  el('feedback').textContent='已传到电脑，等家长确认后再导入。可以继续拍下一页。'
+ }catch(e){el('feedback').textContent=e.code?e.message:'未收到电脑确认，请先核对再重试。'}
+ finally{b.disabled=false;el('capture').disabled=el('album').disabled=false}
+}
+addEventListener('online',send);setInterval(()=>{if(queued.length)send()},12000);load(true)
+</script></html>

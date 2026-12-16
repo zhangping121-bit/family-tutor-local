@@ -1,4 +1,5 @@
 """WorkBuddy teaching tools. No arbitrary paths, shell calls or network access."""
+import wb_scope
 import ast,json,time,hashlib,re,unicodedata,io,os
 from datetime import date,datetime,timedelta
 from contextlib import closing
@@ -24,7 +25,11 @@ def day(v):
     except ValueError:raise HTTPException(422,'日期请用 YYYY-MM-DD')
     require(d.isoformat()==v and 1900<=d.year<=2100,'日期超出范围')
     return d
-def normalize(x):return unicodedata.normalize('NFKC',x).strip().replace('−','-').replace('×','*').replace('÷','/')
+# Keep superscripts separate from the base. Only fold full-width ASCII.
+def normalize(x):
+    x=x.translate({i:i-0xfee0 for i in range(0xff01,0xff5f)}).strip().replace('−','-').replace('×','*').replace('÷','/')
+    digits=str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻','0123456789+-')
+    return re.sub(r'(?<=[0-9)])[⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?![⁰¹²³⁴⁵⁶⁷⁸⁹0-9.])',lambda m:'^('+m[0].translate(digits)+')',x)
 def number(x):
     x=normalize(x)
     if not re.fullmatch(r'[+-]?(?:\d{1,18}(/\d{1,18})?|\d{1,12}\.\d{1,12})',x):return None
@@ -32,7 +37,8 @@ def number(x):
     except (ZeroDivisionError,ValueError):return None
 def calculate(s):
     s=normalize(s).rstrip('=? ').strip()
-    if not re.fullmatch(r'[\d.+*/() \-]{1,120}',s) or '**' in s or '//' in s:return None
+    if not re.fullmatch(r'[0-9.+*/() ^\-]{1,120}',s) or '**' in s or '//' in s or '^^' in s:return None
+    s=s.replace('^','**')
     def value(n):
         if isinstance(n,ast.Constant):return Fraction(ast.get_source_segment(s,n))
         if isinstance(n,ast.UnaryOp):
@@ -40,6 +46,10 @@ def calculate(s):
             return -v if isinstance(n.op,ast.USub) else v
         if not isinstance(n,ast.BinOp):raise ValueError()
         a,b=value(n.left),value(n.right)
+        if isinstance(n.op,ast.Pow):
+            if b.denominator!=1 or abs(b)>12 or not a and b<=0:raise ValueError()
+            if max(a.numerator.bit_length(),a.denominator.bit_length())*abs(int(b))>512:raise ValueError()
+            return a**int(b)
         if isinstance(n.op,ast.Add):return a+b
         if isinstance(n.op,ast.Sub):return a-b
         if isinstance(n.op,ast.Mult):return a*b
@@ -67,9 +77,16 @@ def checked(q):
     if n is not None and number(q['student'])!=None:
         require((q['result']=='correct')==(n==number(q['student'])),'原答与判定冲突，请重新核对')
 def getmeta(c,b):
-    row=c.execute('select val from saved where id=?',(b,)).fetchone()
-    return json.loads(row[0]) if row else {}
-def put(c,b,m):c.execute('insert or replace into saved values (?,?)',(b,dump(m)))
+    p=getattr(c,'prefix','')
+    row=c.execute('select val from saved where id=?',(p+b,)).fetchone()
+    data=json.loads(row[0]) if row else {}
+    if p:
+        shared=c.execute('select val from saved where id=?',(b,)).fetchone()
+        if shared:
+            for k,v in json.loads(shared[0]).items():
+                if k in ('name','grade','term','subject','kind','week'):data.setdefault(k,v)
+    return data
+def put(c,b,m):c.execute('insert or replace into saved values (?,?)',(getattr(c,'prefix','')+b,dump(m)))
 def resolve(c,b,n,st,events=None):
     return native_paper.correct_progress(c,b,n,st,events) if native_ui.ROOT else st
 def overlay(q,st):
@@ -87,19 +104,20 @@ def target(c,s):
 def version(q,r):return key([q['text'],q.get('answer'),q.get('ai'),r])[:24]
 def view(b,q,r):
     a=r.get('review',{})
-    return dict(paper=b,number=q['n'],subject=q.get('subject','未分类'),question=q['text'],wrong=bool(r.get('wrong')),previous=version(q,r),due=a.get('due') or '',streak=a.get('streak',0),retold=bool(a.get('retold')),cause=a.get('reason','待确认'),topic=(q.get('ai') or {}).get('知识点') or q.get('topic',''),result=r.get('wbMark',{}).get('result','未批改'))
+    return dict(assisted=bool(r.get('answerShown38') or r.get('openHint29') or a.get('level')),paper=b,number=q['n'],subject=q.get('subject','未分类'),question=q['text'],wrong=bool(r.get('wrong')),previous=version(q,r),due=a.get('due') or '',streak=a.get('streak',0),retold=bool(a.get('retold')),cause=a.get('reason','待确认'),topic=(q.get('ai') or {}).get('知识点') or q.get('topic',''),result=r.get('wbMark',{}).get('result','未批改'))
 def change(c,b,n,r,action,reason=None,note=None):
     rev=r.get('review',{}).get('rev',0)
     item=Answer(book=b,n=n,result=action,revision=rev,reason=reason,note=note)
     events=advance(r,item,date.today())
+    if action!='note':r.update(answerShown38=False,openHint29=0,retest38=False)
     if native_ui.ROOT:
         if reason:r['reason']=reason
         if note:r['reasonDesc']=note
     ts=int(time.time()*1000)
     if r.get('wrong'):r.update(collected=r.get('collected') or ts,removed=False,requires29=True)
     if r.get('review',{}).get('due'):r['due']=(day(r['review']['due'])-date(1970,1,1)).days
-    c.executemany('insert into history(book,num,kind,ts) values(?,?,?,?)',[(b,n,k,ts) for k in events])
-def mark(c,b,q,r,a):
+    c.executemany('insert into history(book,num,kind,ts) values(?,?,?,?)',[(getattr(c,'prefix','')+b,n,k,ts) for k in events])
+def mark(app,c,b,q,r,a):
     checked(dict(a,question=q['text']))
     require(a['cause'] in CAUSES,'请选择有效的错因分类')
     tag={k:a[k] for k in ['result','student','reason','cause','answer']}
@@ -110,17 +128,29 @@ def mark(c,b,q,r,a):
     if tag['result']=='wrong':
         change(c,b,q['n'],r,'note' if r.get('wrong') else 'mistake',tag['cause'],tag['reason'][:180])
     if tag['result']!='uncertain' and q.get('answer')!=tag['answer']:
-        q['answer']=tag['answer']
+        # Generated answer sheets have a content hash. Never overwrite an uploaded original.
+        if not native_ui.embedded(b):
+            old_key=c.execute('select answers from books where id=?',(b,)).fetchone()[0]
+            if old_key:
+                rows=[json.loads(row[0]) for row in c.execute('select info from tasks where book=? order by num',(b,))]
+                def sheets(values):
+                    return [('page.txt',(str(v['n'])+'. '+v.get('answer','')).encode()) for v in values]
+                parts=sheets(rows)
+                hashes=[app.h(data) for _,data in parts]
+                if hashes and old_key==(hashes[0] if len(parts)==1 else app.h(''.join(hashes).encode())):
+                    updated=sheets([{**v,'answer':tag['answer']} if v['n']==q['n'] else v for v in rows])
+                    c.execute('update books set answers=? where id=?',(app.cache_doc(c,updated,atomic=True),b))
+        q.update(answer=tag['answer'],answerOverride48=True)
         q.pop('ai',None)
         if native_ui.embedded(b):
-            r['wbOverride']={'answer':q['answer'],'ai':None}
+            r['wbOverride']={'answer':q['answer'],'ai':None,'answerOverride48':True}
         else:c.execute("update tasks set info=?,state='review',updated=? where book=? and num=?",(dump(q),time.time(),b,q['n']))
 def makepaper(app,c,a):
     items=a['items']
     for q in items:
         checked(q)
         target(c,q.get('source'))
-    b=key(['wb-paper',a])
+    b=key(['wb-paper',a]+([c.prefix] if getattr(c,'prefix','') else []))
     if c.execute('select 1 from books where id=?',(b,)).fetchone():return dict(paper=b,cached=True,count=len(items))
     # Render a clean question-only and a separate answer document. Reuse the workstation's file store.
     def doc(field):
@@ -132,7 +162,7 @@ def makepaper(app,c,a):
     for i,x in enumerate(items,1):
         q=dict(n=i,text=x['question'],p=i,ap=i,start=0,end=1,answer=x['answer'],subject=a['subject'],grade=a['grade'],source=x.get('source',''),topic=x.get('topic',''))
         app.addtask(c,b,q)
-        if 'result' in x:mark(c,b,q,m.setdefault(str(i),{}),x)
+        if 'result' in x:mark(app,c,b,q,m.setdefault(str(i),{}),x)
     put(c,b,m);app.wake.set()
     return dict(paper=b,cached=False,count=len(items))
 def rows(c,b=None):
@@ -156,8 +186,9 @@ def report(c,days):
     start=(date.today()-timedelta(days=days-1)).isoformat()
     groups={}
     events={}
-    for b,n,k,total in c.execute('select book,num,kind,count(*) from history where ts>=? and ts<? group by book,num,kind',(datetime.fromisoformat(start).timestamp()*1000,(datetime.now().replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).timestamp()*1000)):
-        events.setdefault((b,n),{})[k]=total
+    condition,pattern=wb_scope.events(c)
+    for b,n,k,total in c.execute('select book,num,kind,count(*) from history where '+condition+' and ts>=? and ts<? group by book,num,kind',(pattern,datetime.fromisoformat(start).timestamp()*1000,(datetime.now().replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)).timestamp()*1000)):
+        events.setdefault((b[len(getattr(c,'prefix','')):],n),{})[k]=total
     for b,q,r in rows(c):
         g=groups.setdefault(q.get('subject','未分类'),dict(marked=0,correct=0,mistakes=0,uncertain=0,pending=0,due=0,independent=0,assisted=0,retries=0,retell=0,corrected=0,causes=Counter(),examples=[]))
         a=r.get('wbMark',{})
@@ -225,13 +256,23 @@ def dispatch(app,c,name,a):
         if name=='parent_detail':return dict(**view(b,q,r),mark=r.get('wbMark'),answer=q.get('answer',''),lesson=q.get('ai'),note=r.get('review',{}).get('note',''))
         if name=='record_review':
             require(r.get('wrong'),'已不在待复习队列')
-            change(c,b,n,r,dict(ok='independent',hint='assisted',retry='retry',retell='retell')[a['result']])
-        elif name=='mark_answer':mark(c,b,q,r,a)
+            action=a['result']
+            if action in ('expose','reset'):
+                shown=action=='expose'
+                r.update(answerShown38=shown,openHint29=5 if shown else 0,retest38=not shown)
+                review=r.setdefault('review',{})
+                review['rev']=review.get('rev',0)+1
+                review['level']=5 if shown else 0
+            else:
+                if action in ('ok','retell') and view(b,q,r)['assisted']:
+                    raise HTTPException(409,'本轮已看过提示或答案，请重新独立测。')
+                change(c,b,n,r,dict(ok='independent',hint='assisted',retry='retry',retell='retell')[action])
+        elif name=='mark_answer':mark(app,c,b,q,r,a)
         elif name=='submit_quiz':
             require(not r.get('wbMark'),'已经交卷，请使用错题复测或家长核对')
             ans=q.get('answer','')
             ok=compare(ans,a['student'])
-            mark(c,b,q,r,dict(student=a['student'],answer=ans or '待核',cause='待确认',reason='答案需家长核对' if ok==None else '按客观题参考答案核对',result='uncertain' if ok==None else 'correct' if ok else 'wrong'))
+            mark(app,c,b,q,r,dict(student=a['student'],answer=ans or '待核',cause='待确认',reason='答案需家长核对' if ok==None else '按客观题参考答案核对',result='uncertain' if ok==None else 'correct' if ok else 'wrong'))
         elif name=='save_lesson':
             q['ai']={k:a[v] for k,v in zip('知识点 概念 生活实例 开场问题 递进提示 推导 结论 易错 变式 变式答案'.split(),'topic concept example opening hint steps answer trap variant solution'.split())}
             q['ai'].update(技巧=a['hint'],检测=a['variant'],检测答案=a['solution'],探究=a['opening'],探究解释=a['steps'])
@@ -305,11 +346,14 @@ def install(core,bridge):
         create table if not exists wb_steps(id text primary key,title text,day text,task text,minutes integer,target text,state text);
         create index if not exists wb_day on wb_steps(day);
         """)
-    def execute(name,a):
+    def execute(name,a,learner='main'):
         require(validate(name,a) and name not in ('show_question','show_page'),'参数不完整或超出范围，请检查输入')
         with closing(core.con()) as c,c:
-            c.execute('begin immediate' if name in ('open_unit','prepare_unit','submit_unit','create_course','save_mistake','save_marked_paper','mark_answer','create_quiz','submit_quiz','save_lesson','record_review','add_card','rate_card','save_plan','set_task') else 'begin')
-            return dispatch(core,c,name,a)
+            records=wb_scope.begin(c,learner,'begin immediate' if name in ('open_unit','prepare_unit','submit_unit','create_course','save_mistake','save_marked_paper','mark_answer','create_quiz','submit_quiz','save_lesson','record_review','add_card','rate_card','save_plan','set_task') else 'begin')
+            return dispatch(core,records,name,a)
+    def verify(learner):
+        with closing(core.con()) as c:return wb_scope.check(c,learner)
+    bridge.verify_learner=verify
     bridge.execute=execute
     @core.app.get('/assistant')
     def ui():return FileResponse(core.ROOT/'coach.html',media_type='text/html')
@@ -317,7 +361,7 @@ def install(core,bridge):
     async def action(req:Request):
         d=await bridge.body(req)
         require(isinstance(d,dict) and isinstance(d.get('name'),str),'需要指定操作')
-        return await run_in_threadpool(execute,d['name'],d.get('args',{}))
+        return await run_in_threadpool(execute,d['name'],d.get('args',{}),req.headers.get('x-learner','main'))
     @core.app.post('/api/coach/ocr')
     async def image(req:Request):
         require(req.headers.get('content-type','') in ('image/jpeg','image/png','image/webp'),'请选择 JPG、PNG 或 WebP 图片')

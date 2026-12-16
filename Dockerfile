@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt \
     && python -c "import docx, pathlib, shutil; shutil.rmtree(pathlib.Path(docx.__file__).parent / 'templates', ignore_errors=True)"
+COPY learning_packs.py learning-packs.js family47.py phone53.py phone53.html ./
 COPY tutor_server.py scores_io.py review.py study.py workspace.py knowledge.py docker_access.py ./
 COPY workbench.html workbench.js classroom.html hub.css hub.js study.js review.js review.css materials.js ./
 COPY releases.json docker-login.html LICENSE ./

@@ -247,7 +247,7 @@ function guided(q) {
   ]
 }
 function assign(q) {
-  q.ts = topics.flatMap((t, j) => (t[1].test(q.text) && !(j === 8 && q.text.includes('折痕')) ? [j] : []))
+  q.ts = topics.slice(0, initialTopics).flatMap((t, j) => (t[1].test(q.text) && !(j === 8 && q.text.includes('折痕')) ? [j] : []))
   if (!q.ts.length) q.ts = [topics.length]
   q.d = guided(q)
   return q
@@ -412,6 +412,7 @@ let events = [],
   loading = false,
   startPlan = [],
   clockPaused = false
+let learner47='',familyState47=null
 async function api(path, data) {
   if (path === 'course-profiles' && compatibility29)
     return {
@@ -432,12 +433,13 @@ async function api(path, data) {
   const form = data instanceof FormData,
     r = await fetch('/api/' + path, {
       method: data === undefined ? 'GET' : 'POST',
-      headers: { 'X-Tutor': 'local', ...(form ? {} : { 'Content-Type': 'application/json' }) },
+      headers: { 'X-Tutor': 'local', ...(learner47?{'X-Learner':learner47}:{}), ...(form ? {} : { 'Content-Type': 'application/json' }) },
       body: data === undefined ? undefined : form ? data : JSON.stringify(data),
       keepalive: data !== undefined && !form && JSON.stringify(data).length < 10000,
     })
   if (!r.ok) {
     const err = await r.json().catch(() => ({}))
+    if(r.status===409&&String(err.detail).includes('切换孩子'))tip('另一窗口已切换孩子，请刷新档案。')
     throw Object.assign(Error(typeof err.detail === 'string' ? err.detail : '本机课程库暂时无法写入'), {
       status: r.status,
     })
@@ -446,7 +448,7 @@ async function api(path, data) {
 }
 // Each write is staged separately. Retry only the changed fields, in the same order.
 const pending28 = (() => {
-  const prefix = 'tutor:waiting:28:',
+  const prefix = () => learner47&&learner47!=='main'?'tutor:kid:'+learner47+':waiting:':'tutor:waiting:28:',
     temp = new Map()
   let last = 0,
     timer = 0,
@@ -455,7 +457,7 @@ const pending28 = (() => {
     const all = new Map(temp)
     try {
       for (const key of Object.keys(localStorage))
-        if (key.startsWith(prefix)) all.set(key, JSON.parse(localStorage.getItem(key)))
+        if (key.startsWith(prefix())) all.set(key, JSON.parse(localStorage.getItem(key)))
     } catch {}
     return [...all].sort(([a], [b]) => a.localeCompare(b))
   }
@@ -478,7 +480,7 @@ const pending28 = (() => {
     working = true
     try {
       for (const [k, value] of list()) {
-        await student24.persist(value)
+        const rest=parkScores48(k,value);if(Object.keys(rest).length)await student24.persist(rest)
         temp.delete(k)
         try {
           localStorage.removeItem(k)
@@ -501,7 +503,7 @@ const pending28 = (() => {
   }
   function put(delta) {
     last = Math.max(Date.now(), last + 1)
-    const k = prefix + last + '-' + crypto.randomUUID(),
+    const k = prefix() + last + '-' + crypto.randomUUID(),
       data = structuredClone(delta)
     try {
       localStorage.setItem(k, JSON.stringify(data))
@@ -513,6 +515,7 @@ const pending28 = (() => {
   function overlay(progress) {
     for (const [, delta] of list())
       for (const [id, values] of Object.entries(delta)) {
+        if(id===ids11.scores23)continue
         const group = (progress[id] ??= {})
         for (const [k, v] of Object.entries(values))
           group[k] = /^\d+$/.test(k) && v && typeof v === 'object' ? { ...group[k], ...v } : v
@@ -522,6 +525,7 @@ const pending28 = (() => {
   window.addEventListener('online', retry)
   return {
     put,
+    pending40:()=>list().length,
     overlay,
     restore() {
       if (list().length) return retry()
@@ -530,7 +534,7 @@ const pending28 = (() => {
 })()
 function draft28(form, key) {
   if (!form || !key) return
-  const id = 'tutor:draft:28:' + key
+  const id = 'tutor:draft:28:' + (learner47==='main'?'':learner47+':')+key
   const fields = [...form.elements].filter((n) =>
     n.matches('input:not([type=password]):not([type=file]),textarea,select'),
   )
@@ -584,6 +588,7 @@ function track(kind, x = q, o = book) {
   if (kind !== 'done') st.openHint29 = 0
   return event29(o, x, kind, level)
 }
+const topicIndex48 = new Map()
 function decorate(x, o = book) {
   if (!x.ai) {
     x.ai = promptCard(x, o)
@@ -597,12 +602,13 @@ function decorate(x, o = book) {
   let a = x.ai
   if (!a) return x
   let r = (subjectOf(o) === '数学' ? '' : subjectOf(o) + ' · ') + a.知识点.slice(0, 30),
-    known = subjectOf(o) === '数学' && x.ts[0] === topics.length ? topics.findIndex((t) => t[1].test(r)) : -1
+    known = subjectOf(o) === '数学' && x.ts[0] === topics.length ? topics.slice(0, initialTopics).findIndex((t) => t[1].test(r)) : -1
   if (known >= 0) x.ts = [known]
   if (x.ts[0] === topics.length && r) {
-    let i = topics.findIndex((t) => t[0] === r)
+    let i = topicIndex48.get(r) ?? -1
     if (i < 0) {
       i = topics.length
+      topicIndex48.set(r,i)
       topics.push([r, /(?!)/, a.开场问题, a.概念, a.检测, a.检测答案])
     }
     x.ts = [i]
@@ -636,9 +642,18 @@ async function sync() {
   if (h29?.ready) compatibility29 = h29.teaching !== 29
   resources = s.resources || []
   remember = pending28.overlay(s.progress)
+  if(!window.scopeLoaded50){
+    window.scopeLoaded50=true
+    const grade=profileGrade45(),scope=get11('prefs').packs50?.[grade]
+    if(scope){
+      filters.grade=grade
+      if(schoolSubjects45().includes(scope.subject))activeSubject=scope.subject
+    }
+  }
   prev = structuredClone(remember)
   events = restoreHistory29(s.events)
   all = s.books
+  topicIndex48.clear()
   topics.length = 0
   for (const k in evening.pack) delete evening.pack[k]
   for (let o of all) {
@@ -828,14 +843,14 @@ function shelf(mode = 'paper') {
  <div id=draft15 hidden></div><div class=meta14>${inputsMeta('new')}</div><div class="row"><small id="profile29"></small><button onclick="paper29.preview(document.getElementById('subjectnew').value)">按学科组卷</button></div>
  ${
    q
-     ? `<div class=typed14><label>题干<textarea rows=4 id=stem14 placeholder="在这里粘贴题目。多道题请按 1、2、3 的顺序分行编号。"></textarea></label>
+     ? `<div class=typed14><label>题干<textarea rows=4 id=stem14 placeholder="可粘贴题目，或切换豆包等输入法直接说题。多道题请按 1、2、3 的顺序分行编号。"></textarea></label>
  <label>参考答案（可选）<textarea rows=2 id=ans14 placeholder="有多道题时，按相同题号填入答案。"></textarea></label></div>`
      : ''
  }
- <div class=quickEntry>${B('上传照片', "quickImport('image/*')")}${B('相机 / 高拍仪', "quickImport('camera')")}${B('导入 PDF', "quickImport('.pdf')")}${B('导入 Word', "quickImport('.docx')")}</div>
+ <div class=quickEntry>${student24.active()||guard29.visitor||document.documentElement.dataset.container?'':'<button type="button" id="photo53" onclick="hub47.phone()">手机拍照传回</button>'}${B('上传照片', "quickImport('image/*')")}${B('相机 / 高拍仪', "quickImport('camera')")}${B('导入 PDF', "quickImport('.pdf')")}${B('导入 Word', "quickImport('.docx')")}</div>
  <div class=grid>${[q ? '试题文件' : '试卷文件', '配套答案（可选）'].map((t, k) => `<div class=source14><label class=drop id="zone${k}">${t}<input type=file multiple id="input${k}" accept=".pdf,.docx,image/*" onchange="selection(${k},this.files)"><small id="desc${k}" class=wide>点选或拖入文件</small></label><div id=files${k}></div></div>`).join('')}</div>
  <div class=row><select id=stored aria-label="选已存答案" onchange="if(this.value)selection(1,[],true)"></select>${q ? '' : B('只存答案，稍后补卷', 'onlyKey()', 'flat')}</div><dialog id=snap></dialog>
- <div class=foot14><label><input type=checkbox id=collect ${mistake ? 'checked' : ''}> 同时收录到错题本</label>
+ <div class=foot14><label><input type=checkbox id=collect ${mistake ? 'checked' : ''}> 同时收录到错题本</label><label><input type=checkbox id=linkKeys48 checked> 补答案时关联同年级原卷，保留学习记录</label>
  <button class=prime14 id=commit14 onclick="submit14()">${q ? '保存试题并备课' : '导入试卷并备课'} →</button></div><div id=loader role=status></div>
  </section><small>文件在本机处理。导入后可在题目列表核对题干与配套答案。</small>
  <a href="/api/backup" download>备份课程库</a>
@@ -957,7 +972,7 @@ async function upload(payload = selected) {
     attr = readMeta('new'),
     collect = $('collect').checked
   if (!payload[1].length) attr.resource = $('stored').value
-  f.append('metadata', JSON.stringify(attr))
+  f.append('metadata', JSON.stringify({...attr,link47:!!$('linkKeys48')?.checked}))
   payload.forEach((a, i) => a.forEach((t) => f.append(i ? 'answers' : 'papers', t)))
   let el = $('loader')
   busy15(el, true)
@@ -1154,7 +1169,7 @@ function pickOne(j) {
   filter = 0
   run(startPlan[j].n)
 }
-const subjects = ['数学', '英语', '语文', '生物', '地理', '历史', '道法', '科学']
+const subjects = ['数学', '英语', '语文', '生物', '地理', '历史', '道法', '科学', '物理', '化学', '政治']
 let activeSubject = '数学',
   logSubject = '',
   logFilter = '待复练',
@@ -1379,11 +1394,18 @@ function addWrong(o, x, kind) {
   if (kind) track('mistake', x, o)
 }
 function errorRows() {
+  const byQuestion=new Map()
+  for(const event of events){
+    if(event[2]==='done')continue
+    const k=event[0]+':'+event[1]
+    if(!byQuestion.has(k))byQuestion.set(k,[])
+    byQuestion.get(k).push(event)
+  }
   let out = []
   all.forEach((o, i) =>
     o.items.forEach((x) => {
       let st = remember[o.id]?.[x.n] || {},
-        eventsQ = events.filter((e) => e[0] === o.id && e[1] === x.n && e[2] !== 'done')
+        eventsQ = byQuestion.get(o.id+':'+x.n)||[]
       let fail = eventsQ.filter((e) => ['retry', 'hint', 'mistake'].includes(e[2]))
       if (!st.wrong && !st.collected && !fail.length) return
       let last = eventsQ[0],
@@ -1472,6 +1494,7 @@ function logOpen(j, s) {
   book = o
   topic = -1
   filter = 0
+  if(s===7){if(evening.enter(o,x.n,'ask'))evening.new38();return}
   run(x.n, s)
 }
 function csvLog() {
@@ -1540,7 +1563,7 @@ function printSet(original = false) {
   window.print()
   $('repaper').remove()
 }
-const grades = ['七年级', '八年级', '九年级'],
+const grades = [...'一二三四五六七八九'].map(x=>x+'年级').concat('高一','高二','高三'),
   terms = ['上学期', '下学期'],
   kinds = ['周测', '月考', '期中', '期末', '单元检测', '专项练习', '其他']
 let filters = { grade: '', term: '', kind: '', week: '' }
@@ -1580,6 +1603,7 @@ function opts(a, v, any = '') {
 }
 function facetBox() {
   return `<div class="row facets">${[
+    ['grade', grades, '全部年级'],
     ['term', terms, '全部学期'],
     ['kind', kinds, '全部考试'],
   ]
@@ -1607,12 +1631,12 @@ function inputsMeta(i, o) {
     : {
         subject: activeSubject,
         grade: filters.grade || (grades.includes(profileGrade45()) ? profileGrade45() : '七年级'),
-        term: filters.term || '上学期',
+        term: filters.term || get11('prefs').packs50?.[profileGrade45()]?.term || '上学期',
         kind: filters.kind || '周测',
         week: filters.week,
       }
   return `<div class="row details">${[
-    ['subject', subjects, '学科'],
+    ['subject', schoolSubjects45(), '学科'],
     ['grade', grades, '年级'],
     ['term', terms, '学期'],
     ['kind', kinds, '考试类型'],
@@ -1934,12 +1958,185 @@ function mathCheck43(input,expected,question=''){
  return a.num*factor(a)*b.den===b.num*factor(b)*a.den?'':'答案中的数值和参考答案不同。请核对换算和计算，点「再练一次」重新作答。'
 }
 
+// Mutations use the revision captured by the form. Never optimistically publish a score.
+async function saveScores48(base,changes){
+ const key=ids11.scores23,expected47={}
+ for(const name of Object.keys(changes))expected47[name]=base[name]??null
+ await writes
+ const apply=async()=>{
+  // Older isolated desktop shells have no compare-and-write endpoint. Serialize their tabs.
+  const payload={[key]:changes,expected47}
+  if(typeof familyState47!=='undefined'&&!familyState47){
+   const latest=(await api('state?section=progress')).progress[key]||{}
+   for(const k of Object.keys(changes)){
+    if(JSON.stringify(latest[k]??null)!==JSON.stringify(expected47[k]))
+     throw Object.assign(Error('另一窗口已修改或删除成绩，请关闭表单后重新核对。'),{status:409})
+   }
+  }
+  const result=await api('progress',payload)
+  return result.scores47||(await api('state?section=progress')).progress[key]||{}
+ }
+ try{
+  const scores=navigator.locks?await navigator.locks.request('familydesk-scores',apply):await apply()
+  remember[key]=scores;prev[key]=structuredClone(scores)
+  deskSync48.signal()
+ }catch(e){
+  if(e.status===409){
+   try{
+    const scores=(await api('state?section=progress')).progress[key]||{}
+    remember[key]=scores;prev[key]=structuredClone(scores)
+    if($('grades45'))report23.show()
+    else if($('result47'))hub47.exams()
+   }catch{}
+   throw e
+  }
+  throw Error(e.status?e.message:'暂时无法确认是否保存，请保留输入，恢复连接后核对成绩。')
+ }
+}
+const deskSync48=(()=>{
+ let timer,active=false,day='',snapshot='',paint=false
+ const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('familydesk-edits'):null
+ function signal(){channel?.postMessage(1)}
+ function later(){clearTimeout(timer);timer=setTimeout(refresh,130)}
+ const eligible=()=>!document.hidden&&$('dash25')&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
+ async function refresh(){
+  if(active||!eligible())return
+  const dash=$('dash25')
+  active=true
+  try{
+   await writes
+   const wait=writes
+   const data=await api('state?section=activity47')
+   if(!eligible()||dash!==$('dash25')||wait!==writes)return
+   const date=new Date().toDateString()
+   const token=JSON.stringify([data.events,data.progress,data.agenda47])
+   if(token!==snapshot||day!==date){
+    const incoming=pending28.overlay(data.progress)
+    const changed=JSON.stringify(incoming)!==JSON.stringify(remember)||JSON.stringify(data.events)!==JSON.stringify(events)||(day&&date!==day)||JSON.stringify(data.agenda47)!==JSON.stringify(agenda??null)
+    day=date;snapshot=token;agenda=data.agenda47
+    if(changed){
+     remember=incoming;prev=structuredClone(remember);events=restoreHistory29(data.events)
+     paint=true
+     const expanded=dash.querySelector('.health35')?.open
+     const y=scrollY
+     try{portal25.dashboard();pending15()}finally{paint=false}
+     if(expanded)requestAnimationFrame(()=>{const panel=$('dash25')?.querySelector('.health35');if(panel)panel.open=true})
+     if(y)scrollTo(0,y)
+    }
+   }
+   if(eligible())report23.mount45()
+  }catch(e){if(e.status===409&&typeof changeAlert47==='function')changeAlert47()}
+  finally{active=false;if($('dash25')&&dash!==$('dash25')&&!$('dash25').dataset.fresh48)later()}
+  if($('dash25'))$('dash25').dataset.fresh48='1'
+ }
+ let agenda
+ function enter(){
+  const dash=$('dash25')
+  if(dash&&legacy48().length&&!$('verify48')){
+   const prompt=document.createElement('button');prompt.id='verify48'
+   prompt.textContent='旧版成绩待核对 · 打开成绩管理'
+   prompt.onclick=()=>openPath13('scores')
+   dash.querySelector('.metrics25')?.after(prompt)
+  }
+  if(dash&&agenda){
+   const {submitted,reviewed,plans}=agenda
+   if(submitted||plans.length){
+    const node=document.createElement('div');node.className='sheet';node.id='workbuddyStats48'
+    const heading=document.createElement('strong')
+    heading.textContent='W 版今日记录'
+    node.append(heading,document.createTextNode('　已交 '+submitted+' 题，已判定 '+reviewed+' 题。交卷单独统计。'))
+    for(const item of plans){
+     const line=document.createElement('div')
+     line.textContent=item.state+' · '+item.task+' · '+item.minutes+' 分钟'
+     node.append(line)
+    }
+    dash.querySelector('.metrics25')?.after(node)
+   }
+  }
+  if(!paint){snapshot='';later()}
+ }
+ function wake(){
+  if(document.hidden||typeof navReady13==='undefined'||!navReady13)return
+  grading38.restore();later()
+ }
+ if(channel)channel.onmessage=later
+ for(const name of ['pageshow','online','focus'])window.addEventListener(name,wake)
+ document.addEventListener('visibilitychange',wake)
+ window.addEventListener('storage',e=>{if(e.key?.includes('waiting:')&&e.newValue===null)later()})
+ setInterval(()=>{if(eligible()&&day!==new Date().toDateString())later()},15000)
+ return {signal,enter,later}
+})()
+
+// Keep legacy scores off the ordinary retry path until a parent has compared the two values.
+const parked48='familydesk:verify48:'
+function parkScores48(k,value){
+ const key=ids11.scores23
+ if(!Object.hasOwn(value,key))return value
+ const rest={...value};delete rest[key]
+ const id=parked48+k
+ if(!localStorage.getItem(id))localStorage.setItem(id,JSON.stringify(value[key]))
+ return rest
+}
+function legacy48(){
+ const child=typeof learner47!=='undefined'&&learner47&&learner47!=='main'?learner47:''
+ const prefix=parked48+(child?'tutor:kid:'+child+':waiting:':'tutor:waiting:28:')
+ const list=[]
+ try{
+  for(const id of Object.keys(localStorage).sort()){
+   if(!id.startsWith(prefix))continue
+   const batch=JSON.parse(localStorage.getItem(id))
+   for(const [key,row] of Object.entries(batch))list.push({id,key,row})
+  }
+ }catch{}
+ return list
+}
+function verifyScores48(){
+ const list=legacy48()
+ if(!list.length||!$('grades45'))return
+ const base=structuredClone(get11('scores23'))
+ const box=document.createElement('section');box.className='sheet';box.id='legacyScores48'
+ const title=document.createElement('b')
+ title.textContent='旧版有 '+list.length+' 条离线成绩待核对，暂未计入统计和喜报。'
+ box.append(title)
+ const format=r=>[r.grade45,r.date,r.subject,r.exam,r.score+' / '+r.max].filter(Boolean).join(' · ')
+ for(const {id,key,row} of list){
+  const line=document.createElement('p'),current=base[key]
+  const deleted=Object.hasOwn(base,key)&&!current
+  line.textContent='旧版　'+(row?format(row):'请求删除')+'　｜　当前　'+(current?format(current):deleted?'已删除':'无此记录')+'　'
+  const add=(label,apply)=>{
+   const b=document.createElement('button');b.textContent=label
+   b.onclick=async()=>{
+    if(!confirm(line.firstChild.textContent+'　确认'+label+'？'))return
+    const buttons=line.querySelectorAll('button')
+    buttons.forEach(n=>n.disabled=true)
+    try{
+     const batch=JSON.parse(localStorage.getItem(id)||'{}')
+     if(!Object.hasOwn(batch,key))throw Error('这条记录已处理，请重新核对。')
+     if(apply)await saveScores48(base,{[key]:row?{...row,rev45:crypto.randomUUID(),from45:''}:null})
+     const latest=JSON.parse(localStorage.getItem(id)||'{}')
+     delete latest[key]
+     if(Object.keys(latest).length)localStorage.setItem(id,JSON.stringify(latest))
+     else localStorage.removeItem(id)
+     if($('grades45'))report23.show()
+    }catch(e){tip(e.message)}
+    finally{buttons.forEach(n=>n.disabled=false)}
+   }
+   line.append(b)
+  }
+  if(!deleted&&(row||current))add(row?'核对并补存':'确认删除',true)
+  add('忽略这条旧记录',false)
+  box.append(line)
+ }
+ $('grades45').before(box)
+}
+
 const grading38 = (() => {
   const inflight = new Map(),
     fallback = new Map()
   const field = (source, n) => 'receipt38:' + source + ':' + n
-  const slot = (o, n, src) => 'tutor:attempt38:' + src + ':' + o.id + ':' + n
-  function pending(o, n, src) {
+  const attemptPrefix=()=>'tutor:attempt38:'+(typeof learner47!=='undefined'&&learner47&&learner47!=='main'?learner47+':':'')
+ const slot=(o,n,src)=>attemptPrefix()+src+':'+o.id+':'+n
+ function pending(o, n, src) {
     const k = slot(o, n, src)
     try {
       return JSON.parse(sessionStorage.getItem(k)) || fallback.get(k)
@@ -1999,18 +2196,58 @@ const grading38 = (() => {
         st.due = day11() + (+st.days || 1)
       }
       if (source !== 'oral') st.support29 = receipt.level
-      if (!st.removed && (st.collected || st.wrong)) st.wrong = !computeMastery(o.id, n).pass
+      if(receipt.review47)st.review=receipt.review47
+     if(!st.removed&&(st.collected || st.wrong)) st.wrong = !computeMastery(o.id, n).pass
       keep(k, null)
+      deskSync48.signal()
       return receipt
     }
     const job = writes.then(run).finally(() => inflight.delete(k))
     inflight.set(k, job)
     writes = job.catch((err) => {
-      if (err.status === 409) keep(k, null)
+      if(err.status===409)keep(k,null);else schedule()
     })
     return job
   }
-  return { pending, submit, field }
+   // Resume the exact request. A lost acknowledgement must not create another attempt.
+ let recoveryTimer,restoring=false
+ function schedule(){
+  clearTimeout(recoveryTimer)
+  recoveryTimer=setTimeout(restore,5000)
+ }
+ async function restore(){
+  if(restoring||!navigator.onLine)return
+  restoring=true
+  try{
+   const prefix=attemptPrefix()
+   const keys=new Set([...fallback.keys(),...Object.keys(sessionStorage)])
+   for(const k of keys){
+    if(!k.startsWith(prefix)||inflight.has(k))continue
+    const match=/^(lesson|oral|coach):([^:]+):(\d+)$/.exec(k.slice(prefix.length))
+    if(!match)continue
+    const [,source,id,num]=match,n=Number(num)
+    const o=all.find(b=>b.id===id)||{id,items:[]}
+    const x=o.items.find(x=>x.n===n)||{n}
+    const req=pending(o,n,source)
+    if(!req)continue
+    try{
+     const receipt=await submit(o,x,req.kind,source)
+     if(source==='lesson'&&o.name&&new Date(receipt.ts).toDateString()===new Date().toDateString()){
+      log23.record('x'+id+'_'+n,{n,ref:'第 '+n+' 题',title:x.ai?.知识点||x.text||'第 '+n+' 题'},o,subjectOf(o),receipt.kind)
+     }
+     save()
+     if($('decision38'))evening.refresh38('已自动补存。')
+     tip('连接已恢复，作答记录已保存。')
+     deskSync48.later()
+    }catch(e){
+     if(e.status===409)tip('这道题已有新记录，请核对最新结果。')
+     else{schedule();break}
+    }
+   }
+  }catch{schedule()}finally{restoring=false}
+ }
+
+ return {pending,submit,field,restore}
 })()
 
 const evening = (() => {
@@ -2256,7 +2493,7 @@ const evening = (() => {
       node.append(im)
     }
     if (which === 'answers') {
-      const score = score27(a, o)
+      const score = x?.answerOverride48?null:score27(a, o)
       const ref = String(score?.[2] || x?.answer || '')
         .split(' 解题提示')[0]
         .trim()
@@ -2266,7 +2503,7 @@ const evening = (() => {
         const box = document.createElement('div')
         box.className = 'key9'
         box.dataset.text32 = 'true'
-        const sourceName = score ? '参考答案与评分要点' : ref ? '卷附参考答案' : '本题讲解结论 · 供核对'
+        const sourceName=x?.answerOverride48?'家长更正答案 · 以此为准':score ? '参考答案与评分要点' : ref ? '卷附参考答案' : '本题讲解结论 · 供核对'
         box.innerHTML =
           '<b>' +
           e(a.ref) +
@@ -2277,7 +2514,7 @@ const evening = (() => {
           '</div>'
         node.prepend(box)
       }
-      let links = o?.built
+      let links=x?.answerOverride48?[]:o?.built
         ? sheets.slice(4)
         : o?.keys ||
           (!offline ? resources.find((r) => r.subject === title[s] && r.kind !== '课本补充')?.pages : []) ||
@@ -2338,7 +2575,7 @@ const evening = (() => {
         answer = card[2].split(' 解题提示')[0].trim()
       return `<div class="key9" data-score27><small>${e(label)}</small><div class="fAnswer keyMain">${e(answer)}</div>${btn('看评分原页', "source('answers')")}</div>`
     }
-    if (!x?.answer || !o.keys?.[x.ap - 1]) return ''
+    if (x?.answerOverride48 || !x?.answer || !o.keys?.[x.ap - 1]) return ''
     const official = x.lesson8 === 'w',
       letter = /^[A-D]$/.test(x.answer.trim())
     const option = letter && stems9[key]?.opts?.['ABCD'.indexOf(x.answer.trim())]
@@ -3197,6 +3434,7 @@ const evening = (() => {
     pick(k)
   }
   return {
+    refresh38,
     trail38,
     edit38,
     new38,
@@ -3360,7 +3598,7 @@ function prefs11(tab = 'settings') {
     ${toggle('autoplay', '默写时自动发音')}
    </section>
   </div>
-  <div class=backup15><a href="/api/backup" download>备份本机课程记录</a>${bu11('自备资料', 'own13()')}${bu11('功能完成情况', 'progress11()')}${bu11('恢复默认设置', 'reset11()')}</div>
+  <div class=backup15><a href="/api/backup" download>备份本机课程记录</a><small>另行复制“我的资料”文件夹、外部视频和模型。</small>${bu11('自备资料', 'own13()')}${bu11('功能完成情况', 'progress11()')}${bu11('恢复默认设置', 'reset11()')}</div>
   <details><summary>教材与资源</summary>安装时不附带课本、试卷、图片、音视频及模型。请导入自己的材料。媒体文件保存在用户目录下 .family-tutor-local 的“我的资料”文件夹，请另行备份。</details>
  </section>`,
   )
@@ -5929,6 +6167,10 @@ function float23(d, display) {
   d.show()
   movable23(d, h)
 }
+// Let the IME handle candidate selection before application shortcuts.
+window.addEventListener('keydown',event=>{
+  if(event.isComposing||event.keyCode===229)event.stopImmediatePropagation()
+},true)
 const recorder23 = (() => {
   let close = () => {},
     target = null
@@ -5937,7 +6179,7 @@ const recorder23 = (() => {
     !x.disabled &&
     !x.readOnly &&
     x.matches('textarea,input[type=text],input:not([type]),input[type=search]') &&
-    !x.closest('#imaAuth22,#speech23,#agents23,#login24')
+    !x.closest('#imaAuth22,#speech23,#agents23,#login24,#packs50')
   document.addEventListener('focusin', (e) => {
     if (valid(e.target)) {
       target = e.target
@@ -5979,12 +6221,13 @@ const recorder23 = (() => {
     d.querySelector('.x23').onclick = close
     return d
   }
-  async function speech() {
-    if (document.documentElement.dataset.container) return tip('容器版请使用设备输入法的语音听写。')
+  async function speech(mode) {
+    const viaInput=mode!=='record' || document.documentElement.dataset.container
+    const builtin=!document.documentElement.dataset.container
     const field = valid(target) && target.getClientRects().length ? target : null
     const d = make(
       'speech23',
-      `<div class="row"><h2>语音输入</h2><button class="x23 push">关闭</button></div><p role="status">正在打开麦克风…</p>
+      `<div class="row"><h2>语音输入</h2><button class="x23 push">关闭</button></div><p role="status">${viaInput?'切换到常用输入法（如豆包），按输入法自己的语音键。说完后核对文字再插入。':'正在打开麦克风…'}</p>
      <textarea rows="4" placeholder="请核对识别文字，可在这里修改"></textarea><div class="row"><button class="green" id="stopSpeech23" disabled>停止并识别</button><button id="put23">${field ? '插入文字' : '复制文字'}</button><button id="redo23">重说</button></div><small>本机中文听写，每次最多 60 秒。先点击输入框，可直接插入识别结果。</small>`,
       true,
     )
@@ -6021,6 +6264,18 @@ const recorder23 = (() => {
       field.dispatchEvent(new Event('input', { bubbles: true }))
       field.dispatchEvent(new Event('change', { bubbles: true }))
     }
+    const redo=$('redo23')
+    if(viaInput){
+      stop.hidden=true
+      redo.hidden=!builtin
+      redo.textContent='改用本机录音识别'
+      redo.onclick=()=>speech('record')
+      d.querySelector('small').textContent='不需要在本页开启麦克风。第三方输入法的数据处理方式由其设置决定，口述前请隐去隐私信息。'
+      out.placeholder='在此使用输入法语音或键盘输入，确认后再插入'
+      out.focus()
+      return
+    }
+    redo.onclick=()=>speech('record')
     let s, ctx, timer, rec, src
     const release = () => {
       clearInterval(timer)
@@ -6427,7 +6682,7 @@ const custom23 = (() => {
 
 ids11.scores23 = 'd2a2b82438fc85fd67a4400531489f69b75ba74e08626741a4c6dadf415d7494'
 const scoreGrades45=['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三']
-const schoolSubjects45=()=>[...subjects,'物理','化学','政治']
+const schoolSubjects45=()=>[...new Set([...subjects,'物理','化学','政治'])]
 function profileGrade45(){
  const grade=get11('pupil27').record?.grade
  return scoreGrades45.includes(grade)?grade:({'初一':'七年级','初二':'八年级','初三':'九年级','高一年级':'高一','高二年级':'高二','高三年级':'高三'})[grade]||'七年级'
@@ -6455,8 +6710,7 @@ const report23 = (() => {
   const choose45=()=>year45||profileGrade45()
  let memo45=null
  const prev45=new WeakMap()
- function records(level=choose45()){
-   const source=get11('scores23')
+ function records(level=choose45(),source=get11('scores23')){
    if(memo45?.source===source&&memo45.level===level)return memo45.list
    const list=Object.entries(source).filter(([,x])=>x&&(x.grade45||'七年级')===level).map(([key,x])=>({...x,key})).sort((a,b)=>b.date.localeCompare(a.date)||a.subject.localeCompare(b.subject))
    const before=new Map(),last=new Map()
@@ -6620,7 +6874,7 @@ const report23 = (() => {
 
  function read45(role){
    try{
-     const list=JSON.parse(localStorage.getItem('tutor:celebrate45:'+role)||'[]')
+     const list=JSON.parse(localStorage.getItem('tutor:celebrate45:'+(learner47==='main'?'':learner47+':')+role)||'[]')
      if(Array.isArray(list))return list.filter(x=>typeof x==='string')
    }catch{}
    return []
@@ -6628,7 +6882,7 @@ const report23 = (() => {
  function acknowledge45(role,rows){
    const keys=new Set(read45(role))
    for(const {ticket} of rows)if(ticket){keys.add(ticket);seen45.add(role+ticket)}
-   try{localStorage.setItem('tutor:celebrate45:'+role,JSON.stringify([...keys].slice(-96)))}catch{}
+   try{localStorage.setItem('tutor:celebrate45:'+(learner47==='main'?'':learner47+':')+role,JSON.stringify([...keys].slice(-96)))}catch{}
  }
  function show45(rows,preview=false){
    if(!rows.length||$('notice45'))return
@@ -6768,12 +7022,13 @@ const report23 = (() => {
    }
    requestAnimationFrame(welcome)
  }
- function download45(rows){
+ function download45(rows,tag=filter||'各科'){
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob(['\uFEFF日期,学科,得分,满分\r\n',rows.map(x=>[x.date,x.subject,x.score,x.max].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
-   a.download=rows.length?'各科成绩.csv':'成绩导入模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   a.download=rows.length?choose45()+'-'+tag+'成绩.csv':'成绩导入模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  function edit45(rows,source,oldKey='',paperId='',note=''){
+   const base=get11('scores23')
    const d=panel45('editScore45',oldKey?'修改成绩':note?'核对识别结果':'录入成绩',`
     <p>${esc45(choose45())} · ${esc45(note||'同一天同一科只保留一条成绩。')}</p>
     <form id="scoreForm23"><div id="rows45"></div><div class="row">
@@ -6793,12 +7048,15 @@ const report23 = (() => {
    }
    rows.forEach(add)
    if(!oldKey)f.querySelector('[data-add]').onclick=()=>add({date:host.querySelector('input').value,max:100})
-   f.onsubmit=e=>{
+   f.onsubmit=async e=>{
      e.preventDefault()
+     if(f.dataset.saving)return
+     const button=f.querySelector('button.green')
+     f.dataset.saving='1';button.disabled=true
      try{
        const raw=[...host.children].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value).join(',')).join('\n')
-       if(commit45(parse(raw),source,false,oldKey,paperId))d.close()
-     }catch(e){d.lastElementChild.textContent=e.message}
+       if(await commit45(parse(raw),source,false,oldKey,paperId,base))d.close()
+     }catch(e){d.lastElementChild.textContent=e.message}finally{delete f.dataset.saving;button.disabled=false}
    }
  }
  async function excel45(file){
@@ -6825,7 +7083,8 @@ const report23 = (() => {
      }catch{msg.textContent='表格读取失败，请检查格式和文件大小（最多 2 MB），或直接粘贴。'}
      finally{submit.disabled=false}
    }
-   submit.onclick=()=>{try{if(commit45(parse(ta.value),'表格导入',true))d.close()}catch(e){msg.textContent=e.message}}
+   const base=get11('scores23')
+   submit.onclick=async()=>{submit.disabled=true;try{if(await commit45(parse(ta.value),'表格导入',true,'','',base))d.close()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}}
  }
  async function scan45(file,paper,signal){
    if(file.size>24*1024*1024)throw Error('文件须小于 24 MB，请裁剪后重试。')
@@ -7000,13 +7259,13 @@ const report23 = (() => {
      Object.assign(get11('targets45'),changes);save();d.close();show();$('scoreMsg23').textContent='目标已更新，下次录入时生效。'
    }
  }
- function commit45(arr,source,batch,oldKey='',paperId=''){
-   const bag=get11('scores23')
+ async function commit45(arr,source,batch,oldKey='',paperId='',base=get11('scores23')){
+   const bag={...base}
    const replace=arr.filter(x=>bag[x.key]&&x.key!==oldKey&&(bag[x.key].score!==x.score||bag[x.key].max!==x.max))
    if(oldKey&&replace.length)throw Error('这一天已有该科成绩。请先核对日期和学科。')
    const changed=arr.filter(({key,score,max})=>bag[key]?.score!==score||bag[key]?.max!==max)
    if(!changed.length)throw Error('这些成绩已记录，无需重复导入。')
-   if((batch||replace.length)&&!confirm('保存 '+changed.length+' 条成绩'+(replace.length?'，其中覆盖同日同科 '+replace.length+' 条':'')+'，确定继续？'))return false
+   if((batch||replace.length)&&!confirm('保存到'+choose45()+'，共 '+changed.length+' 条成绩'+(replace.length?'，其中覆盖同日同科 '+replace.length+' 条':'')+'，确定继续？'))return false
    const old=bag[oldKey]
    if(oldKey&&oldKey!==arr[0].key)bag[oldKey]=null
    for(const {key,...r} of changed){
@@ -7015,13 +7274,15 @@ const report23 = (() => {
      bag[key]={...r,grade45:choose45(),target45,rev45:crypto.randomUUID(),source45:source||prior?.source45||'手动录入',paper45:paperId||prior?.paper45||''}
    }
    memo45=null
-   const now=records()
+   const now=records(choose45(),bag)
    for(const x of changed){
      const prev=compare(x,now)?.prev
      bag[x.key].from45=prev?.rev45||prev?.key||''
    }
    memo45=null
-   save()
+   const changes=Object.fromEntries(changed.map(({key})=>[key,bag[key]]))
+   if(oldKey&&oldKey!==arr[0].key)changes[oldKey]=null
+   await saveScores48(base,changes)
    const wins=gains45().filter(w=>changed.some(x=>x.key===w.row.key))
    filter=changed.length===1?changed[0].subject:'';scope45=0
    const msg='已记录 '+changed.length+' 条成绩。'+(wins.length?'下次打开首页可收取成绩喜报。':'')
@@ -7039,6 +7300,11 @@ const report23 = (() => {
    $('bars45').innerHTML=latest.map(r=>`<button data-sub45="${r.subject}" aria-pressed="${r.subject===sub}"><span>${r.subject}</span><i><u style="width:${rate45(r)}%"></u></i><b>${rate45(r)}%</b></button>`).join('')||'<p class="blank45">录入成绩后，可以在这里查看各科最近一次的得分率。</p>'
    $('bars45').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.sub45;$('showSubject23').value=filter;draw45()})
    const visible=filter?group:list
+   $('export45').textContent='导出筛选结果（'+visible.length+'）'
+   $('export45').disabled=!visible.length
+   $('export45').onclick=()=>download45(visible)
+   $('allExport48').textContent='导出'+choose45()+'全部（'+all.length+'）'
+   $('allExport48').disabled=!all.length
    insight45(visible)
    $('count45').textContent=visible.length+' 条'
    $('scoreList23').innerHTML=visible.slice(page*20,page*20+20).map(r=>{
@@ -7050,14 +7316,20 @@ const report23 = (() => {
      <div class="row"><button data-fix="${esc45(r.key)}">修改</button><button data-remove="${esc45(r.key)}">删除</button></div></div>`
    }).join('')||'<p>没有符合条件的记录。可调整日期范围或录入成绩。</p>'
    pages45($('scoreList23'),visible.length,page,20,j=>{draw45(j);$('scoreList23').scrollIntoView({block:'center'})})
-   $('scoreList23').onclick=e=>{
+   const shown=get11('scores23')
+   $('scoreList23').onclick=async e=>{
      const b=e.target.closest('button');if(!b)return
      const key=b.dataset.win||b.dataset.fix||b.dataset.remove,r=all.find(x=>x.key===key)
      if(!r)return
      if(b.dataset.win)return show45([win45(r,all)])
      if(b.dataset.fix)return edit45([r],'',r.key)
      if(confirm('删除 '+r.date+' 的'+r.subject+'成绩？图表和喜报会一起更新。')){
-       put11('scores23',key,null);memo45=null;show();$('scoreMsg23').textContent='已删除这条成绩。'
+       b.disabled=true
+       try{
+         await saveScores48(shown,{[key]:null});memo45=null
+         if($('grades45')){show();$('scoreMsg23').textContent='已删除这条成绩。'}
+       }catch(error){if($('scoreMsg23'))$('scoreMsg23').textContent=error.message}
+       finally{b.disabled=false}
      }
    }
  }
@@ -7071,8 +7343,9 @@ const report23 = (() => {
      <button type="button" id="trail45">盘点来时路　↗</button><small id="measure45"></small></div>
     <p id="scoreMsg23" role="status"></p>
     <div id="insight45"></div><div class="graphs45"><section id="chart45"></section><section><h2>各科最近一次</h2><div id="target46"></div><div id="bars45"></div></section></div>
-    <section><div class="head45"><h2>考试记录 <small id="count45"></small></h2><div class="row"><button id="export45">导出 CSV</button><button onclick="openPath13('review')">学习复盘</button></div></div>
+    <section><div class="head45"><h2>考试记录 <small id="count45"></small></h2><div class="row"><button id="export45">导出筛选结果</button><button id="allExport48">导出本年级全部</button><button onclick="openPath13('review')">学习复盘</button></div></div>
     <div id="scoreList23"></div></section></div>`)
+   verifyScores48()
    $('year45').onchange=e=>{year45=e.target.value;show()}
    $('showSubject23').value=filter
    $('showSubject23').onchange=e=>{filter=e.target.value;draw45()}
@@ -7080,7 +7353,7 @@ const report23 = (() => {
    $('goal45').onclick=targets45;$('peek45').onclick=view45
    $('add45').onclick=()=>edit45([{date:fmt(new Date()),subject:filter||subjects[0],max:goal45(filter||subjects[0])?.max||100}],'手动录入')
    $('import45').onclick=table45;$('read45').onclick=reader45
-   $('export45').onclick=()=>download45(records())
+   $('allExport48').onclick=()=>download45(records(),'各科')
    draw45()
  }
   return { show, share, review, compare, parse, mount45 }
@@ -8703,7 +8976,7 @@ const pupil27 = (() => {
           ? `<form autocomplete="off">
        <div class="fields27">${input('name', '姓名', 30, 'required autofocus')}<label>性别<select name="gender">${['', '男', '女'].map((x) => `<option value="${x}" ${r.gender === x ? 'selected' : ''}>${x || '未填写'}</option>`).join('')}</select></label>
        ${input('school', '学校', 70)}${input('born', '出生年份', 4, `type="number" min="1900" max="${year}" placeholder="四位年份"`)}
-       ${input('grade', '年级', 15)}${input('className', '班级', 18)}</div>
+       <label>年级<select name="grade">${gradeOptions45(profileGrade45())}</select></label>${input('className', '班级', 18)}</div>
        <label>本学期目标<textarea name="goal" maxlength="300" rows="3" placeholder="选填，可以写一件想坚持做的事">${H(r.goal || '')}</textarea></label>
        <small>保存在本机课程库，随课程库备份。修改档案不改变学生登录或已得证据星。</small>
        <p role="alert"></p><footer><button type="button" data-back>取消</button><button type="submit" class="green">保存档案</button></footer></form>`
@@ -9948,7 +10221,7 @@ const portal25 = (() => {
       .querySelectorAll('[data-job25]')
       .forEach((b) => (b.onclick = () => todo25.locate(b.dataset.job25)))
     identity()
-    report23.mount45()
+    deskSync48.enter()
   }
   let tabs = ['dashboard']
   function identity() {
@@ -10362,7 +10635,7 @@ const settings25 = (() => {
       [
         '中文听写',
         !document.documentElement.dataset.container && !!navigator.mediaDevices,
-        document.documentElement.dataset.container ? '请使用设备输入法' : '需要 Windows 中文语音识别组件',
+        document.documentElement.dataset.container ? '请使用设备输入法' : '支持当前输入法听写，另可选本机录音识别',
         'hardware',
       ],
       ['本机模型', !!h.model, h.model || '可选，未连接也能使用引导卡', 'agents'],
@@ -10781,6 +11054,12 @@ function computeMastery(book, num) {
     if (kind === 'retell') told = true
     if (kind === 'ok') ok++
   }
+  const proof=st.review
+  if(proof&&['corrected','pending'].includes(proof.status)){
+    ok=proof.streak||0;told=!!proof.retold
+    const pass=proof.status==='corrected'&&ok>=MIN_INDEPENDENT29&&told
+    return {ok,told,legacy:false,pass,status:pass?'已订正':'待复练'}
+  }
   const legacy = !st.requires29 && !recent.some((e) => e[2] === 'retell')
   const pass = ok >= MIN_INDEPENDENT29 && (told || legacy)
   return {
@@ -11060,6 +11339,9 @@ const coach29 = (() => {
   const attempts = () => items('ev:').sort((a, b) => a.ts - b.ts || a.seq - b.seq)
 
   const subjectRules = {
+    物理: ['物理量、图表与实验', '核对受力、单位和推理过程', '单位量纲', '步骤跳漏'],
+    化学: ['概念、符号与实验', '核对条件、现象和结论', '概念混淆', '步骤跳漏'],
+    政治: ['材料分析与论述', '核对观点、材料和论证', '审题偏差', '表达缺口'],
     数学: ['计算、几何与证明', '核对推导与结果', '符号记错', '运算失误', '单位量纲'],
     语文: ['默写、阅读与口述', '原文提取和表达分开核对', '表达缺口', '记忆消退'],
     英语: ['词句、翻译与口述', '核对词形和语境', '表达缺口', '记忆消退'],
@@ -11083,7 +11365,7 @@ const coach29 = (() => {
   }
   function configForm(sub) {
     const r = rulesFor(sub),
-      l = subjectRules[sub]
+      l = subjectRules[sub] || [sub, "由家长核对过程和答案", "审题偏差", "步骤跳漏"]
     return `<details><summary>${esc(sub)} · ${r.confirmed ? '评估方式已确认' : '练习开放，掌握判定待家长确认'}</summary>
    <p>${esc(l[0])}　${esc(l[1])}。口述、写作、证明、实验和作品需要家长核对。常查错因　${l.slice(2).join('、')}。</p>
    ${
@@ -16376,13 +16658,14 @@ const coach29 = (() => {
             : b
               ? reader(b, ch, qs)
               : (mode === 'library34'
-                  ? '<p>下方是程序绘制的互动工具。自己的课本、讲义和视频请从自备资料导入。</p>' +
+                  ? '<button class="green" onclick="openPacks50()">学习资源中心 · 按年级选教材</button><p>下方是跨年级互动工具。原有教材、讲义和视频仍可在自备资料中查看。</p>' +
                     link('own', '添加或查看自备教材') +
                     recommend()
                   : '') + filters(mode, qs)
       ui11(mode + 'Page', `<div id="lib34">${head}${body}${info}</div>`)
       const root = $('lib34'),
         control = f ? player(root, f) : null
+      if(mode==='library34')window.showLinks53?.(root,b?.name||'',b?.edition||'',b?.chapters?.[ch-1]||'')
       if (f) duration23.observe(root)
       if (b) {
         const select = root.querySelector('[data-filter34=chapter]')
@@ -17160,6 +17443,7 @@ const design35 = (() => {
 
 async function init5() {
   try {
+    familyState47=await api('family47');learner47=familyState47.active
     await refreshLocal()
     await sync()
     apply11()
@@ -17167,10 +17451,11 @@ async function init5() {
     student24.render()
     await student24.begin28()
     await pending28.restore()
+ await grading38.restore()
     if (location.hash && paths13.has(location.hash.slice(1).split('/')[0])) {
       startRoute()
     } else portal25.dashboard()
-    navReady13 = true
+    navReady13 = true;window.refreshGrade53?.()
     setInterval(poll, 4200)
   } catch (e) {
     console.error(e)

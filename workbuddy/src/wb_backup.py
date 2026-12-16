@@ -28,6 +28,8 @@ def _safe_dir(core):
     if shared:
         expected=Path(core.native_ui.PROFILE['shared']).resolve(strict=True)
         if db.resolve(strict=True)!=expected:raise ValueError('原版课程库位置已改变')
+    elif hasattr(getattr(core, 'native_ui', None), 'standard_pair'):
+        shared = core.native_ui.standard_pair(core.DATA, db)
     if db.is_symlink() or (not shared and db.resolve(strict=True).parent != base):
         raise ValueError('资料库位置不符合独立副本要求')
     if folder.is_symlink() or folder.resolve() != folder:

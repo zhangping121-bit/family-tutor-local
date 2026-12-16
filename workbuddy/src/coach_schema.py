@@ -26,7 +26,7 @@ TOOLS=[
 ("review_page","分页查错题，subject 填全部或学科，offset 从0开始",dict(subject=text(16),offset=num(0,1000000))),
 ("read_question","读题干和复习状态，不含答案",REF),
 ("save_mistake","已确认的一道错题入库",dict(**SCHOOL,question=text(1200),student=text(900),answer=text(1400),reason=text(400))),
-("record_review","只登记真实复测，传最新 previous，不重放",dict(**REF,result=choice("ok","retry","hint","retell"),previous=text())),
+("record_review","只登记真实复测，传最新 previous，不重放",dict(**REF,result=choice("ok","retry","hint","retell","expose","reset"),previous=text())),
 ("check_calculation","本地核对纯四则算式和原答，无法确定返回待核，不写库",dict(expression=text(140),student=text(80))),
 ("save_marked_paper","整卷批改确认后保存，一题一项，cause 必须来自 tutor_status，按顺序编号，待核题不计分",dict(**SCHOOL,title=text(),items=many(obj(question=text(1200),**WORK)))),
 ("mark_answer","核对已有题目原答和参考答案，previous 取自 read_question；不能直接抹去历史错题",dict(**REF,**WORK,previous=text())),

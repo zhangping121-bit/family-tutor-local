@@ -306,7 +306,7 @@ function subjectsPage() {
   const stats35 = []
   ui11(
     'subjectsPage',
-    `<div class=tools11><h1>七年级学科</h1>${B('＋ 导入试卷', "openPath13('papers')", 'green')}</div><div class="appNav34"><button onclick="openPath13('library34')">教材库</button><button onclick="openPath13('topics34')">考点动画</button><button onclick="openPath13('papers34')">试题讲解</button></div>
+    `<div class=tools11><h1>${profileGrade45()}学科</h1><button onclick="openPacks50()">学习资源中心</button>${B('＋ 导入试卷', "openPath13('papers')", 'green')}</div><div class="appNav34"><button onclick="openPath13('library34')">教材库</button><button onclick="openPath13('topics34')">考点动画</button><button onclick="openPath13('papers34')">试题讲解</button></div>
  ${facetBox()}<div class=grid>${subjects
    .map((s, i) => {
      const books = all.filter((o) => subjectOf(o) === s && fits(o)),
@@ -332,6 +332,7 @@ function subjectPage14(i) {
  <div class=row>${B('我的试卷', 'deskSubject14(activeSubject)')}${B('知识点与知识卡', 'indexKnowledge()')}${B('本学科错题', 'logSubject=activeSubject;ledger()')}${B('自备资料', 'own13()')}</div>
  <div class=grid>${links.map(([k, t, , , desc]) => `<article><h2>${B(t, "openPath13('" + k + "')", 'flat')}</h2><small>${desc}</small></article>`).join('')}</div>`,
   )
+  window.showLinks53?.($('root'),s)
 }
 function bookCards() {
   today()

@@ -26,12 +26,32 @@ def verified_db(db):
         return expected.is_absolute() and expected==db.resolve(strict=True)==Path(PROFILE['shared']).resolve(strict=True)
     except (OSError,ValueError,KeyError,RuntimeError):return False
 
+def standard_pair(home, db):
+    """Only the two default Windows directories participate in automatic pairing."""
+    home, db = Path(home), Path(db)
+    root = Path.home()
+    if home != root/'.family-tutor-wb' or db != root/'.family-tutor-local'/'家庭辅导.sqlite3':
+        return False
+    if (home/db.name).exists() or (home/'native-profile.json').exists():
+        return False
+    return (not db.is_symlink() and db.parent.resolve() == root.resolve()/'.family-tutor-local'
+            and home.resolve() == root.resolve()/'.family-tutor-wb')
+
+
 def configure(home):
     global ROOT,PAPER,PROFILE,SHARED,MODEL,NATIVE_DB
     ROOT=PAPER=NATIVE_DB=None
     PROFILE={};SHARED=False;MODEL='';ASSETS.clear()
     cfg=home/'native-profile.json'
-    if not cfg.exists():return home,home/'家庭辅导.sqlite3'
+    if not cfg.exists():
+        # New standard Windows installs use one SQLite library. Never redirect an
+        # existing expert library, a custom data path or an explicit pairing.
+        legacy=home/'家庭辅导.sqlite3'
+        shared = Path.home()/'.family-tutor-local'/legacy.name
+        if standard_pair(home, shared):
+            shared.parent.mkdir(parents=True,exist_ok=True)
+            return home,shared
+        return home,legacy
     PROFILE=json.loads(cfg.read_text('utf-8-sig'))
     ROOT=Path(PROFILE['root']).resolve()
     direct=PROFILE.get('shared')
@@ -138,6 +158,7 @@ def asset(name):
 def page(core):
     if ROOT:html=asset('assets40/shell.html').decode('utf-8-sig')
     else:html=(core.ROOT/'workbench.html').read_text('utf8')
+    if '/learning-packs.js' not in html:html=html.replace('</body>','<script src="/learning-packs.js"></script></body>')
     mode='原版共用' if SHARED else '独立副本' if ROOT else '本机版'
     if ROOT:html=html.replace('http://127.0.0.1:17923/',core.ORIGIN+'/')
     html=html.replace('<body>','<link rel="stylesheet" href="/buddy-nav.css"><body>',1)
@@ -236,7 +257,7 @@ def health(core,base):
 
 def status(core):
     import wb_backup
-    if not ROOT:return dict(backup=wb_backup.latest(core),daily=getattr(core.app.state,"auto40","pending"))
+    if not ROOT:return dict(shared=core.DB.parent!=core.DATA,backup=wb_backup.latest(core),daily=getattr(core.app.state,"auto40","pending"))
     return dict(personal=True,shared=SHARED,backup=wb_backup.latest(core),maintenance40=True)
 
 def install(core):

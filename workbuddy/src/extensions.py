@@ -66,9 +66,13 @@ async def stdio(req:Request):
     if now()-s.get('active',0)>135:
         s['tab']=None
         return {'error':'授权页面长时间未响应，请重新授权。'}
+    try:verify_learner(s.get('learner'))
+    except HTTPException as e:
+        end(key)
+        return {'error':e.detail}
     if tool not in ('show_question','show_page'):
         try:
-            result=await run_in_threadpool(execute,tool,args)
+            result=await run_in_threadpool(execute,tool,args,s.get('learner'))
             if not sessions.get(key) or not s.get('tab'):return {'error':'授权已结束，请核对记录'}
             if tool in ('save_mistake','save_marked_paper','mark_answer','submit_quiz','create_quiz','record_review','save_lesson'):s['dirty']=True
             return result
@@ -95,6 +99,7 @@ async def agent(req:Request):
     for token,s in list(sessions.items()):
         if s['ident']==data.get('id') or (action=='leave' and s['tab']==tab):
             if action=='accept' and not s['tab']:
+                s['learner']=verify_learner(req.headers.get('x-learner','main'))
                 if s.get('local'):coach_cli.grant(token)
                 s.update(tab=tab,active=now(),start=now())
             if action=='drop' or (action=='leave' and s['tab']==tab):

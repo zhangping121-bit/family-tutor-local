@@ -62,7 +62,7 @@ function sel(p,title,opts){const x=el(el(p,'label',title,'grow'),'select');opts.
 function detail(p,title){const x=el(p,'details');el(x,'summary',title);return x}
 function link(p,title,url){const x=el(p,'a',title);x.href=url;x.target='_blank';x.rel='noopener';return x}
 async function post(url,data,ct='application/json'){
- let res=await fetch(url,{method:'POST',headers:{'X-Tutor':'local','Content-Type':ct},body:data}),x=await res.json()
+ let res=await fetch(url,{method:'POST',headers:{'X-Tutor':'local','X-Learner':window.frameElement?.dataset.learner||'main','Content-Type':ct},body:data}),x=await res.json()
  if(!res.ok||x.error)throw Error(x.detail||x.error||'操作未完成');return x
 }
 const api=async(name,args={})=>{
@@ -96,15 +96,30 @@ async function home(){
  const how=detail(p,'如何用微信拍题？')
  el(how,'p','点「连接助手」，核对后授权本页。用已绑定的微信通道发送裁切后的题图，附上“用 家有同桌批改，先让我核对原答”。确认后再让助手保存。若当前通道不能识图，可在电脑上点拍题批改。')
 }
-function school(p){let r=row(p);return {subject:sel(r,'学科',subjects),grade:inp(r,'年级','七年级')}}
+const wbGrades='一年级 二年级 三年级 四年级 五年级 六年级 七年级 八年级 九年级 高一 高二 高三'.split(' '),wbGrade=window.frameElement?.dataset.grade||'七年级'
+function school(p){
+ const r=row(p),subject=sel(r,'学科',subjects),grade=sel(r,'年级',wbGrades)
+ grade.value=wbGrade;grade.dataset.grade='1'
+ return {subject,grade}
+}
 async function photo(){
- const p=box('拍一题，先核对再保存');btn(p,'整卷批改与组卷',()=>parent.openPath13('wb-worksheet'))
+ const p=box('拍一题，先核对再保存');if(parent.openPhoneWB)btn(p,'手机拍照传回',()=>parent.openPhoneWB());btn(p,'整卷批改与组卷',()=>parent.openPath13('wb-worksheet'))
  tip(p,'请遮住姓名和学校。电脑端只在本机识别，不保存原照片。手写内容请逐字核对。')
  const file=el(p,'input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('capture','environment')
  const img=el(p,'img');img.alt='';const scan=inp(p,'识别草稿，可编辑后复制到下方','','area')
  const {subject,grade}=school(p),q=inp(p,'题目'),s=inp(p,'孩子原答'),a=inp(p,'参考答案')
- file.onchange=async()=>{const f=file.files[0];if(!f)return;if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f);msg('正在本机识别…');scan.value=q.value=s.value=a.value=''
- try{let r=await post('/api/coach/ocr',f,f.type);scan.value=r.lines.join('\n');msg(r.warning||(scan.value?'已识别，请核对题目和原答。':'没有识别出文字，请手动填写。'),!!scan.value&&!r.warning)}catch(e){msg(e.message)}}
+ let reading=false
+ file.id='wbPhoto'
+ file.onchange=()=>file.files[0]&&file.receive(file.files[0])
+ file.receive=async f=>{
+ if(reading)return false
+ if((scan.value||q.value||s.value||a.value||note.value)&&!confirm('换成这张照片会清空当前草稿，继续吗？'))return false
+ reading=true;file.disabled=true;reset()
+ if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f);msg('正在本机识别…');scan.value=q.value=s.value=a.value=''
+ try{let r=await post('/api/coach/ocr',f,f.type);scan.value=r.lines.join('\n');msg(r.warning||(scan.value?'已识别，请核对题目和原答。':'没有识别出文字，请手动填写。'),!!scan.value&&!r.warning)}catch(e){msg(e.message)}
+ finally{reading=false;file.disabled=false}
+ return true
+ }
  let r=row(p),verdict=sel(r,'判定',['待核','答错','答对']),cause=sel(r,'错因',statusWB.causes)
  const note=inp(p,'讲评或待核原因')
  const reset=()=>{verdict.value='待核';cause.value='待确认';note.value=''}
@@ -125,12 +140,24 @@ async function review(off=0){
  tip(a,x.subject+'　'+x.cause+'　'+(x.due||'今天')+'　独立答对 '+x.streak+' / 2　'+(x.retold?'已复述':'待复述'))
  el(a,'p',x.question,'prompt')
  const show=el(a,'p'),r=row(a)
- const assisted=()=>{for(const b of a.querySelectorAll('button'))if(['独立答对','复述通过'].includes(b.textContent))b.disabled=true;tip(a,'本轮看过提示或答案，请记录提示后完成或需再练。')}
- for(const stage of ['开场','提示','讲解','变式','变式答案'])btn(r,stage,async()=>{let z=await api('lesson_step',{...ref,stage});if(['提示','讲解','变式答案'].includes(stage))assisted();show.textContent=Object.entries(z).map(([k,v])=>k+'　'+v).join('\n')})
- btn(r,'核对原答',async()=>{const v=await api('parent_detail',ref);assisted();show.textContent='原答　'+(v.mark?.student||'未记录')+'\n参考　'+(v.answer||'待核')+'\n错因　'+(v.note||v.cause)})
+ const assisted=()=>{
+ if(a.dataset.assisted)return
+ a.dataset.assisted='1'
+ btn(actions,'重新独立测',async()=>{
+  await api('record_review',{...ref,previous:x.previous,result:'reset'})
+  await go('错题复习',off)
+ })
+ for(const b of a.querySelectorAll('button'))if(['独立答对','复述通过'].includes(b.textContent))b.disabled=true;tip(a,'本轮看过提示或答案，请记录提示后完成或需再练。')}
+ const expose=async()=>{
+  if(!x.assisted)Object.assign(x,await api('record_review',{...ref,previous:x.previous,result:'expose'}))
+  assisted()
+ }
+ for(const stage of ['开场','提示','讲解','变式','变式答案'])btn(r,stage,async()=>{let z=await api('lesson_step',{...ref,stage});if(['提示','讲解','变式答案'].includes(stage))await expose();show.textContent=Object.entries(z).map(([k,v])=>k+'　'+v).join('\n')})
+ btn(r,'核对原答',async()=>{const v=await api('parent_detail',ref);await expose();show.textContent='原答　'+(v.mark?.student||'未记录')+'\n参考　'+(v.answer||'待核')+'\n错因　'+(v.note||v.cause)})
  const actions=row(a)
  for(const [v,k] of [['独立答对','ok'],['提示后完成','hint'],['需再练','retry'],['复述通过','retell']]){
  btn(actions,v,async()=>{const u=await api('record_review',{...ref,previous:x.previous,result:k});await go('错题复习',data.items.length===1&&off>0?off-20:off);msg(u.wrong?'已记录，下次复习 '+u.due:'已通过复习。',true)})}
+ if(x.assisted)assisted()
  }
  if(off)btn(p,'上一页',()=>go('错题复习',off-20))
  if(off+20<data.total)btn(p,'下一页',()=>go('错题复习',off+20))

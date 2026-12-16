@@ -34,16 +34,21 @@ main>.bar:has(#refresh){margin:0;display:none}
 
 <main><div class="row"><h1 class="grow">我的课程</h1><select id="courses" aria-label="选择课程"></select></div><div id="msg" role="status"></div>
 <details id="create"><summary>新建课程 · 粘贴学科大纲</summary>
-<div class="row"><label>学科<input id="subject" maxlength="16" value="数学"></label><label>年级<input id="grade" maxlength="16" value="七年级"></label><label>课程名<input id="title" maxlength="80" placeholder="例如，七上数学自学"></label></div>
+<div class="row"><label>学科<input id="subject" maxlength="16" value="数学"></label><label>年级<select id="grade"></select></label><label>课程名<input id="title" maxlength="80" placeholder="例如，数学同步自学"></label></div>
 <label>大纲<textarea id="outline" maxlength="16000" placeholder="# 有理数&#10;正数和负数&#10;数轴&#10;# 代数式&#10;用字母表示数"></textarea></label>
 <small>一行一课，用 # 标记章节，也可以每行写“章节 | 课题”。相同大纲再次保存会沿用原进度。</small><div id="build"></div></details>
 <div id="lesson"></div><div id="directory"></div>
 </main><script>
+const wbGrades='一年级 二年级 三年级 四年级 五年级 六年级 七年级 八年级 九年级 高一 高二 高三'.split(' '),wbGrade=window.frameElement?.dataset.grade||'七年级'
+for(const picker of document.querySelectorAll('#grade,#level')){
+ for(const g of wbGrades)picker.add(new Option(g,g,false,g===wbGrade))
+}
+
 const $=s=>document.querySelector(s),dir=$('#directory'),lesson=$('#lesson'),picker=$('#courses')
 function add(p,t,s='',cls=''){const x=document.createElement(t);x.textContent=s;x.className=cls;p.append(x);return x}
 function tell(s,ok=false){$('#msg').textContent=s;$('#msg').className=ok?'ok':''}
 function act(p,title,fn,cls=''){let b=add(p,'button',title,cls);b.onclick=async()=>{tell('');b.disabled=true;try{await fn()}catch(e){tell(e.message)}finally{b.disabled=false}};return b}
-async function api(name,args){const r=await fetch('/api/curriculum',{method:'POST',headers:{'content-type':'application/json','X-Tutor':'local'},body:JSON.stringify({name,args})});const res=await r.json();if(!r.ok)throw Error(res.detail||'操作未完成');return res}
+async function api(name,args){const r=await fetch('/api/curriculum',{method:'POST',headers:{'content-type':'application/json','X-Tutor':'local','X-Learner':window.frameElement?.dataset.learner||'main'},body:JSON.stringify({name,args})});const res=await r.json();if(!r.ok)throw Error(res.detail||'操作未完成');return res}
 function route(p,u){act(p,u.status==='未备课'?'准备本课':u.attempts?'复测':'开课',()=>u.status==='未备课'?prepare(u):start(u),'primary')}
 async function refresh(id){
  const list=await api('list_courses',{subject:'全部'});picker.replaceChildren();picker.hidden=!list.length
