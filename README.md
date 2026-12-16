@@ -1,10 +1,23 @@
-# 我给我儿子做个 AI 家教系统，还免费开源了
+<h1 align="center">家有同桌</h1>
 
-**AI 家庭辅导工作台**　我给上初一的儿子做了一套家教系统。他写作业，我拿他的卷子备课。先问一句，听听他卡在哪一步。过两天换一道题，再看看他能不能自己做。
+<h3 align="center">AI 家庭教育辅导系统</h3>
 
-**[Windows 通用版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Setup-x64.exe)**　**[Docker / NAS 部署包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Docker-2.5.0.zip)**　**[WorkBuddy 专家版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Setup.exe)**
+<p align="center"><strong>让家长辅导有方法，让孩子学习有方向。</strong></p>
 
-[安装指南](#安装与升级) · [v2.5.0 发布页](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.5.0) · [快速体验](#快速体验) · [38 张实机截图](docs/screenshots) · [更新日志](CHANGELOG.md)
+<p align="center">一位初一孩子的父亲，为家庭教育开发的免费开源 AI 家教系统。</p>
+
+<p align="center">AI 备课 · 智能讲题 · 错题复习 · 趣味课程 · 自主学习 · 成长激励</p>
+
+<p align="center"><strong>把备课交给 AI，把时间留给孩子。</strong><br>
+—— 毕竟，孩子是我们一辈子的事业。</p>
+
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Setup-x64.exe">Windows 通用版</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Docker-2.5.0.zip">Docker / NAS 部署包</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Setup.exe">WorkBuddy 专家版</a></strong></p>
+
+<p align="center"><a href="#安装与升级">安装指南</a> · <a href="#快速体验">快速体验</a> · <a href="#功能清单">功能清单</a> · <a href="docs/screenshots">38 张实机截图</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.5.0">v2.5.0 发布页</a></p>
+
+<p align="center"><a href="#数据与隐私">数据与隐私</a> · <a href="#未来规划">未来规划</a> · <a href="#联系与反馈">联系我</a></p>
+
+## 我给我儿子做个 AI 家教系统，还免费开源了
 
 我儿子上初一。陪了他一个星期，我才发现，好多知识点他是真不会。
 
@@ -35,8 +48,6 @@
 | 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.2.1](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
 
 通用版这次加了**道法背诵、逐句默写比对、数学单位核对、设置分组和每日备份**。[看这次具体改了什么](#这次更新了什么)
-
-[功能清单](#功能清单) · [数据与隐私](#数据与隐私) · [未来规划](#未来规划) · [联系我](#联系与反馈)
 
 > **第一次打开，资料库是空的。** 可以先粘贴一道题试用。分题、引导卡、错题复练和互动图解都能直接用。针对题目的 AI 备课和追问需要自行连接模型。试卷、教材、图片、音视频和模型由每个家庭自备。
 
@@ -551,5 +562,3 @@ py -3 -m venv .venv
 <a href="wecom.jpg"><img src="wecom.svg" width="320" alt="张平的企业微信名片，点击查看大图"></a>
 
 Issues 和 Discussions 里的内容是公开的。请用模拟题复现问题，别上传孩子的姓名、学校、成绩、原卷、数据库备份或访问凭据。
-
-**毕竟，孩子是我们一辈子的事业。**
