@@ -11,6 +11,7 @@
 !workbench.js
 !materials.js
 !tutor_server.py
+!scores_io.py
 !review.py
 !study.py
 !workspace.py

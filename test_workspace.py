@@ -95,6 +95,63 @@ def check_climate(page):
     print("Climate playback and self-authored recall notes OK")
 
 
+def check_scores26(page, client):
+    import zipfile
+    from io import BytesIO
+    xlsx = BytesIO()
+    with zipfile.ZipFile(xlsx, 'w') as output:
+        xml = '<worksheet><sheetData><row><c r="A1"><v>2025-01-02</v></c><c r="B1" t="inlineStr"><is><t>数学</t></is></c><c r="C1"><v>85</v></c><c r="D1"><v>100</v></c></row></sheetData></worksheet>'
+        output.writestr('xl/worksheets/sheet1.xml', xml)
+    resp=client.post('/api/scores45', data={'table':'true'}, files={'file':('sample.xlsx',xlsx.getvalue())})
+    assert resp.json()['text']=='2025-01-02\t数学\t85\t100'
+    assert client.post('/api/scores45',data={'table':'true'}, files={'file':('bad.xlsx',b'bad')}).status_code==422
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((40,40),'数学 得分：86 满分：100',fontname='china-s')
+        resp=client.post('/api/scores45', files={'file':('score.pdf',doc.tobytes())})
+        assert resp.json()['rows'][0]['score']=='86',resp.text
+    page.evaluate("openPath13('dashboard')")
+    assert page.locator('#dash25 .unit46').count()==3
+    page.locator('.unit46').nth(1).click()
+    page.wait_for_function("current13==='errors'")
+    page.evaluate("openPath13('scores')")
+    page.click('#goal45')
+    page.fill('#targetBox45 [name=t0]','80')
+    page.click('#targetBox45 form button')
+    page.click('#import45')
+    page.set_input_files('#scoreFile32',{'name':'sample.xlsx', 'mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer':xlsx.getvalue()})
+    page.wait_for_function("document.querySelector('#importScore23 textarea').value.includes('数学')")
+    page.fill('#importScore23 textarea','2025-01-01,数学,70,100\n2025-01-02,数学,85,100')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#loadScore23')
+    page.wait_for_selector('#scoreList23 .item45')
+    assert page.locator('#scoreList23 .item45').count()==2
+    assert '高于目标 5 个百分点' in page.locator('#target46').inner_text()
+    assert page.locator('#insight45 svg').count()==4
+    assert 0 < page.locator('#insight45 svg').first.bounding_box()['width'] < 60
+    assert page.locator('#chart45').bounding_box()['y'] < 700
+    page.set_viewport_size(dict(width=390,height=850))
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.set_viewport_size(dict(width=1480,height=950))
+    page.click('#trail45')
+    with page.expect_download() as get:
+        page.click('#saveTrail45')
+    assert get.value.path().read_bytes().startswith(b'\x89PNG')
+    page.keyboard.press('Escape')
+    page.select_option('#year45','八年级')
+    assert page.locator('#scoreList23 .item45').count()==0
+    page.select_option('#year45','七年级')
+    assert page.locator('#scoreList23 .item45').count()==2
+    page.evaluate('()=>writes')
+    page.reload()
+    page.wait_for_function('navReady13')
+    page.evaluate("openPath13('dashboard')")
+    page.wait_for_selector('#notice45')
+    page.keyboard.press('Escape')
+    page.evaluate("openPath13('scores')")
+    assert page.locator('#scoreList23 .item45').count()==2
+    print('Study dashboard, grade separation, XLSX, scores, targets, honours and PNG recap OK')
+
+
 def exercise(page, client):
     errors = []
     page.on("pageerror", lambda err: errors.append(err.stack))
@@ -187,6 +244,8 @@ def exercise(page, client):
     check_charts(page)
     check_player(page)
     check_medals(page)
+    check_scores26(page,client)
+    assert not errors, errors
     assert not errors, errors
     print(len(keys), "routes with empty and populated profiles, lesson, progress and study tools OK")
 

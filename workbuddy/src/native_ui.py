@@ -235,8 +235,8 @@ def health(core,base):
     return base
 
 def status(core):
-    if not ROOT:return {}
     import wb_backup
+    if not ROOT:return dict(backup=wb_backup.latest(core),daily=getattr(core.app.state,"auto40","pending"))
     return dict(personal=True,shared=SHARED,backup=wb_backup.latest(core),maintenance40=True)
 
 def install(core):
@@ -246,7 +246,10 @@ def install(core):
     def nav():return FileResponse(core.ROOT/'buddy-nav.js',media_type='text/javascript')
     @core.app.get('/buddy-nav.css')
     def styles():return FileResponse(core.ROOT/'buddy-nav.css',media_type='text/css')
-    if not ROOT:return
+    if not ROOT:
+        import wb_backup
+        wb_backup.install_daily(core)
+        return
     @core.app.get('/assets40/{name}')
     def js(name:str):
         if not re.fullmatch(r'[0-9a-f]{24}\.js',name):raise HTTPException(404)

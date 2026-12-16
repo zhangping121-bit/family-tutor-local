@@ -1,16 +1,23 @@
-# 家有同桌 · WorkBuddy 专家版 1.2.1
+# 家有同桌 · WorkBuddy 专家版 1.3.6
 
-[完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Expert-1.2.1.zip) · [回到项目首页](../README.md)
+[完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Expert-1.3.6.zip) · [回到项目首页](../README.md)
 
 **家长先选题，再让助手帮忙。** 比如，把孩子原先的算法和正确答案放在一起，先问他是在哪一步算错了。等他自己改完，再请助手换几个数，出两道同类题，先把答案收起来。
 
-这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。它使用 v2.4.0 的通用工作台作为基础，和通用版 v2.5.0 分开维护。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
+这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。本次同步 v2.6.0 的学习驾驶舱与成绩管理，保留独立安装和本机授权。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
+
+## 1.3.6 更新
+
+- 「学习概览」增加今日计划、错题订正和学习覆盖。点仪表进入对应清单。
+- 在「错题复习 → 成绩管理」设各科目标、导入表格或核对截图与试卷上的候选分数。按年级看同科得分率，保存喜报和进步长图。
+- 同步道法背诵、逐句默写核对、复测单位检查、设置分组和独立资料库每日备份。升级前仍请自行备份资料。
+- [学习驾驶舱](../docs/screenshots/01-overview.png)和[成绩管理](../docs/screenshots/39-scores.png)为通用工作台示例。查看专家版的[工作台](../docs/screenshots/35-wbhome.png)、[拍题收录](../docs/screenshots/44-wbphoto.png)、[整卷核对](../docs/screenshots/36-wbcheck.png)、[变式练习](../docs/screenshots/37-wbpaper.png)和[家长报告](../docs/screenshots/38-wbreport.png)。
 
 ## 安装与连接
 
 1. 打开 WorkBuddy 并登录。在家长电脑上运行 FamilyTutorWB-Setup.exe。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。首次安装使用独立的空资料库，默认位置为 %USERPROFILE%\.family-tutor-wb。已有通用版可以继续使用，两个版本默认各自保存数据。
 
-2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.2.1.zip。此包只含专家配置和技能，需要先安装电脑程序。
+2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.6.zip。此包只含专家配置和技能，需要先安装电脑程序。
 
 3. 打开桌面「家有同桌 WorkBuddy」，点「应用中心 → WorkBuddy → 连接助手」，在「本机技能 · 家有同桌」下点「授权本页」。保持该页面打开。本机授权允许当前 Windows 账户下能运行家教命令的程序访问资料，只在可信电脑上使用。MCP 客户端需单独授权，用完点「断开」。
 
@@ -53,4 +60,4 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py verify.py src/dist/FamilyTutor --artifacts qa
 ```
 
-`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.2.1.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。
+`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.6.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。

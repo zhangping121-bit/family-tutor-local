@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 root = Path('family-tutor-wb')
 meta = '.codebuddy-plugin/plugin.json'
 manifest = json.loads((root/meta).read_text('utf-8'))
-assert manifest['version'] == '1.2.1' and len(manifest['skills']) == 12
+assert manifest['version'] == '1.3.6' and len(manifest['skills']) == 12
 files = [meta, 'README.md', 'avatars/expert.png', 'mcp.json', 'agents/family-coach.md']
 files.extend(s.removeprefix('./')+'/SKILL.md' for s in manifest['skills'])
 assert all((root/f).resolve().is_relative_to(root.resolve()) for f in files)
@@ -14,7 +14,7 @@ dist = Path('dist')
 dist.mkdir(exist_ok=True)
 app = Path('src/dist/FamilyTutor')
 assert all((app/f).is_file() for f in ('FamilyTutor.exe', 'TutorBridge.exe'))
-with ZipFile(dist/'FamilyTutorWB-Expert-1.2.1.zip','w',ZIP_DEFLATED) as expert, ZipFile('bundle.zip','w',ZIP_DEFLATED) as installer:
+with ZipFile(dist/'FamilyTutorWB-Expert-1.3.6.zip','w',ZIP_DEFLATED) as expert, ZipFile('bundle.zip','w',ZIP_DEFLATED) as installer:
     for f in files:
         expert.write(root/f, 'family-tutor-wb/'+f)
         installer.write(root/f, 'expert/'+f)

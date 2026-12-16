@@ -59,6 +59,22 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
             dims=page.frame_locator('#wbFrame').locator('body').evaluate('b=>[b.scrollHeight,b.clientHeight,b.ownerDocument.documentElement.clientHeight,b.ownerDocument.documentElement.scrollWidth,b.ownerDocument.documentElement.clientWidth]')
             assert dims[0]<=dims[2]+4 and dims[3]<=dims[4]+1,(target,dims)
             assert len(page.locator('body').inner_text())>22
+        page.goto(origin+'/coach#dashboard')
+        page.locator('#dash25 .unit46').first.wait_for()
+        assert page.locator('#dash25 .unit46').count()==3
+        page.evaluate("openPath13('scores')")
+        page.click('#import45')
+        page.fill('#importScore23 textarea','2026-11-20,数学,78,100\n2026-12-15,数学,96,120')
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.click('#loadScore23')
+        page.wait_for_selector('#scoreList23 .item45')
+        assert page.locator('#scoreList23 .item45').count()==2
+        assert '80%' in page.locator('#target46').inner_text()
+        assert page.evaluate('document.documentElement.scrollWidth<=393')
+        page.set_viewport_size({'width':1440,'height':920})
+        assert 0 < page.locator('#insight45 svg').first.bounding_box()['width'] < 60
+        page.evaluate('()=>writes')
+        print('PASS WB dashboard, scores and percentages')
         br.close()
         assert not errors,errors
         print('PASS desktop/mobile + extras, independent public account')

@@ -1,4 +1,4 @@
-# 家有同桌 Docker 版 · v2.5.0 安装与配置
+# 家有同桌 Docker 版 · v2.6.0 安装与配置
 
 家里的电脑或 NAS 只需部署一套服务。各设备用浏览器打开同一个家庭地址，输入家庭密码后访问同一份试卷和学习记录。建议先在电脑上导入一道题，再用平板打开这道题，确认两台设备用的是同一套服务。
 
@@ -6,7 +6,7 @@
 
 | 使用场景 | 怎么选 |
 | --- | --- |
-| 家里只有一台 Windows 电脑 | 直接用 [Windows x64 安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Setup-x64.exe)，无需 Docker |
+| 家里只有一台 Windows 电脑 | 直接用 [Windows x64 安装版](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe)，无需 Docker |
 | 电脑已装 Docker，想本机使用 | 按第一节安装。默认只允许本机浏览器访问 |
 | 群晖、绿联、飞牛或其他 Linux NAS | 先看第二节准备访问方式，再按第一节启动。需要 Linux AMD64 或 ARM64 引擎 |
 | 想用手机拍卷、平板复习 | 家庭域名、受设备信任的 HTTPS 证书、反向代理及摄像头授权都需要配置 |
@@ -15,7 +15,7 @@
 
 使用较新的 Docker Engine 和 Docker Compose v2，需支持 `docker compose up --wait`。Windows 或 Mac 可用已启动的 Docker Desktop，选择 Linux 容器。先执行 `docker info` 和 `docker compose version`。建议预留至少 3 GB 磁盘空间，课程资料、备份和 AI 服务另算。无需在宿主机安装 Python。
 
-1. 从 [v2.5.0 发布页](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.5.0) 下载 **FamilyTutor-Docker-2.5.0.zip**，单独解压到固定目录。保留 `compose.yaml` 和安装脚本在同一层。下文命令均在这个目录运行。
+1. 从 [v2.6.0 发布页](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0) 下载 **FamilyTutor-Docker-2.6.0.zip**，单独解压到固定目录。保留 `compose.yaml` 和安装脚本在同一层。下文命令均在这个目录运行。
 2. 默认端口为 17933。若已运行 Windows 版，先退出它，或在同目录新建纯文本 `.env` 写入 `TUTOR_PORT=17934`，此后用新端口访问。不要让两套服务同时写同一个数据库。
 3. 运行下列对应命令。脚本按 Docker 引擎的架构选镜像，本机没有该版本时从 GitHub Release 下载并验证 SHA-256，再导入 Docker。脚本不安装 Docker 本身。
 
@@ -39,8 +39,8 @@ sh install-docker.sh
 
 | `docker info --format '{{.Architecture}}'` | 镜像包 | 校验文件 |
 | --- | --- | --- |
-| `x86_64` 或 `amd64` | [FamilyTutor-linux-amd64.tar.gz](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-linux-amd64.tar.gz) | [AMD64 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-linux-amd64.sha256) |
-| `aarch64` 或 `arm64` | [FamilyTutor-linux-arm64.tar.gz](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-linux-arm64.tar.gz) | [ARM64 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-linux-arm64.sha256) |
+| `x86_64` 或 `amd64` | [FamilyTutor-linux-amd64.tar.gz](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-linux-amd64.tar.gz) | [AMD64 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-linux-amd64.sha256) |
+| `aarch64` 或 `arm64` | [FamilyTutor-linux-arm64.tar.gz](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-linux-arm64.tar.gz) | [ARM64 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-linux-arm64.sha256) |
 
 手动安装以 AMD64 为例。ARM64 将下面的 `amd64` 换成 `arm64`。Linux 用 `sha256sum -c FamilyTutor-linux-amd64.sha256`，PowerShell 用 `Get-FileHash .\FamilyTutor-linux-amd64.tar.gz` 对比校验文件。匹配后运行以下命令。
 
@@ -160,7 +160,7 @@ secrets:
 
 ## 4. 数据、备份与升级
 
-v2.5.0 运行期间每天在 `/data/备份` 保存一次数据库快照，保留最近 7 个备份日，手动备份另存。请留意卷的可用空间。要关闭自动备份，可在 Compose 目录的 `.env` 中添加 `TUTOR_AUTO_BACKUP=0` 后运行 `docker compose up -d`。删除记录后，旧备份仍可能保留该记录。换机或防范磁盘故障还需把下方的完整备份另存到其他设备。
+服务运行期间每天在 `/data/备份` 保存一次数据库快照，保留最近 7 个备份日，手动备份另存。请留意卷的可用空间。要关闭自动备份，可在 Compose 目录的 `.env` 中添加 `TUTOR_AUTO_BACKUP=0` 后运行 `docker compose up -d`。删除记录后，旧备份仍可能保留该记录。换机或防范磁盘故障还需把下方的完整备份另存到其他设备。
 
 - `family-data` 卷挂载到 `/data`，保存数据库、家庭密码、模型配置和「我的资料」。`tutor-ocr` 卷只保存可重新安装的 OCR 组件。应用以 UID 10001 运行，根文件系统只读。
 - 应用内「账号与显示」可以下载数据库备份。单独的媒体、海报、录像、外部密钥和配置文件需另行备份。
@@ -197,10 +197,10 @@ docker compose exec tutor python docker_access.py password
 
 ## 6. 从源码构建
 
-在 [v2.5.0 源码](https://github.com/zhangping121-bit/family-tutor-local/tree/v2.5.0) 根目录运行以下命令。构建上下文通过 `.dockerignore` 限定在应用运行文件内，Dockerfile 仅复制指定文件。不要把个人资料、密钥、题库、第三方课程和模型加入镜像。
+在 [v2.6.0 源码](https://github.com/zhangping121-bit/family-tutor-local/tree/v2.6.0) 根目录运行以下命令。构建上下文通过 `.dockerignore` 限定在应用运行文件内，Dockerfile 仅复制指定文件。不要把个人资料、密钥、题库、第三方课程和模型加入镜像。
 
 ```sh
-docker build -t ghcr.io/zhangping121-bit/family-tutor-local:2.5.0 .
+docker build -t ghcr.io/zhangping121-bit/family-tutor-local:2.6.0 .
 docker compose up -d --pull never --wait
 docker compose exec tutor python docker_access.py password
 ```

@@ -3,8 +3,9 @@ from pathlib import Path
 from http.client import HTTPConnection
 import time
 WEB_FILES=tuple('app/_internal/'+name for name in ('coach.html','curriculum.html','worksheet.html','buddy-nav.js','buddy-nav.css'))
+PREVIOUS=('1.3.5','1.3.4','1.3.3','1.3.2','1.3.1','1.3.0','1.2.1','1.2.0','1.1.0','1.0.0')
 def upgrade_service(base):
-    for version in ['1.2.0','1.1.0','1.0.0']:
+    for version in PREVIOUS:
         stop_previous(base,version)
 def stop_previous(base,version):
     """Only ask our own previous service on this exact port to exit normally."""
@@ -13,13 +14,13 @@ def stop_previous(base,version):
     query="""$p=Get-NetTCPConnection -LocalPort 18943 -State Listen -ErrorAction SilentlyContinue | Where-Object LocalAddress -eq '127.0.0.1';if ($p -and ((Get-Process -Id $p.OwningProcess).Path -eq $env:PREVIOUS_WB_EXE)) {Write-Output 'old'}"""
     out=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',query],env=dict(os.environ,PREVIOUS_WB_EXE=str(path)),capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW,timeout=20)
     if out.stdout.strip()!=b'old':return
-    if version=='1.2.0':
+    if version not in ('1.1.0','1.0.0'):
         # Never invalidate an already paired browser. Current releases share the same local RPC.
         check=HTTPConnection('127.0.0.1',18943,timeout=5)
         try:
             import uuid
             check.request('POST','/extras/agent',json.dumps(dict(action='poll',tab=str(uuid.uuid4()))),{'Content-Type':'application/json','Origin':'http://127.0.0.1:18943','X-Tutor':'local'})
-            if any(row.get('active') for row in json.load(check.getresponse())['items']):return
+            if any(row.get('active') for row in json.load(check.getresponse())['items']):raise RuntimeError('请先保存工作并断开旧版家有同桌，再重新运行安装程序。')
         finally:check.close()
     c=HTTPConnection('127.0.0.1',18943,timeout=4)
     try:
@@ -30,7 +31,7 @@ def stop_previous(base,version):
 def install(home,base,test=False):
  wb=home/'.workbuddy'
  name='family-tutor-wb'
- dest=base/'FamilyTutorWB'/'1.2.1'
+ dest=base/'FamilyTutorWB'/'1.3.6'
  pl=wb/'plugins'
  market=pl/'marketplaces/my-experts'
  index=market/'.codebuddy-plugin/marketplace.json'
@@ -42,24 +43,24 @@ def install(home,base,test=False):
  config=load(mcp)
  server=dict(type='stdio',command=str(dest/'app/TutorBridge.exe'),args=[],env={'TUTOR_PORT':'18943'})
  servers=config.setdefault('mcpServers',{})
- if 'family_tutor_wb' in servers and servers['family_tutor_wb'].get('command') not in [server['command'],str(base/'FamilyTutorWB/1.0.0/app/TutorBridge.exe'),str(base/'FamilyTutorWB/1.1.0/app/TutorBridge.exe'),str(base/'FamilyTutorWB/1.2.0/app/TutorBridge.exe')]:raise ValueError('同名连接器已存在，请检查配置。')
+ if 'family_tutor_wb' in servers and servers['family_tutor_wb'].get('command') not in [server['command'],*(str(base/'FamilyTutorWB'/v/'app/TutorBridge.exe') for v in PREVIOUS)]:raise ValueError('同名连接器已存在，请检查配置。')
  servers['family_tutor_wb']={**servers.get('family_tutor_wb',{}),**server}
  writes={mcp:config}
  now=datetime.datetime.now(datetime.timezone.utc)
  stamp=now.isoformat(timespec='milliseconds').replace('+00:00','Z')
- cache=pl/'cache/my-experts'/name/'1.2.1'
+ cache=pl/'cache/my-experts'/name/'1.3.6'
  if full:
   items=load(accounts[0]);cat=load(index);reg=load(registry)
   if name not in items:items.append(name)
-  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='家有同桌 · 拍题与复习',version='1.2.1'))
+  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='家有同桌 · 拍题与复习',version='1.3.6'))
   for item in cat['plugins']:
-   if item.get('name')==name:item.update(version='1.2.1',description='家有同桌 · 拍题、学科自学、组卷、复测及家长报告')
+   if item.get('name')==name:item.update(version='1.3.6',description='家有同桌 · 拍题、学科自学、组卷、复测及家长报告')
   entries=reg['plugins'].setdefault(name+'@my-experts',[])
   entry=next((v for v in entries if v.get('scope')=='user'),None)
   if entry is None:
    entry=dict(scope='user',installedAt=stamp)
    entries.append(entry)
-  entry.update(installPath=str(cache),version='1.2.1',lastUpdated=stamp)
+  entry.update(installPath=str(cache),version='1.3.6',lastUpdated=stamp)
   writes.update({index:cat,registry:reg,accounts[0]:items})
  backup=dest.parent/'backups'/now.strftime('%Y%m%d%H%M%S%f')
  backup.mkdir(parents=True)
@@ -125,7 +126,7 @@ def install(home,base,test=False):
 if __name__=='__main__' and '--self-test' in sys.argv:
  with tempfile.TemporaryDirectory() as td:
   h=Path(td);install(h,h,True)
-  assert (h/'FamilyTutorWB/1.2.1/app/TutorBridge.exe').is_file()
+  assert (h/'FamilyTutorWB/1.3.6/app/TutorBridge.exe').is_file()
   assert len(list((h/'.workbuddy/skills').glob('*/SKILL.md')))>=12
  sys.exit(0)
 if __name__=='__main__':

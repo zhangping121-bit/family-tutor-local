@@ -11,9 +11,9 @@
 <p align="center"><strong>把备课交给 AI，把时间留给孩子。</strong><br>
 —— 毕竟，孩子是我们一辈子的事业。</p>
 
-<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Setup-x64.exe">Windows 通用版</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Docker-2.5.0.zip">Docker / NAS 部署包</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Setup.exe">WorkBuddy 专家版</a></strong></p>
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe">Windows 通用版</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip">Docker / NAS 部署包</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe">WorkBuddy 专家版</a></strong></p>
 
-<p align="center"><a href="#安装与升级">安装指南</a> · <a href="#快速体验">快速体验</a> · <a href="#功能清单">功能清单</a> · <a href="docs/screenshots">38 张实机截图</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.5.0">v2.5.0 发布页</a></p>
+<p align="center"><a href="#安装与升级">安装指南</a> · <a href="#快速体验">快速体验</a> · <a href="#功能清单">功能清单</a> · <a href="docs/screenshots">44 张实机截图</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0">v2.6.0 发布页</a></p>
 
 <p align="center"><a href="#数据与隐私">数据与隐私</a> · <a href="#未来规划">未来规划</a> · <a href="#联系与反馈">联系我</a></p>
 
@@ -39,23 +39,23 @@
 
 **我把“听懂了”和“自己会做了”分开记。** 我在旁边提醒一句，他接着就能做。那我不提醒呢？现在点过提示，系统就记下我帮到了哪一步。等周末把讲解合上，点「重新独立测」，让他自己再做一遍。哪次我手快点错了，当天还能改这轮记录，孩子也不用白多做一次。
 
-**这次我又做了一个 WorkBuddy 版。** 要是有五道题都做错了，我想先弄清楚，这五道题是不是都卡在同一个地方。能一起讲的就一起讲，讲完换几个数，让他自己再试一次。省下来的时间，我宁愿坐在旁边听他把思路讲完。
+**我还做了一个 WorkBuddy 版。** 要是有五道题都做错了，我想先弄清楚，这五道题是不是都卡在同一个地方。能一起讲的就一起讲，讲完换几个数，让他自己再试一次。省下来的时间，我宁愿坐在旁边听他把思路讲完。
 
 | 家里怎么用 | 选哪个版本 |
 | --- | --- |
-| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.5.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
-| 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.5.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
-| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.2.1](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
+| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.6.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
+| 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.6.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
+| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.6](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
 
-通用版这次加了**道法背诵、逐句默写比对、数学单位核对、设置分组和每日备份**。[看这次具体改了什么](#这次更新了什么)
+**这次三个版本都加了学习驾驶舱和成绩管理。** 我想看的是，上周还得我提醒的题，这周他自己能做几道？再拿两张卷子比一比，进步在哪儿？[看新版怎么用](#这次更新了什么)
 
 > **第一次打开，资料库是空的。** 可以先粘贴一道题试用。分题、引导卡、错题复练和互动图解都能直接用。针对题目的 AI 备课和追问需要自行连接模型。试卷、教材、图片、音视频和模型由每个家庭自备。
 
-**01　学习概览**　从待复练的题开始。切换 7、14 或 30 天，点某一天，就能看那天练了什么。
+**01　学习概览**　今天的计划做了多少、以前的错题改了几道，还有多少题没碰过，点开三个仪表就能接着看。
 
-![学习概览 · 从待复练的题开始。切换 7、14 或 30 天，点某一天，就能看那天练了什么。](docs/screenshots/01-overview.png)
+![家有同桌学习驾驶舱与学习趋势](docs/screenshots/01-overview.png)
 
-*38 张实机截图中，01 至 34 来自 Windows 与 Docker 共用的 v2.5.0 工作台，35 至 38 来自 WorkBuddy 专家版 1.2.1。所有试题、讲解和学习记录均为演示数据。点击图片可看大图。*
+*44 张实机截图使用模拟试题和学习记录。01 至 34、39 至 43 展示通用工作台与 Docker 登录界面，35 至 38 和 44 展示 WorkBuddy 专家版。点击图片可看大图。*
 
 ## 开发初衷和产品理念
 
@@ -291,13 +291,14 @@
 
 **第一次用，拿孩子今晚卡住的那道题试试。** 打开「试卷与试题 → 导入试题」，粘贴题干和参考答案，保存后点「讲这道题」。点「先问」，听听他打算从哪一步开始。没有现成的卷子，也可以用[这道例题](#快速体验)。
 
-**v2.5.0 通用版**　[全局看板](#全局看板) · [试卷与试题](#试卷与试题) · [错题复习](#错题复习) · [学科资料](#学科资料) · [应用中心](#应用中心) · [系统设置](#系统设置) · [WorkBuddy 专家版](#workbuddy-专家版)
+**v2.6.0 通用版**　[全局看板](#全局看板) · [试卷与试题](#试卷与试题) · [错题复习](#错题复习) · [成绩管理](#成绩管理) · [学科资料](#学科资料) · [应用中心](#应用中心) · [系统设置](#系统设置) · [WorkBuddy 专家版](#workbuddy-专家版)
 
 通用版有 **6 个栏目、23 项学科工具、20 个互动图解**。下方的功能链接可以打开实机截图。在软件里点「系统设置 → 功能清单」，就能查看自家导入了多少份卷子、多少道题，直接进入各个功能。
 
 ### 全局看板
 
 - **今晚先做什么**　[学习概览](docs/screenshots/01-overview.png)把「今日看过」和「已标结果」分开统计。打开讲题页就会记入试卷进度，同一题反复看只算一道。点日期看当天练了什么，再从「学习待办」挑一道复练。
+- **学习驾驶舱**　「今日计划」只看当天的任务。「错题订正」和「学习覆盖」看累计记录。接触过、订正过、独立答对，分开看。
 - **自己出一份练习**　在「今日学习 → 练习与订正 → 选题组卷」选学科、范围、题量和用时。常用课程和网站可以存进「学习链接」。
 
 ### 试卷与试题
@@ -312,7 +313,15 @@
 - **记下卡在哪儿**　在讲题页点「工具 → [记错因](docs/screenshots/12-error-details.png)」，记下原答、错因、扣分和下次复习日期。也可以直接「收录错题」，再到[错题本](docs/screenshots/13-error-book.png)按学科、学期或考试类型筛选，连续复测。
 - **把复习排到日历上**　[复习计划](docs/screenshots/14-weekly-plan.png)列出本周到期的题。「备课与计划」可以把任务加入学习日历，给孩子下载练习单，给自己留一份带答案的备课单。
 - **过几天再问一遍**　「知识地图」按知识点和掌握情况找题。[记忆训练](docs/screenshots/15-recall.png)能自建回忆卡、合上材料复述，隔天再测。要保留训练记录，先在「记录与隐私」选择本机留档。
-- **看孩子哪里有进步**　「学习记录」和「学习复盘」能回看练过的题。「各科成绩」可登记分数。[学情报告](docs/screenshots/16-report.png)可分科查看复述、独立检测和复测结果，支持下载。
+- **看孩子哪里有进步**　「学习记录」和「学习复盘」能回看练过的题。[学情报告](docs/screenshots/16-report.png)可分科查看复述、独立检测和复测结果，支持下载。
+
+### 成绩管理
+
+从「错题复习 → 成绩管理」进入。年级筛选从一年级到高三，学科可选数学、语文、英语等 11 科。这里的年级用来分开记成绩，内置学习工具仍以七年级为主。
+
+- **设目标**　按年级和学科填写目标分与满分。修改目标从下次录入生效，历史记录保留当时的目标。
+- **记成绩**　可以手填、粘贴表格，或按模板导入 Excel（.xlsx）、CSV、TSV。也可以从成绩截图、试卷照片或 PDF 首页提取分数，先核对再保存。图片和扫描件需要配置 OCR。
+- **看变化**　按学科和时间筛选，查看同科得分率、最近三次平均和目标差距。可以导出 CSV，给孩子做一张[喜报](docs/screenshots/42-honours.png)，或保存[阶段回顾长图](docs/screenshots/43-trail.png)。
 
 ### 学科资料
 
@@ -347,6 +356,37 @@
 
 ### 这次更新了什么
 
+**39　两张卷子满分不一样，怎么比？**
+
+打个比方，上次数学考了 78 分，这次考了 96 分。我一看，涨了 18 分。再看看卷子，上回满分 100，这回满分 120。换成得分率，才看明白，**从 78% 到了 80%，进步了 2 个百分点。**
+
+卷子难易还有区别。坐到儿子旁边，我更想问他一句，“上回哪道题你得等我提醒，这回自己就做出来了？”把那道题找出来，让他给我讲一遍。
+
+![数学三次得分率和各科目标仪表](docs/screenshots/39-scores.png)
+
+<details>
+<summary>40 至 43　从约定一个目标，到给孩子做一张喜报</summary>
+
+**40　先商量一个小目标。** 每科都可以单独填目标分和满分。
+
+![按年级设置各科目标](docs/screenshots/40-goals.png)
+
+**41　把以前的成绩放进来。** 用日期、学科、得分、满分四列就够了。表格里不用放孩子姓名、学校和排名。
+
+![粘贴表格或选择 Excel 文件](docs/screenshots/41-table.png)
+
+**42　进步了，就大大方方表扬他。** 同科有进步、达到目标或拿到满分，可以打开喜报，制作海报。
+
+![数学达到目标，得分率提高两个百分点](docs/screenshots/42-honours.png)
+
+**43　盘点来时路。** 选好年级、学科和时间，保存一张长图。图里有考试日期和得分率，留在家里看就好。
+
+![三门学科六次成绩的阶段回顾](docs/screenshots/43-trail.png)
+
+</details>
+
+### 背诵与复测
+
 **31　先把原文遮起来。** 背得顺不顺，默写一次就知道了。比如这句漏了“自己的”，系统会把这三个字标出来。道法笔记、语文和英语自备课文都能这样练。
 
 ![逐句核对自备笔记中漏写的词](docs/screenshots/31-dictation.png)
@@ -374,9 +414,9 @@
 
 **我想试的是，把“再出几道题”说得更具体一点。** 比如“选刚才算错的那道减法，换几个数，出五道题，先别给答案”。孩子做完，咱俩再一块儿核对。
 
-[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutorWB-Expert-1.2.1.zip)
+[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Expert-1.3.6.zip)
 
-这是单独安装的 Windows x64 版本，沿用 v2.4.0 的基础工作台，独立更新。默认使用自己的空资料库。**通用版和 Docker 版不含这个专家，两个版本的学习记录默认各自保存。** WorkBuddy 对话可能经过云端，也可能消耗额度，发题前请先遮掉孩子的个人信息。
+**专家版 1.3.6** 同步了 v2.6.0 的学习驾驶舱、成绩管理、道法背诵、逐句默写核对和数学单位检查。它是单独安装的 Windows x64 程序，默认使用独立的空资料库。Windows 通用版和 Docker 版不含 WorkBuddy 专家。 WorkBuddy 对话可能经过云端，也可能消耗额度，发题前请先遮掉孩子的个人信息。
 
 | 家里要做的事 | WorkBuddy 版可以怎么用 |
 | --- | --- |
@@ -390,7 +430,7 @@
 ![WorkBuddy 学习首页与待复习题目](docs/screenshots/35-wbhome.png)
 
 <details>
-<summary>36 至 38　从一份作业到一张新练习卷，再到周末复盘</summary>
+<summary>36 至 38、44　整卷核对、变式练习、家长报告和拍题收录</summary>
 
 **36　整卷核对**　粘贴孩子的原答，单独处理待核的题。
 
@@ -403,6 +443,10 @@
 **38　家长报告**　按时间段看哪些题还值得再讲一遍。
 
 ![最近七天的家庭学习报告](docs/screenshots/38-wbreport.png)
+
+**44　拍题收录**　先在电脑上核对题目、孩子原答和参考答案，再决定要不要保存。
+
+![WorkBuddy 拍题与人工核对入口](docs/screenshots/44-wbphoto.png)
 
 </details>
 
@@ -419,7 +463,7 @@
 
 ### Windows 安装版
 
-[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
+[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
 
 1. 下载并运行安装程序。默认安装在当前用户目录，不需要另装 Python 或 Docker。
 2. 在开始菜单打开「AI家教（开源版）」，浏览器会打开 [本机工作台](http://127.0.0.1:17933/)。按下方[快速体验](#快速体验)试一道题。
@@ -440,9 +484,9 @@ Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256
 
 ### Docker 家庭部署版
 
-[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/FamilyTutor-Docker-2.5.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.5.0)
+[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0)
 
-v2.5.0 提供 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.5.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
+v2.6.0 提供 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
 
 ```sh
 docker compose up -d --wait

@@ -2851,6 +2851,155 @@ body dialog.studio37 small[role=status]:not(:empty){display:block;padding:10px;t
  #settingsPicker43 select{font-size:15px;line-height:1.25;color:var(--deep);font-weight:600;border:1px solid var(--rule);border-radius:6px;background:white;min-width:0;height:35px;flex:1;padding:2px 9px}
 }
 </style>
+<style id="score-ui45">
+#insight45{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+#insight45>div{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #dce5f1;padding:15px 19px;border-radius:13px;color:#546983;font-size:14px}
+#insight45 b{display:block;color:#142941;font:700 24px/1.3 system-ui}
+#insight45 svg{flex:none;width:43px;height:43px;padding:10px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;box-sizing:border-box;background:#eaf1ff;color:#235ad6;border-radius:12px}
+#insight45>div:nth-child(2) svg{background:#e1f7f1;color:#087966}
+#insight45>div:nth-child(3) svg{background:#f1eeff;color:#6857cc}
+#insight45>div:nth-child(4) svg{background:#fff2d7;color:#a8590c}
+#grades45 #trail45{background:#153761;color:#fff;border:none}
+body:has(#app13) dialog#trip45{width:min(730px,96vw);max-width:96vw}
+#trip45 canvas{display:block;width:100%;height:auto;border-radius:10px}
+#trip45 p,.next45{font-size:14px;line-height:1.55;color:#3f5c73}
+#grades45 #scoreMsg23:not(:empty){color:#076658;font-size:14px}
+@media(max-width:920px){#insight45{grid-template-columns:1fr 1fr;gap:7px}#insight45>div{gap:9px;padding:11px 9px;font-size:13px}#insight45 b{font-size:20px}#insight45 svg{width:33px;height:33px;padding:6px}}
+#insight45 .metric46 small{display:block;line-height:1.4;margin-top:3px}
+#insight45 .metric46{min-width:0}
+#root{--pad46:20px;--space46:16px;--wash46:color-mix(in srgb,var(--brand) 6%,white)}
+@media(max-width:1150px){#insight45>div{padding:12px 10px;gap:8px}}
+@media(max-width:760px){#root{--space46:10px;--pad46:12px}}
+@media(max-width:480px){#insight45 svg{display:none}#grades45 .tools11>.row{flex-wrap:wrap}}
+
+#grades45{max-width:1280px;margin:auto}
+#grades45 h1{font-size:26px}
+#grades45 h2,.gradeDlg45 h2{font-size:17px;line-height:1.5;margin:0}
+#grades45 small{font-size:13px;color:#5b6c84;font-weight:400}
+#grades45 .tools11,.head45,.graphs45,.stats45,.item45,.tar45,.row45{display:flex;align-items:center;gap:12px}
+#grades45 .tools11,.head45{justify-content:space-between;flex-wrap:wrap}
+#grades45 .tools11{margin-bottom:14px}
+.graphs45{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;margin-bottom:16px}
+#grades45 section{background:#fff;border:1px solid #dfe7f2;border-radius:14px;padding:20px;min-width:0}
+.blank45{min-height:130px;display:grid;place-items:center;color:#62718b;font-size:14px}
+#chart45 .stats45{margin:18px 0 6px;gap:8%;color:#617185;font-size:13px}
+.stats45 b{display:block;font-variant-numeric:tabular-nums;color:#142843;font-size:clamp(18px,2vw,25px);line-height:1.6}
+.stats45 span:first-child b{color:#235bd9}
+#chart45 .trend45{display:block;width:100%;height:auto;max-height:230px;fill:#536784;font:13px system-ui}
+#bars45{margin-top:12px}
+#grades45 #bars45 button{display:grid;grid-template-columns:auto minmax(0,1fr) 68px;width:100%;align-items:center;gap:12px;background:white;color:#233757;border:none;text-align:right;padding:8px;font-size:14px}
+#grades45 #bars45 button:hover,#grades45 #bars45 button[aria-pressed=true]{background:#f1f6ff}
+#bars45 i,#bars45 u{display:block;height:9px;background:#e9eff9;border-radius:4px}
+#bars45 u{background:#7198f5}
+#bars45 [aria-pressed=true] u{background:#285be3}
+.item45{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;border-top:1px solid #e5ebf4;padding:14px 0;font-size:15px}
+.item45 small{display:block}
+#grades45 button.win45,#dash25 button#home45{color:#a12e18;background:#fff4e7;border:1px solid #fad8aa;font-size:14px;white-space:normal}
+#dash25 button#home45{margin:0 0 4px 10px;padding:3px 12px;border-radius:16px;vertical-align:middle}
+#dash25 .title25 h1:has(+ #home45){display:inline-block}
+#scoreMsg23:empty{margin:12px}
+#scoreList23{margin-top:12px}
+dialog.gradeDlg45{box-sizing:border-box;width:min(610px,96vw);max-width:96vw;max-height:90dvh;color:#162947;background:#fff;border:1px solid #dee6f1;border-radius:16px;padding:22px}
+dialog.gradeDlg45::backdrop,#notice45::backdrop{background:#0c1c38a3}
+.gradeDlg45 input,.gradeDlg45 select,.gradeDlg45 textarea{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:4px}
+.gradeDlg45 input[type=checkbox]{display:inline;width:auto}
+.gradeDlg45 form{margin:16px 0 0}
+.gradeDlg45 .row45{display:grid;grid-template-columns:1.6fr 1.1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:16px}
+.gradeDlg45 .row45 label{min-width:0;display:block;font-size:14px}
+.gradeDlg45 .tar45{display:grid;grid-template-columns:48px 1fr auto 1fr;margin:8px 0}
+.gradeDlg45 .drop45{display:block;padding:26px 16px;border:1px dashed #779bea;background:#f5f8ff;text-align:center;cursor:pointer;color:#284ea8;margin:18px 0;border-radius:12px}
+.gradeDlg45 [role=status]{color:#a74314}
+#notice45{padding:0;border:0;border-radius:22px;max-width:94vw;width:466px;max-height:94dvh;overflow:auto;background:#fff9eb;box-shadow:0 20px 74px #3d0a1045;color:#762611}
+#notice45[open]{animation:open45 .36s cubic-bezier(.22,.85,.36,1)}
+#notice45 .cup45{display:block;width:100%;height:auto}
+#notice45 .close45{position:absolute;top:13px;right:13px;padding:0;min-height:32px;height:32px;width:32px;border:1px solid #ffedc47a;background:#7e131f7a;color:#fff;font:22px/1 system-ui;border-radius:50%;z-index:2}
+#notice45 .paper45{text-align:center;padding:0 6% 6%;line-height:1.45}
+#notice45 h2{display:flex;align-items:center;justify-content:center;gap:15px;margin:0;color:#ab2116;font:bold clamp(30px,7vw,40px)/1.2 "STZhongsong","SimSun",serif;letter-spacing:.1em}
+#notice45 h2:before,#notice45 h2:after{content:"";width:45px;height:4px;border-block:1px solid #d99535;transform:skew(-38deg)}
+#notice45 .cheer45{font-size:15px;color:#92512c;margin:7px 0 20px}
+.list45{border-block:1px solid #ebd1a7}
+#notice45 .gain45{padding:16px 0}
+.gain45 strong{color:#7b3617;font-size:16px;font-weight:650}
+#notice45 .gain45 small{display:block;color:#8e593c;font-size:13px}
+#notice45 .number45{font:bold clamp(40px,8vw,56px)/1.15 system-ui;color:#c42917;font-variant-numeric:tabular-nums}
+#notice45 .number45 span{font-size:17px;margin-left:5px}
+#notice45 .many45 .gain45{display:grid;grid-template-columns:1fr auto auto;text-align:left;align-items:center;gap:8px}
+.many45 .gain45+.gain45{border-top:1px solid #efdfc1}
+#notice45 .many45 .number45{font-size:24px;text-align:right}
+#notice45 .many45 .number45 span{font-size:13px;display:block}
+#notice45 .many45 button{font-size:13px;color:#a02f12;background:none;border:none;padding:6px}
+#notice45 .actions45{display:flex;gap:12px;margin-top:21px}
+#notice45 .actions45 button{flex:1;color:#a72b14;background:transparent;border:1px solid #ddaa77;padding:11px;border-radius:10px;font-size:16px}
+#notice45 .actions45 .take45{background:linear-gradient(#e24621,#bf2516);color:#fff9e5;border-color:#c12919;box-shadow:0 5px 10px #ad2a121c}
+#notice45 button:hover{filter:brightness(.94)}
+#notice45 button:focus-visible{outline:3px solid #2861d5;outline-offset:2px}
+@keyframes open45{from{transform:translateY(16px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#notice45[open]{animation:none}}
+@media(max-width:820px){.graphs45{grid-template-columns:minmax(0,1fr)}.item45{grid-template-columns:1fr 1fr}.item45 .row{justify-content:flex-end}#grades45 section{padding:14px}#grades45 .head45{gap:6px}.gradeDlg45 .row45{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}.row45 label:nth-child(3){grid-column:1}.gradeDlg45 .row45 button{grid-row:1;grid-column:3;padding:5px}.gradeDlg45{font-size:14px}#notice45 .many45 strong{font-size:14px}#notice45 .many45 small{font-size:12px}}
+@media(max-height:540px){#notice45 .cup45{max-height:110px;background:#ab141e}#notice45 .cheer45{margin:4px 0}#notice45 .gain45{padding:8px 0}}
+.start45{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0;padding:14px 18px;background:#fff;border-left:3px solid #245ce4}
+.start45 small{display:block;color:#536684;margin-top:4px}
+#scoreForm23 input,#scoreForm23 select{min-width:0}
+.foot14{flex-wrap:wrap}
+.filter14{display:flex;flex-wrap:wrap}
+
+/* Learning cockpit — labels and counts remain readable without colour. */
+@media screen {
+ html body:has(#app13) #root #dash25 .cockpit46{
+  background:white;border:1px solid var(--rule);border-radius:var(--box);box-shadow:var(--shadow35);
+  margin:0 0 var(--space46);padding:16px var(--pad46);container-type:inline-size
+ }
+ html body:has(#app13) #root #dash25 .cockpit46 header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 14px;margin:0 0 12px;background:none;position:static;color:inherit;padding:0;min-height:0;border:0;box-shadow:none
+ }
+ html body:has(#app13) #root #dash25 #cockpitTitle46{
+  display:flex;align-items:center;gap:9px;font-size:var(--topic);margin:0;color:var(--title);font-weight:650
+ }
+ #root #dash25 .dials46{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ html body:has(#app13) #root #dash25 .dials46 .unit46,#root #grades45 .scoreDial46{
+  display:flex;align-items:center;justify-content:flex-start;gap:clamp(10px,1.6cqi,22px);
+  text-align:left;padding:5px clamp(12px,2cqi,30px);border:0;border-radius:0;
+  background:transparent;min-width:0;width:100%;max-width:100%;margin:0;white-space:normal;
+  font:400 var(--ui)/1.5 var(--font15);color:var(--title);box-shadow:none
+ }
+ html body:has(#app13) #root #dash25 .dials46 .unit46+.unit46{border-inline-start:1px solid var(--rule)}
+ html body:has(#app13) #root #dash25 .dials46 .unit46:is(:hover,:focus-visible){background:var(--wash46);border-radius:var(--round)}
+ #root #grades45 .scoreDial46{margin:14px 0 10px;background:var(--wash46);border-radius:var(--round);padding:14px;gap:16px}
+ #root :is(.cockpit46,.scoreDial46) .dial46{position:relative;display:block;flex:0 0 auto;width:clamp(94px,10cqi,120px);color:var(--brand)}
+ #root .cockpit46 .unit46:nth-child(2) .dial46{color:#078b7c}
+ #root .cockpit46 .unit46:nth-child(3) .dial46{color:#7b60ca}
+ #root .dial46 svg{display:block;width:100%;height:auto;overflow:visible}
+ #root .dial46 .track46{stroke:color-mix(in srgb,currentColor 13%,#f7f9fc)}
+ #root .dial46 .target46{stroke:#d48710;stroke-width:3;stroke-linecap:round}
+ html body:has(#app13) #root :is(#dash25,#grades45) .dial46 b{
+  position:absolute;bottom:5%;left:0;width:100%;text-align:center;font:700 clamp(16px,1.55cqi,19px)/1.2 var(--font15);
+  color:var(--title);font-variant-numeric:tabular-nums;letter-spacing:-.025em
+ }
+ #root :is(.cockpit46,.scoreDial46) .detail46{display:flex;flex-direction:column;gap:4px;min-width:0}
+ #root :is(.cockpit46,.scoreDial46) .detail46 strong{font-size:var(--base35);font-weight:600;color:var(--title)}
+ html body:has(#app13) #root :is(#dash25 .cockpit46,.scoreDial46) small{font-size:var(--aux);line-height:1.5;color:var(--soft);font-weight:400}
+ #root .cockpit46 .arrow46{margin-left:auto;color:var(--soft);font-size:20px}
+ #root .scoreDial46 i{display:inline-block;width:3px;height:.86em;background:#d48710;margin-right:6px;border-radius:3px;vertical-align:-.05em}
+ @container (max-width:810px){
+  html body:has(#app13) #root #dash25 .dials46 .unit46{flex-direction:column;gap:5px;padding:4px 6px;text-align:center}
+  #root .cockpit46 .arrow46{display:none}
+  #root .cockpit46 .detail46{gap:1px}
+ }
+ @container (max-width:490px){
+  #root .cockpit46 .dial46{width:min(26cqi,90px)}
+  html body:has(#app13) #root #dash25 .cockpit46 .detail46 strong{font-size:14px}
+  html body:has(#app13) #root #dash25 .cockpit46 .detail46 small{font-size:12px;text-wrap:balance}
+  html body:has(#app13) #root #dash25 .cockpit46 .dial46 b{font-size:clamp(12px,4.2cqi,15px)}
+  html body:has(#app13) #root #dash25 .cockpit46 header small{font-size:12px}
+ }
+ @media(max-width:420px){
+  html body:has(#app13) #root #calendar26 .month26 button.extra26{font-size:11px;padding-inline:0;white-space:nowrap;letter-spacing:-.3px}
+  #root #grades45 .scoreDial46{padding:10px;gap:10px}
+  #root #grades45 .scoreDial46 .dial46{width:86px}
+ }
+}
+
+</style>
 <body><header id="app13">
 <aside id=rail13>
 <button type=button id=brand13 onclick="openPath13('dashboard')" aria-label="家有同桌首页"><svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M3 10q9 0 13 5v17Q10 27 3 27Z" fill="#d6f5e8"/><path d="M33 10q-9 0-13 5v17q5-5 13-5Z" fill="#6dd9bb"/><circle cx="18" cy="6" r="4" fill="#ffbe69"/></svg><span style="display:grid;text-align:left;line-height:1.25">家有同桌<small style="font-size:11px;font-weight:500">AI 家庭教育辅导系统</small></span></button>

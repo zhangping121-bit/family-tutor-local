@@ -101,7 +101,7 @@ const matches = (x, f) => [true, !stat(x).done, stat(x).done, stat(x).wrong][f],
 function sharedEditor38() {
   if (!book.items.length) return ''
   const options = book.items.map((x) => `<option value="${Number(x.n)}">第 ${Number(x.n)} 题</option>`).join('')
-  return `<details class="sharedEditor38" ontoggle="if(this.open)readShared38(this.lastElementChild)"><summary>设置共用材料</summary>
+  return `<details class="sharedEditor38"><summary onclick="if(!this.parentElement.open)readShared38(this.nextElementSibling)">设置共用材料</summary>
     <form class="row" id="sharedEditor38" onsubmit="saveShared38(event)">
     <label>从 <select name="first" onchange="readShared38(this.form)">${options}</select></label>
     <label>到 <select name="last">${options}</select></label>
@@ -1606,7 +1606,7 @@ function inputsMeta(i, o) {
     ? meta(o)
     : {
         subject: activeSubject,
-        grade: filters.grade || '七年级',
+        grade: filters.grade || (grades.includes(profileGrade45()) ? profileGrade45() : '七年级'),
         term: filters.term || '上学期',
         kind: filters.kind || '周测',
         week: filters.week,
@@ -1894,6 +1894,46 @@ window.addEventListener('hashchange', () => {
 })
 // Keep the last confirmed result visible until SQLite acknowledges this attempt.
 // The same request id can be retried after the response was lost.
+// Compare only an unambiguous scalar. Leave free explanations to the adult.
+function mathCheck43(input,expected,question=''){
+ const clean=s=>String(s??'').normalize('NFKC').replace(/[−﹣]/g,'-').replace(/(cm|mm|dm|km|m)\^2/gi,'$12').replace(/(\d),(?=\d{3}(?:,|\D|$))/g,'$1').trim()
+ const units={
+  '°':['angle',1],'度':['angle',1],'°c':['temperature',1],'摄氏度':['temperature',1],
+  'mm':['length',1],'毫米':['length',1],'cm':['length',10],'厘米':['length',10],
+  'dm':['length',100],'分米':['length',100],'m':['length',1000],'米':['length',1000],
+  'km':['length',1000000],'千米':['length',1000000],'公里':['length',1000000],
+  '秒':['time',1],'s':['time',1],'分钟':['time',60],'分':['time',60],'小时':['time',3600],
+  '平方毫米':['area',1],'mm2':['area',1],'平方分米':['area',10000],'dm2':['area',10000],'平方千米':['area',1000000000000],'km2':['area',1000000000000],
+  '平方厘米':['area',100],'cm2':['area',100],'平方米':['area',1000000],'m2':['area',1000000],
+  '千克':['mass',1000],'kg':['mass',1000],'克':['mass',1],'g':['mass',1],
+  '元':['money',1],'升':['volume',1000],'毫升':['volume',1],'l':['volume',1000],'ml':['volume',1],'%':['percent',1]
+ }
+ function scalar(s,reference){
+  let text=clean(s).toLowerCase().replace(/^(?:答案|结果|答)?\s*(?:是|为|:)?\s*/,'')
+  // A worked solution can start with an equation. Only accept a pure scalar before punctuation.
+  if(reference)text=text.split(/[。!?,，；;\n]/)[0].trim()
+  else text=text.replace(/^(?:∠?[a-z]{1,5}|夹角|角度|长度)\s*(?:=|是|为)\s*/,'').split(/[。!?,，；;\n]/)[0].trim()
+  const m=text.match(/^([+-]?(?:\d{1,32}(?:\.\d{1,18})?|\.\d{1,18}))(?:\s*\/\s*(\d{1,28}))?\s*([a-z°%\u4e00-\u9fa5]{0,5}2?)\.?$/)
+  if(!m||m[3]&&!Object.hasOwn(units,m[3]))return null
+  const [a,b='']=m[1].split('.')
+  const u=units[m[3]]
+  return {num:BigInt((a||'0')+b),den:10n**BigInt(b.length)*BigInt(m[2]||1),unit:u}
+ }
+ const a=scalar(input,false),b=scalar(expected,true)
+ if(!a||!b||!b.den)return ''
+ if(!a.den)return '分母不能为零。请点「再练一次」，重新核对计算。'
+ if(!b.unit&&a.unit){
+  const tail=clean(question).match(/(多少度|几度|多少米|多少厘米|多少千米|多少毫米|多少平方米|多少平方厘米)[?？。]?\s*$/)
+  if(tail)b.unit=units[tail[1].replace(/多少|几/,'')]
+ }
+ const both=a.unit&&b.unit
+ if(both&&a.unit[0]!==b.unit[0]){
+   return (b.unit[0]==='angle'?'这道题求角度，请用“°”或“度”。':'作答单位与题目要求不符。')+'请点「再练一次」重新作答。'
+ }
+ const factor=x=>BigInt(both?x.unit[1]:1)
+ return a.num*factor(a)*b.den===b.num*factor(b)*a.den?'':'答案中的数值和参考答案不同。请核对换算和计算，点「再练一次」重新作答。'
+}
+
 const grading38 = (() => {
   const inflight = new Map(),
     fallback = new Map()
@@ -3383,7 +3423,7 @@ const areas13 = [
       ['plan', '复习计划', 'reviewPage13', () => review11()],
       ['records', '学习记录', 'log23', () => log23.show()],
       ['review', '学习复盘', 'reviewPage23', () => review23.show()],
-      ['scores', '各科成绩', 'scoresPage23', () => report23.show()],
+      ['scores', '成绩管理', 'scoresPage23', () => report23.show()],
     ],
   ],
   [
@@ -3430,6 +3470,17 @@ const areas13 = [
     ],
   ],
 ]
+const groups43=[
+ ['家庭与学习',['settings','lessonSettings','memory']],
+ ['日程与成长',['calendar','board','wishes']],
+ ['服务与设备',['modelSettings','agents','hardware','checkSettings']],
+ ['关于系统',['status','updates']]
+]
+{
+ const order=groups43.flatMap(([,keys])=>keys)
+ const list=areas13.find(([, , ,items])=>items[0][0]==='settings')[3]
+ list.sort(([a],[b])=>order.indexOf(a)-order.indexOf(b))
+}
 const material14 = buildMaterials()
 const guide14 = [
   'guide',
@@ -5282,7 +5333,7 @@ const medals37 = (() => {
       theme: row ? 1 : 0,
       lines: ['一步一步，走到今天', ...phrases.slice(1)],
       meta: (show) =>
-        row
+        r.award45 ? { ...r.award45, tag: 'PROGRESS', info: show ? r.award45.info : '记录这一次的突破' } : row
           ? {
               title: row.subject + (delta.same ? '成绩进步' : '得分率提升'),
               tag: 'PROGRESS',
@@ -5559,7 +5610,7 @@ const review23 = (() => {
       })
     ui11(
       'reviewPage23',
-      `<div class="tools11"><h1>学习复盘</h1>${['周', '月', '学期'].map((n) => `<button class="${period === n ? 'green' : ''}" data-review="${n}">${n}复盘</button>`).join('')}<button onclick="openPath13('scores')">各科成绩</button><button onclick="openPath13('records')">学习记录</button></div>
+      `<div class="tools11"><h1>学习复盘</h1>${['周', '月', '学期'].map((n) => `<button class="${period === n ? 'green' : ''}" data-review="${n}">${n}复盘</button>`).join('')}<button onclick="openPath13('scores')">成绩管理</button><button onclick="openPath13('records')">学习记录</button></div>
    <section class="book23"><div class="row"><button id="prior23">上一${period}</button><button id="this23">本${period}</button><button id="next23" ${offset >= 0 ? 'disabled' : ''}>下一${period}</button></div>
    <form class="row" id="span23"><input type="date" required aria-label="开始日期" value="${a}"> 至 <input type="date" required aria-label="结束日期" value="${b}"><button>按日期复盘</button></form>
    ${design35.review(seen.size, ok, need.length)}<div class="days23"><b>打卡 ${days} 天</b><b>学习 ${seen.size} 题</b><b>独立答对 ${ok} 题</b><b>需复讲 ${need.length} 题</b><b>证据星变化 ${pts > 0 ? '+' : ''}${pts}</b></div>
@@ -6375,15 +6426,48 @@ const custom23 = (() => {
 })()
 
 ids11.scores23 = 'd2a2b82438fc85fd67a4400531489f69b75ba74e08626741a4c6dadf415d7494'
+const scoreGrades45=['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三']
+const schoolSubjects45=()=>[...subjects,'物理','化学','政治']
+function profileGrade45(){
+ const grade=get11('pupil27').record?.grade
+ return scoreGrades45.includes(grade)?grade:({'初一':'七年级','初二':'八年级','初三':'九年级','高一年级':'高一','高二年级':'高二','高三年级':'高三'})[grade]||'七年级'
+}
+function gradeOptions45(value,any=''){
+ return (any?'<option value="">'+any+'</option>':'')+scoreGrades45.map((v,i)=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+v+(i>=6&&i<=8?'（初'+['一','二','三'][i-6]+'）':'')+'</option>').join('')
+}
+function pages45(host,total,page,size,handler){
+ const max=Math.ceil(total/size)
+ if(max<=1)return
+ const nav=document.createElement('nav')
+ nav.className='paging45'
+ nav.innerHTML='<button type="button" '+(page?'':'disabled')+'>上一页</button><span>第 '+(page+1)+' / '+max+' 页 · 共 '+total+' 条</span><button type="button" '+(page+1===max?'disabled':'')+'>下一页</button>'
+ nav.firstChild.onclick=()=>handler(page-1)
+ nav.lastChild.onclick=()=>handler(page+1)
+ host.append(nav)
+}
+
+ids11.targets45='677f7c0e0b5adfd17d5a6cf664e4bcd490192f4f221e648bd633553be9ba07aa'
 const report23 = (() => {
   const fmt = (d) =>
     [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
   const round = (n) => Number(n.toFixed(2))
-  const records = () =>
-    Object.entries(get11('scores23'))
-      .filter(([, x]) => x)
-      .map(([key, x]) => ({ ...x, key }))
-      .sort((a, b) => b.date.localeCompare(a.date) || a.subject.localeCompare(b.subject))
+  let year45=''
+  const choose45=()=>year45||profileGrade45()
+ let memo45=null
+ const prev45=new WeakMap()
+ function records(level=choose45()){
+   const source=get11('scores23')
+   if(memo45?.source===source&&memo45.level===level)return memo45.list
+   const list=Object.entries(source).filter(([,x])=>x&&(x.grade45||'七年级')===level).map(([key,x])=>({...x,key})).sort((a,b)=>b.date.localeCompare(a.date)||a.subject.localeCompare(b.subject))
+   const before=new Map(),last=new Map()
+   for(let i=list.length-1;i>=0;i--){
+     const row=list[i]
+     before.set(row.key,last.get(row.subject));last.set(row.subject,row)
+   }
+   prev45.set(list,before)
+   memo45={source,level,list}
+   return list
+ }
   function compare(row, list = records()) {
     const prev = list.find((x) => x.subject === row.subject && x.date < row.date)
     if (!prev) return null
@@ -6490,8 +6574,8 @@ const report23 = (() => {
       const validDate =
         /^\d{4}-\d{2}-\d{2}$/.test(date) && fmt(new Date(date + 'T12:00:00')) === date && date <= fmt(new Date())
       const validNums = [score, max].every((x) => /^\d{1,5}(\.\d{1,2})?$/.test(x)) && +max > 0 && +score <= +max
-      const key = date + '-' + subject
-      if (cells.length !== 4 || !validDate || !validNums || !subjects.includes(subject) || keys.has(key))
+      const key = date + '-' + subject + (choose45()==='七年级'?'':'-'+choose45())
+      if (cells.length !== 4 || !validDate || !validNums || !schoolSubjects45().includes(subject) || keys.has(key))
         throw Error('第 ' + (i + 1) + ' 行请检查日期、学科和成绩，得分须在 0 和满分之间。同日同科只能填一次。')
       keys.add(key)
       out.push({ key, date, subject, score: +score, max: +max })
@@ -6499,114 +6583,507 @@ const report23 = (() => {
     if (!out.length) throw Error('还没有可以导入的成绩。')
     return out
   }
-  let filter = ''
-  function show() {
-    const list = records(),
-      today = fmt(new Date())
-    ui11(
-      'scoresPage23',
-      `<div class="tools11"><h1>各科成绩</h1><button onclick="openPath13('review')">学习复盘</button></div>
-   <section class="book23"><h2>记录一次考试</h2>
-   <form class="row" id="scoreForm23"><label>考试日期 <input type="date" name="date" required max="${today}" value="${today}"></label>
-   <label>学科 <select name="subject">${optionsSubjects(filter || subjects[0])}</select></label>
-   <label>得分 <input type="number" required min="0" step=".01" name="score" placeholder="得分"></label><label>满分 <input type="number" required name="max" min=".01" step=".01" value="100"></label><button class="green">保存成绩</button></form>
-   <details id="importScore23"><summary>批量导入成绩</summary><p>按日期、学科、得分、满分四列，从表格复制粘贴或选择 UTF-8 CSV 文件。</p><label for="scoreFile32">选择成绩文件（CSV、TSV 或 TXT）</label> <input type="file" id="scoreFile32" accept=".csv,.tsv,.txt"><button id="sample23">下载模板</button>
-   <textarea rows="4" placeholder="日期,学科,得分,满分"></textarea><button id="loadScore23" class="green">核对并导入</button></details>
-   <p role="status" id="scoreMsg23"></p><div class="row"><h2>成绩变化</h2><select aria-label="筛选学科" id="showSubject23">${optionsSubjects(filter, true)}</select></div>
-   <small>同科与上一次记录比较。满分相同时看分数，满分不同时看得分率。不同试卷的难度可能有差异。</small>
-   <div id="scoreList23">${
-     list
-       .filter((r) => !filter || r.subject === filter)
-       .map((r) => {
-         const d = compare(r, list)
-         return `<div class="row wish23"><small>${r.date}</small><b>${r.subject}　${r.score} / ${r.max}</b><span>${round((100 * r.score) / r.max)}%</span>
-     ${!d ? '第一次记录，给自己定个小目标。' : d.value > 0 ? `<button class="green" data-win="${r.key}">${d.mark} · 进步海报</button>` : d.value === 0 ? '保持住了，试着再突破一点。' : d.mark + '　选一道丢分的题，弄懂就是收获。'}
-     <button class="push" data-fix="${r.key}">改分</button><button data-remove="${r.key}">删除</button></div>`
-       })
-       .join('') || '<p>记下第一份成绩，以后就能看到自己的变化。</p>'
-   }</div></section>`,
-    )
-    const msg = $('scoreMsg23'),
-      f = $('scoreForm23'),
-      ta = $('importScore23').querySelector('textarea')
-    const error = (s) => {
-      msg.textContent = s
-      msg.scrollIntoView({ block: 'nearest' })
-    }
-    function commit(input, batch) {
-      try {
-        const arr = parse(input),
-          bag = get11('scores23'),
-          replace = arr.filter((x) => bag[x.key]).length
-        if (
-          (batch || replace) &&
-          !confirm('保存 ' + arr.length + ' 条，覆盖同一天同学科的 ' + replace + ' 条成绩，确定继续？')
-        )
-          return
-        const changed = arr.filter(({ key, score, max }) => bag[key]?.score !== score || bag[key]?.max !== max)
-        if (!changed.length) return error('这些成绩已记录，无需重复导入。')
-        for (const { key, ...data } of changed) bag[key] = data
-        save()
-        filter = ''
-        show()
-        const now = records(),
-          win = now.find((v) => changed.some((x) => x.key === v.key) && compare(v, now)?.value > 0)
-        $('scoreMsg23').textContent =
-          '已记录 ' + changed.length + ' 条。' + (win ? '进步值得庆祝！' : '愿意记录就是好的开始。')
-        if (win) render({ row: win, delta: compare(win, now) })
-      } catch (e) {
-        error(e.message)
-      }
-    }
-    f.onsubmit = (e) => {
-      e.preventDefault()
-      commit([...new FormData(f).values()].join(','), false)
-    }
-    $('sample23').onclick = () => {
-      const a = document.createElement('a')
-      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF日期,学科,得分,满分\r\n')
-      a.download = '各科成绩模板.csv'
-      a.click()
-    }
-    $('importScore23').querySelector('input').onchange = async (e) => {
-      const file = e.target.files[0]
-      if (!file) return
-      if (file.size > 500000) return error('文件过大，请分批导入。')
-      ta.value = await file.text()
-    }
-    $('loadScore23').onclick = () => commit(ta.value, true)
-    $('showSubject23').onchange = (e) => {
-      filter = e.target.value
-      show()
-    }
-    const by = (k) => list.find((x) => x.key === k)
-    document.querySelectorAll('[data-win]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          const row = by(b.dataset.win)
-          render({ row, delta: compare(row, list) })
-        }),
-    )
-    document.querySelectorAll('[data-fix]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          const r = by(b.dataset.fix)
-          for (const k of ['date', 'subject', 'score', 'max']) f.elements.namedItem(k).value = r[k]
-          f.elements.namedItem('score').focus()
-          f.scrollIntoView({ block: 'center' })
-        }),
-    )
-    document.querySelectorAll('[data-remove]').forEach(
-      (b) =>
-        (b.onclick = () => {
-          if (confirm('删除这一条成绩？')) {
-            put11('scores23', b.dataset.remove, null)
-            show()
-          }
-        }),
-    )
-  }
-  return { show, share, review, compare, parse }
+ // 同科只取最近一次，把喜报绑定到实际比较的两次考试。
+ const entries45=new Set(),seen45=new Set()
+ const esc45=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ const rate45=r=>round(100*r.score/r.max)
+ const goal45=sub=>get11('targets45')[choose45()+'-'+sub]||null
+ function win45(row,list){
+   const delta=compare(row,list)
+   const full=row.score===row.max
+   const target=row.target45
+   const met=!!target&&Math.round(row.score*100)*Math.round(target.max*100)>=Math.round(row.max*100)*Math.round(target.score*100)
+   const better=delta?.value>0
+   if(!better&&!full&&!met)return null
+   const marks=[full?'满分':'',met?'达成目标':'',better?(delta.same?'成绩进步':'得分率提升'):''].filter(Boolean)
+   const from=delta?.prev?.rev45||delta?.prev?.key||''
+   const ticket=row.rev45?(row.from45===from||full||met?row.rev45:''):(!delta?.prev?.rev45?row.key:'')
+   return {row,delta,full,met,better,marks,ticket}
+ }
+ function gains45(list=records()){
+   const used=new Set(),wins=[]
+   for(const row of list){
+     if(used.has(row.subject)||!schoolSubjects45().includes(row.subject))continue
+     used.add(row.subject)
+     if(!Number.isFinite(row.score)||!Number.isFinite(row.max)||row.max<=0||row.score<0||row.score>row.max)continue
+     const win=win45(row,list)
+     if(win)wins.push(win)
+   }
+   return wins
+ }
+ function poster45(win){
+   if(!win)return
+   const {row,delta,better,marks,full}=win
+   render({row,delta,award45:{title:row.subject+'喜报',head:better?delta.mark:full?'满分':'目标达成',sub:marks.join(' · '),
+     info:(delta?delta.prev.score+' / '+delta.prev.max+' → ':'')+row.score+' / '+row.max,date:(better?delta.prev.date+' → ':'')+row.date}})
+ }
+
+ function read45(role){
+   try{
+     const list=JSON.parse(localStorage.getItem('tutor:celebrate45:'+role)||'[]')
+     if(Array.isArray(list))return list.filter(x=>typeof x==='string')
+   }catch{}
+   return []
+ }
+ function acknowledge45(role,rows){
+   const keys=new Set(read45(role))
+   for(const {ticket} of rows)if(ticket){keys.add(ticket);seen45.add(role+ticket)}
+   try{localStorage.setItem('tutor:celebrate45:'+role,JSON.stringify([...keys].slice(-96)))}catch{}
+ }
+ function show45(rows,preview=false){
+   if(!rows.length||$('notice45'))return
+   const role=student24.mode(),d=document.createElement('dialog')
+   d.id='notice45';d.setAttribute('aria-labelledby','headline45')
+   const multi=rows.length>1
+   const date=v=>v.replace(/^(\d{4})-(\d\d)-(\d\d)$/,(_,y,m,k)=>y+' 年 '+Number(m)+' 月 '+Number(k)+' 日')
+   const item=({row:r,delta:a,marks,better,full},i)=>{
+     const subject=esc45(r.subject)
+     const title=subject+' · '+marks.join(' / ')
+     return `<div class="gain45"><div class="detail45"><strong>${title}</strong><small>${esc45(date(r.date))}${better?' · 与上次同科相比':''}</small></div>
+       <div class="number45">${better?'+'+a.value:full?'满分':'达标'}<span>${better?(a.same?'分':'个百分点'):''}</span></div>
+       ${multi?`<button type="button" data-make45="${i}" aria-label="制作${subject}进步海报">海报 ›</button>`:''}</div>`
+   }
+   d.innerHTML=`<button type="button" class="close45" aria-label="关闭喜报" data-accept45>×</button>
+    <svg viewBox="0 0 480 205" width="480" height="205" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="cup45">
+ <defs>
+  <radialGradient id="sun45" cy=".68" r=".73"><stop stop-color="#ffb53b"/><stop offset=".47" stop-color="#ee4523"/><stop offset="1" stop-color="#a10d22"/></radialGradient>
+  <linearGradient id="foil45"><stop stop-color="#a84306"/><stop offset=".09" stop-color="#f59520"/><stop offset=".22" stop-color="#ffe682"/><stop offset=".36" stop-color="#fff6be"/><stop offset=".58" stop-color="#ffbf2f"/><stop offset=".81" stop-color="#e87608"/><stop offset=".96" stop-color="#ffe67a"/><stop offset="1" stop-color="#ab4707"/></linearGradient>
+  <linearGradient id="edge45" x2=".1" y2="1"><stop stop-color="#fff7bb"/><stop offset=".48" stop-color="#ffce50"/><stop offset="1" stop-color="#d9660c"/></linearGradient>
+  <linearGradient id="ruby45" x2=".3" y2="1"><stop stop-color="#f1461c"/><stop offset="1" stop-color="#9e0b1c"/></linearGradient>
+  <path id="spark45" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#fff3ac"/>
+  <path id="leaf45" d="M0 0Q-17-4-14-24Q2-19 0 0" fill="url(#edge45)" stroke="#ffdf76" stroke-width=".6"/>
+  <g id="wreath45">
+   <path d="M214 169Q127 154 125 74" fill="none" stroke="#f7ba43" stroke-width="2"/>
+   <use href="#leaf45" transform="translate(126 83) rotate(19) scale(.8)"/>
+   <use href="#leaf45" transform="translate(129 104) rotate(-6)"/>
+   <use href="#leaf45" transform="translate(129 104) rotate(61) scale(.88)"/>
+   <use href="#leaf45" transform="translate(139 123) rotate(-22) scale(1.05)"/>
+   <use href="#leaf45" transform="translate(139 123) rotate(45)"/>
+   <use href="#leaf45" transform="translate(153 140) rotate(-39) scale(1.12)"/>
+   <use href="#leaf45" transform="translate(153 140) rotate(36) scale(1.04)"/>
+   <use href="#leaf45" transform="translate(173 154) rotate(-55) scale(1.14)"/>
+   <use href="#leaf45" transform="translate(173 154) rotate(17) scale(1.04)"/>
+   <use href="#leaf45" transform="translate(196 164) rotate(-67) scale(1.13)"/>
+   <use href="#leaf45" transform="translate(195 164) rotate(1) scale(.95)"/>
+  </g>
+  <g id="side45">
+   <path d="M-7-4H56Q-10 99 88 137Q28 139 0 113" fill="url(#ruby45)"/>
+   <path d="M50-4Q-7 93 84 136M3 6H79" fill="none" stroke="#ffb757" opacity=".7"/>
+   <g stroke="#ffc568" stroke-linecap="round" stroke-width="1.3" transform="translate(85 62)">
+    <path d="M0-11V-26M0 11V26M11 0H26M-11 0H-26M-8-8L-19-19M8 8L19 19M8-8L19-19M-8 8L-19 19"/>
+    <path d="M0-10V-19M0 10V19M10 0H19M-10 0H-19M-7-7L-14-14M7 7L14 14M7-7L14-14M-7 7L-14 14" transform="rotate(22.5)"/>
+    <use href="#spark45" transform="scale(.42)"/>
+   </g>
+   <path d="M139 26l-5 11 4 2 6-10M62 112l10-6-2-5-9 5M170 17l4 7 3-2-2-7M88 156l9-3-1-4-10 3" fill="#ffce63"/>
+   <use href="#spark45" transform="translate(41 140) scale(.73)"/><use href="#spark45" transform="translate(156 62) scale(.6)"/>
+   <circle cx="109" cy="22" r="1.7" fill="#fff3ac"/><circle cx="91" cy="118" r="2.2" fill="#ffe69a"/>
+   <use href="#wreath45"/>
+  </g>
+ </defs>
+ <path fill="url(#sun45)" d="M0 0H480V205H0z"/>
+ <g fill="#ffdb68" opacity=".13"><path d="M237 120L212 -270H271L243 120Z" transform="rotate(0 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(15 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(30 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(45 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(60 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(75 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(90 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(105 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(120 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(135 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(150 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(165 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(180 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(195 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(210 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(225 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(240 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(255 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(270 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(285 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(300 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(315 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(330 240 120)"/><path d="M237 120L212 -270H271L243 120Z" transform="rotate(345 240 120)"/></g>
+ <use href="#side45"/><use href="#side45" transform="translate(480) scale(-1 1)"/>
+ <path d="M-1 168Q240 227 481 168V208H-1" fill="#fff9eb"/>
+ <path d="M-1 162Q240 222 481 162" fill="none" stroke="#ffd67b" stroke-width="1.5"/>
+ <g class="prize45">
+  <path d="M194 51H166Q164 96 212 103M286 51H314Q316 96 268 103" fill="none" stroke="#a63607" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M194 50H166Q164 95 212 102M286 50H314Q316 95 268 102" fill="none" stroke="url(#edge45)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M194 47H164Q161 90 202 101M286 47H316Q319 90 278 101" fill="none" stroke="#fff7be" stroke-width="2.7"/>
+  <path d="M226 107H254Q238 134 268 146H212Q242 134 226 107Z" fill="url(#foil45)" stroke="#bd550e"/>
+  <rect x="210" y="142" width="60" height="8" rx="4" fill="url(#foil45)" stroke="#ffe38b"/>
+  <path d="M188 37H292Q291 109 240 122Q189 109 188 37" fill="url(#foil45)" stroke="#ffc444" stroke-width="2"/>
+  <path d="M195 47Q201 91 220 102Q199 78 204 47Z" fill="#fff7c4"/>
+  <path d="M277 48Q276 99 237 118Q281 109 287 48Z" fill="#ae4806" opacity=".4"/>
+  <rect x="182" y="31" width="116" height="13" rx="6.5" fill="url(#foil45)" stroke="#ffed9d" stroke-width="2"/>
+  <circle cx="240" cy="76" r="26" fill="#c86607" stroke="#fff3a8" stroke-width="2"/>
+  <circle cx="240" cy="76" r="23" fill="url(#ruby45)"/>
+  <path d="M240 56L246 69L260 70L249 80L252 94L240 87L228 94L231 80L220 70L234 69Z" fill="url(#edge45)" stroke="#ffec95"/>
+  <path d="M240 56V76L220 70L234 69Z M240 76L249 80L252 94Z" fill="#fff9c8"/>
+  <path d="M209 150H271L278 170H202Z" fill="#681428" stroke="#ffbf49" stroke-width="2"/>
+  <rect x="219" y="154" width="42" height="11" rx="2" fill="url(#foil45)"/>
+  <rect x="196" y="168" width="88" height="7" rx="3" fill="url(#foil45)" stroke="#ffdf7d"/>
+  <use href="#spark45" transform="translate(203 33) scale(1.6)"/>
+  <use href="#spark45" transform="translate(280 77) scale(.75)"/>
+ </g>
+</svg>
+    <div class="paper45">
+      <h2 id="headline45">成绩喜报</h2>
+      <p class="cheer45">${preview?'示例预览 · 不计入真实成绩':multi?'这次有 '+rows.length+' 门学科传来好消息，值得庆祝！':'这一刻，值得为你喝彩！'}</p>
+      <div class="list45 ${multi?'many45':'one45'}">${rows.map(item).join('')}</div>
+      <div class="actions45">${multi||preview?'':'<button type="button" data-make45="0">制作海报</button>'}
+       <button type="button" class="take45" data-accept45 autofocus>${preview?'关闭预览':'收下喜报'}</button></div>
+    </div>`
+   const opener=document.activeElement
+   document.body.append(d)
+   let next=null
+   d.onclick=e=>{
+     const b=e.target.closest('button')
+     if(!b)return
+     if(b.hasAttribute('data-make45'))next=rows[Number(b.dataset.make45)]
+     d.close('read')
+   }
+   d.oncancel=()=>{d.returnValue='read'}
+   const back=()=>{if(d.open)d.close('route')}
+   addEventListener('popstate',back)
+   d.onclose=()=>{
+     removeEventListener('popstate',back)
+     const read=d.returnValue==='read'
+     if(read&&!preview)acknowledge45(role,rows)
+     d.remove()
+     if(opener?.isConnected)opener.focus({preventScroll:true})
+     if(read&&next&&role===student24.mode())poster45(next)
+   }
+   d.showModal()
+ }
+ function view45(){
+   const rows=gains45()
+   if(rows.length)return show45(rows)
+   // 只用于预览，示例绝不进入学习档案。
+   const row={subject:'数学',date:fmt(new Date()),max:100,score:88}
+   const prev={...row,date:fmt(new Date(Date.now()-7*86400000)),score:80}
+   row.target45={score:85,max:100};show45([win45(row,[row,prev])],true)
+ }
+ function mount45(){
+   const dash=$('dash25')
+   if(!dash)return
+   year45=''
+   const role=student24.mode(),rows=gains45()
+   let link=$('home45')
+   if(rows.length&&!link){
+     link=document.createElement('button')
+     link.id='home45';link.type='button';link.onclick=view45
+     dash.querySelector('.title25 h1').after(link)
+   }
+   if(link)link.textContent='成绩喜报'+(rows.length>1?' · '+rows.length+' 科':'')
+   if(entries45.has(role))return
+   entries45.add(role)
+   const seen=read45(role)
+   const fresh=rows.filter(({ticket})=>ticket&&!seen45.has(role+ticket)&&!seen.includes(ticket))
+   if(!fresh.length)return
+   function welcome(){
+     if(!dash.isConnected||role!==student24.mode())return
+     const dialog=document.querySelector('dialog[open]')
+     if(dialog){dialog.addEventListener('close',welcome,{once:true});return}
+     show45(fresh)
+   }
+   requestAnimationFrame(welcome)
+ }
+ function download45(rows){
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob(['\uFEFF日期,学科,得分,满分\r\n',rows.map(x=>[x.date,x.subject,x.score,x.max].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+   a.download=rows.length?'各科成绩.csv':'成绩导入模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ function edit45(rows,source,oldKey='',paperId='',note=''){
+   const d=panel45('editScore45',oldKey?'修改成绩':note?'核对识别结果':'录入成绩',`
+    <p>${esc45(choose45())} · ${esc45(note||'同一天同一科只保留一条成绩。')}</p>
+    <form id="scoreForm23"><div id="rows45"></div><div class="row">
+    <button class="green">${note?'核对并保存':'保存成绩'}</button>${oldKey?'':'<button type="button" data-add>再加一科</button>'}</div></form>`)
+   const f=d.querySelector('form'),host=f.firstElementChild
+   function add(r){
+     const div=document.createElement('div');div.className='row45'
+     div.innerHTML=`<label>考试日期<input name="date" type="date" required max="${fmt(new Date())}" value="${esc45(r.date)}"></label>
+       <label>学科<select required name="subject"><option value="">请选择</option>${opts(schoolSubjects45(),r.subject)}</select></label>
+       <label>得分<input type="number" step=".01" min="0" max="99999" required name="score" value="${esc45(r.score)}"></label>
+       <label>满分<input type="number" step=".01" min=".01" max="99999" required name="max" value="${esc45(r.max)}"></label>${oldKey?'':'<button type="button" aria-label="移除本行">×</button>'}`
+     host.append(div)
+     const del=div.querySelector('button')
+     if(del)del.onclick=()=>{if(host.children.length>1)div.remove();else d.lastElementChild.textContent='至少保留一行，或点关闭。'}
+     const sel=div.querySelector('select')
+     sel.onchange=()=>{if(!oldKey&&!note)div.querySelector('[name=max]').value=goal45(sel.value)?.max||100}
+   }
+   rows.forEach(add)
+   if(!oldKey)f.querySelector('[data-add]').onclick=()=>add({date:host.querySelector('input').value,max:100})
+   f.onsubmit=e=>{
+     e.preventDefault()
+     try{
+       const raw=[...host.children].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value).join(',')).join('\n')
+       if(commit45(parse(raw),source,false,oldKey,paperId))d.close()
+     }catch(e){d.lastElementChild.textContent=e.message}
+   }
+ }
+ async function excel45(file){
+   const body=new FormData()
+   body.append('file',file)
+   body.append('table','true')
+   const resp=await fetch('/api/scores45',{method:'POST',headers:{'X-Tutor':'local'},body})
+   if(!resp.ok)throw Error('表格读取失败')
+   return (await resp.json()).text
+ }
+ function table45(){
+   const d=panel45('importScore23','表格导入',`<p>第一张工作表按「日期、学科、得分、满分」排列。可选择 Excel (.xlsx)、CSV、TSV 或粘贴表格。</p>
+   <input type="file" id="scoreFile32" accept=".xlsx,.csv,.tsv,.txt"><button id="sample23">下载模板</button>
+   <textarea aria-label="待导入成绩" rows="7" placeholder="日期,学科,得分,满分"></textarea><button class="green" id="loadScore23">核对并导入</button>`)
+   const ta=d.querySelector('textarea'),msg=d.lastElementChild,submit=$('loadScore23')
+   $('sample23').onclick=()=>download45([])
+   $('scoreFile32').onchange=async e=>{
+     const file=e.target.files[0];if(!file)return
+     submit.disabled=true;ta.value='';msg.textContent='正在读取…'
+     try{
+       if(file.size>2000000)throw Error('文件过大，请分批导入。')
+       ta.value=/\.xlsx$/i.test(file.name)?await excel45(file):await file.text()
+       msg.textContent='请核对表格内容。'
+     }catch{msg.textContent='表格读取失败，请检查格式和文件大小（最多 2 MB），或直接粘贴。'}
+     finally{submit.disabled=false}
+   }
+   submit.onclick=()=>{try{if(commit45(parse(ta.value),'表格导入',true))d.close()}catch(e){msg.textContent=e.message}}
+ }
+ async function scan45(file,paper,signal){
+   if(file.size>24*1024*1024)throw Error('文件须小于 24 MB，请裁剪后重试。')
+   const body=new FormData();body.append('file',file);body.append('paper',String(paper))
+   const url='/api/scores45'
+   const res=await fetch(url,{method:'POST',headers:{'X-Tutor':'local'},body,signal})
+   if(!res.ok){const msg=await res.json().catch(()=>null);throw Error(typeof msg?.detail==='string'?msg.detail:'本机暂时无法识别，请重试或手动录入。')}
+   return res.json()
+ }
+ function review45(result,paper,subject,id){
+   const rows=result.rows.length?result.rows:[{subject}]
+   for(const v of rows)if(!v.subject&&subject)v.subject=subject
+   const link=''
+   const note=link+(result.rows.length?'候选成绩来自'+result.method+'。请对照原件，确认是本人得分，逐项核对日期和满分。':'没有读到明确的个人得分，请对照原件补填，或改用清晰成绩截图。')
+   edit45(rows,result.rows.length?result.method:'手动录入','',id,note)
+ }
+ function reader45(){
+   const d=panel45('reader45','截图或试卷识别',`<p>粘贴学校小程序截图，或选择试卷照片或 PDF 首页。由当前工作台识别，不保存上传图片。请核对候选分数，确认后再保存。</p>
+     <label class="drop45">点击选图，或按 Ctrl + V 粘贴<input type="file" accept="image/*,.pdf"></label>
+     <div class="row"><label><input type="checkbox" name="paper"> 试卷模式</label><button type="button" id="camera45">拍照</button><button type="button" id="manual45">手动录入</button></div>`)
+   const msg=d.lastElementChild,abort=new AbortController(),file=d.querySelector('[type=file]'),paper=d.querySelector('[name=paper]')
+   d.addEventListener('close',()=>abort.abort())
+   async function read(f){
+     if(!f||file.disabled)return
+     const mode=paper.checked||/\.pdf$/i.test(f.name)
+     msg.textContent='正在本机识别，请稍候…';file.disabled=true
+     const timer=setTimeout(()=>abort.abort(),55000)
+     try{
+       const result=await scan45(f,mode,abort.signal)
+       if(!d.open)return
+       d.close();review45(result,mode,'','')
+     }catch(e){if(d.open)msg.textContent=e.message.includes('文件须')||/[\u4e00-\u9fa5]/.test(e.message)?e.message:'识别服务未响应，请关闭后重试或改为手动录入。'}
+     finally{clearTimeout(timer);file.disabled=false;file.value=''}
+   }
+   file.onchange=()=>read(file.files[0])
+   d.addEventListener('paste',e=>{e.preventDefault();const f=e.clipboardData?.files[0];if(f)read(f);else msg.textContent='请复制一张图片，或使用表格导入。'})
+   $('camera45').onclick=()=>{file.setAttribute('capture','environment');file.click()}
+   $('manual45').onclick=()=>{d.close();$('add45').click()}
+ }
+
+ function tally45(rows){
+   const groups=new Map()
+   let up=0,hits=0,full=0,goals=0
+   for(let i=rows.length-1;i>=0;i--){
+     const row=rows[i],s=row.subject
+     let g=groups.get(s)
+     if(!g){g={s,first:row,best:row,items:[],up:0};groups.set(s,g)}
+     if(g.last&&compare(row,[row,g.last])?.value>0){g.up++;up++}
+     if(row.score*g.best.max>=g.best.score*row.max)g.best=row
+     if(row.target45){goals++;if(win45(row,[row])?.met)hits++}
+     if(row.score===row.max)full++
+     g.last=row;g.items.push(row)
+   }
+   return {rows,groups:[...groups.values()],up,hits,full,goals}
+ }
+ function insight45(list){
+   const t=tally45(list),node=$('insight45')
+   const icons=['M4 4h16v17H4zM8 2v5M16 2v5M5 10h14M8 15h3','M2 18l7-7 4 4 9-10m-7 0h7v7','M22 12a10 10 0 1 1-10-10M17 12a5 5 0 1 1-5-5m0 5 9-9m-4 4h5m-5 0V2','M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10']
+   const stats=[['考试记录',list.length,'条'],['同科进步',t.up,'次'],['目标达成',t.goals?t.hits+' / '+t.goals:'—',''],['满分',t.full,'次']]
+   node.innerHTML=stats.map(([k,v,u],i)=>`<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span class="metric46"><b>${v}</b> <span>${k}</span>
+        <small>${[t.groups.length?'涵盖 '+t.groups.length+' 门学科':'等待首次录入','对比同科上一次',t.goals?'达标次数 / 设目标次数':'尚无目标记录','得分等于满分'][i]}</small></span></div>`).join('')
+   $('trail45').disabled=!list.length
+   $('trail45').onclick=()=>trail45(t)
+   $('measure45').textContent=!list.length?'先录入一次成绩，就能留下起点。':'按筛选范围统计。同科相邻两次满分不同，按得分率比较。达标只统计录入时已设目标的记录。'
+ }
+ function trail45(t){
+   const rows=t.rows,range=rows.at(-1).date+'  —  '+rows[0].date
+   const d=panel45('trip45','盘点来时路',`<div class="head45"><small>${esc45(choose45())} · ${esc45(filter||'全部学科')} · ${rows.length} 条</small><button class="green" id="saveTrail45">保存长图</button></div>
+   <p>长图包含考试日期与得分率，不含姓名、学校和原卷。请确认后再分享。</p>
+   <canvas width="1080" height="${735+t.groups.length*260}" role="img" aria-label="${esc45(range+'，'+t.groups.map(g=>g.s+'首次'+rate45(g.first)+'%，最近'+rate45(g.last)+'%').join('，'))}"></canvas>`)
+   const canvas=d.querySelector('canvas'),ctx=canvas.getContext('2d'),h=canvas.height
+   const ink='#112e51',blue='#245ce2',gold='#ffcf72',muted='#506885',jade='#0c7962'
+   function word(text,x,y,size,weight=500,fill=ink,align='left',max=960){
+     ctx.fillStyle=fill;ctx.textAlign=align;ctx.font=weight+' '+size+'px "Microsoft YaHei",system-ui,sans-serif'
+     ctx.fillText(String(text),x,y,max)
+   }
+   function line(a,b,c,e,color,width=1){
+     ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,e);ctx.stroke()
+   }
+   function dot(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill()}
+   ctx.fillStyle='#f6f8fc';ctx.fillRect(0,0,1080,h)
+   const sky=ctx.createLinearGradient(0,0,1080,340);sky.addColorStop(0,'#0e2349');sky.addColorStop(1,'#215da8')
+   ctx.fillStyle=sky;ctx.fillRect(0,0,1080,330)
+   for(let i=0;i<58;i++)dot(565+i*101%513,23+i*73%229,i%5===0?2.5:1,'#b2d8ff')
+   dot(913,122,60,gold)
+   ctx.save();ctx.beginPath();ctx.rect(0,0,1080,330);ctx.clip()
+   ;['#517bbf','#305fa1','#163d76'].forEach((fill,i)=>{
+     ctx.beginPath();ctx.moveTo(425+i*90,330)
+     for(let j=0;j<7;j++)ctx.lineTo(545+i*66+j*102,254-Math.sin(j*1.64+i*2)*46+i*35-(j===3?65:0))
+     ctx.lineTo(1100,335);ctx.fillStyle=fill;ctx.fill()
+   })
+   ctx.restore();ctx.beginPath();ctx.moveTo(691,330);ctx.bezierCurveTo(942,265,603,283,845,185);ctx.strokeStyle=gold;ctx.setLineDash([6,9]);ctx.lineWidth=4;ctx.stroke();ctx.setLineDash([])
+   dot(845,185,9,gold);dot(761,247,7,gold)
+   word('家有同桌    /    FamilyDesk',60,64,28,600,gold)
+   word('盘点来时路',54,165,74,800,'#ffffff')
+   word(choose45()+'   ·   '+(filter||'全部学科'),60,229,32,650,'#ffffff')
+   word(range,60,285,27,500,'#d7e7ff')
+   ;[[rows.length,'成绩记录'],[t.up,'同科进步'],[t.goals?t.hits+' / '+t.goals:'—','目标达成'],[t.full,'满分次数']].forEach(([v,k],i)=>{
+     word(v,153+258*i,410,45,750,i===1?jade:ink,'center');word(k,153+258*i,452,24,500,muted,'center')
+   })
+   t.groups.forEach((g,i)=>{
+     const y=490+i*260,a=g.first,z=g.last,delta=round(100*(z.score/z.max-a.score/a.max))
+     ctx.beginPath();ctx.roundRect(38,y,1004,240,21);ctx.fillStyle='white';ctx.fill()
+     word(g.s,70,y+52,34,750)
+     word(g.items.length+' 次',205,y+50,23,500,muted)
+     word(g.items.length===1?'第一次记录':delta===0?'与起点持平':(delta>0?'+':'')+delta+' 个百分点',1004,y+52,31,700,delta>0?jade:ink,'right')
+     word(g.items.length===1?'起点  '+rate45(a)+'%':'起点  '+rate45(a)+'%    →    最近  '+rate45(z)+'%',70,y+111,29,600,blue)
+     word('本期最高  '+rate45(g.best)+'%   ·   '+g.best.date,70,y+163,24,500,muted)
+     word(g.items.length===1?'记住今天的起点，下一次再来看看。':delta>0?'哪一步帮你做得更好？把方法说给家人听。':delta<0?'试卷有难有易。选一道最想弄懂的题，一起找第一步。':'选个新情境，看看这次的方法还能不能用。',70,y+211,23,500,muted)
+     const pts=g.items.slice(-10),xx=j=>pts.length===1?806:640+354*j/(pts.length-1),yy=r=>y+161-.86*rate45(r)
+     for(let n=0;n<=2;n++)line(626,y+75+43*n,1006,y+75+43*n,'#dce7f6',2)
+     pts.forEach((r,j)=>{if(j)line(xx(j-1),yy(pts[j-1]),xx(j),yy(r),blue,4)})
+     pts.forEach((r,j)=>{dot(xx(j),yy(r),8,'white');dot(xx(j),yy(r),6,j===pts.length-1?jade:blue)})
+     word('最近 '+pts.length+' 次得分率  ·  0–100%',818,y+195,19,500,muted,'center')
+   })
+   word('每一次尝试，都留下了下一步的线索。',540,h-162,36,700,ink,'center')
+   word('起点、最近与最高均按本期得分率统计。进步按同科相邻两次比较。',540,h-103,23,500,muted,'center')
+   word('目标达成 = 达标记录 / 设有目标的记录。试卷难度可能不同。',540,h-64,23,500,muted,'center')
+   d.querySelector('#saveTrail45').onclick=()=>{
+     canvas.toBlob(blob=>{
+       if(!blob){d.lastElementChild.textContent='生成失败，请缩短时间范围后重试。';return}
+       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='家有同桌-盘点来时路-'+rows[0].date+'.png';a.click()
+       setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+     },'image/png')
+   }
+ }
+ let filter='',scope45=0
+ function trend45(sub,history){
+   const points=history.slice(0,10).reverse(),latest=points.at(-1),goal=goal45(sub)
+   const goalNote=goal?'目标 '+goal.score+' / '+goal.max+'（'+rate45(goal)+'%）':'还没设置目标'
+   const heading=`<div class="head45"><h2>${esc45(sub)} · 得分率</h2><small>${goalNote}</small></div>`
+   if(!latest)return heading+'<p class="blank45">这段时间还没有这科成绩。录入一次就能看到得分率。</p>'
+   const x=i=>points.length===1?256:42+432*i/(points.length-1)
+   const y=v=>157-1.35*v
+   const path=points.map((r,i)=>x(i)+','+y(rate45(r))).join(' ')
+   const avg=round(points.reduce((v,r)=>v+100*r.score/r.max,0)/points.length)
+   const best=Math.max(...points.map(rate45)),delta=compare(latest,history)
+   const dot=(r,i)=>`<g><title>${r.date}　${r.score} / ${r.max}　${rate45(r)}%</title><circle cx="${x(i)}" cy="${y(rate45(r))}" r="4.5" fill="#245ce4" stroke="white" stroke-width="2"/>
+     ${points.length<=6||i===points.length-1||i%2===0&&i!==points.length-2?`<text x="${x(i)}" y="179" text-anchor="middle">${r.date.slice(5).replace('-','/')}</text>`:''}</g>`
+   return heading+`<div class="stats45"><span>最近一次<b>${rate45(latest)}%</b></span><span>近 ${points.length} 次平均<b>${avg}%</b></span><span>最高<b>${best}%</b></span></div>
+    <svg class="trend45" viewBox="0 0 508 190" role="img" aria-label="${esc45(sub)}得分率，按考试日期依次为 ${points.map(r=>rate45(r)+'%').join('、')}">
+      <defs><linearGradient id="ink45" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4785ff" stop-opacity=".23"/><stop offset="1" stop-color="#4785ff" stop-opacity=".02"/></linearGradient></defs>
+      ${[100,75,50,25,0].map(v=>`<text x="33" y="${y(v)+4}" text-anchor="end">${v}%</text><path d="M42 ${y(v)}H478" stroke="#e5ebf5"/>`).join('')}
+      ${points.length>1?`<polygon points="42,157 ${path} 474,157" fill="url(#ink45)"/><polyline points="${path}" fill="none" stroke="#245ce4" stroke-linejoin="round" stroke-width="2.8"/>`:''}
+      ${goal?`<path d="M42 ${y(rate45(goal))}H478" stroke="#d58712" stroke-width="1.8" stroke-dasharray="6 4"/>`:''}
+      ${points.map(dot).join('')}
+    </svg><small>${delta?'对比 '+delta.prev.date+'　'+delta.mark:'再录入一次同科成绩，就能比较变化。'}${goal?'　金色虚线为当前目标。':''}</small><p class="next45">${!delta?'先记下这次的好方法，下回试着再用一次。':delta.value>0?'比上一次更进一步！哪一步是你自己想出来的？':delta.value<0?'试卷有难有易。挑一道最想弄懂的题，先找出你会的那一步。':'这次和上次一样稳。试着换一道题，看看方法能不能用。'}</p>`
+ }
+ function panel45(id,title,body){
+   const d=document.createElement('dialog')
+   d.className='gradeDlg45';d.id=id;d.setAttribute('aria-labelledby',id+'Title')
+   d.innerHTML=`<div class="head45"><h2 id="${id}Title">${title}</h2><button type="button" data-close45>关闭</button></div>${body}<p role="status"></p>`
+   d.querySelector('[data-close45]').onclick=()=>d.close()
+   d.onclose=()=>d.remove()
+   document.body.append(d);d.showModal()
+   return d
+ }
+ function targets45(){
+   const d=panel45('targetBox45','各科目标',`<p>为每科设置想达到的分数。不同满分按得分率换算，达到或超过就报喜。新目标从下次录入起生效，清空目标分即可取消。</p>
+   <form>${schoolSubjects45().map((s,i)=>{
+     const t=goal45(s)
+     return `<div class="tar45"><b>${s}</b><input aria-label="${s}目标分" name="t${i}" type="number" step=".01" min=".01" max="99999" placeholder="目标分" value="${t?.score??''}"> / <input aria-label="${s}满分" name="m${i}" type="number" step=".01" min=".01" max="99999" value="${t?.max??100}"></div>`
+   }).join('')}<button class="green">保存目标</button></form>`)
+   d.querySelector('form').onsubmit=e=>{
+     e.preventDefault()
+     const f=new FormData(e.target),changes={}
+     for(const [i,s] of schoolSubjects45().entries()){
+       const score=+f.get('t'+i),max=+f.get('m'+i)
+       if(score&&(!max||score>max)){d.lastElementChild.textContent=s+'的目标分不能超过满分。';return}
+       changes[choose45()+'-'+s]=score?{score,max}:null
+     }
+     Object.assign(get11('targets45'),changes);save();d.close();show();$('scoreMsg23').textContent='目标已更新，下次录入时生效。'
+   }
+ }
+ function commit45(arr,source,batch,oldKey='',paperId=''){
+   const bag=get11('scores23')
+   const replace=arr.filter(x=>bag[x.key]&&x.key!==oldKey&&(bag[x.key].score!==x.score||bag[x.key].max!==x.max))
+   if(oldKey&&replace.length)throw Error('这一天已有该科成绩。请先核对日期和学科。')
+   const changed=arr.filter(({key,score,max})=>bag[key]?.score!==score||bag[key]?.max!==max)
+   if(!changed.length)throw Error('这些成绩已记录，无需重复导入。')
+   if((batch||replace.length)&&!confirm('保存 '+changed.length+' 条成绩'+(replace.length?'，其中覆盖同日同科 '+replace.length+' 条':'')+'，确定继续？'))return false
+   const old=bag[oldKey]
+   if(oldKey&&oldKey!==arr[0].key)bag[oldKey]=null
+   for(const {key,...r} of changed){
+     const prior=bag[key]||old
+     const target45=prior&&prior.subject===r.subject?prior.target45||null:goal45(r.subject)
+     bag[key]={...r,grade45:choose45(),target45,rev45:crypto.randomUUID(),source45:source||prior?.source45||'手动录入',paper45:paperId||prior?.paper45||''}
+   }
+   memo45=null
+   const now=records()
+   for(const x of changed){
+     const prev=compare(x,now)?.prev
+     bag[x.key].from45=prev?.rev45||prev?.key||''
+   }
+   memo45=null
+   save()
+   const wins=gains45().filter(w=>changed.some(x=>x.key===w.row.key))
+   filter=changed.length===1?changed[0].subject:'';scope45=0
+   const msg='已记录 '+changed.length+' 条成绩。'+(wins.length?'下次打开首页可收取成绩喜报。':'')
+   if($('grades45')){show();$('scoreMsg23').textContent=msg}else tip(msg)
+   return true
+ }
+ function draw45(page=0){
+   const all=records(),from=new Date();from.setDate(from.getDate()-scope45+1)
+   const list=all.filter(r=>!scope45||r.date>=fmt(from))
+   const sub=filter||list[0]?.subject||subjects[0]
+   const group=list.filter(r=>r.subject===sub)
+   $('chart45').innerHTML=trend45(sub,group)
+   $('target46').innerHTML=cockpit46.score(group[0],goal45(sub),esc45(sub))
+   const latest=schoolSubjects45().map(s=>list.find(r=>r.subject===s)).filter(Boolean)
+   $('bars45').innerHTML=latest.map(r=>`<button data-sub45="${r.subject}" aria-pressed="${r.subject===sub}"><span>${r.subject}</span><i><u style="width:${rate45(r)}%"></u></i><b>${rate45(r)}%</b></button>`).join('')||'<p class="blank45">录入成绩后，可以在这里查看各科最近一次的得分率。</p>'
+   $('bars45').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.sub45;$('showSubject23').value=filter;draw45()})
+   const visible=filter?group:list
+   insight45(visible)
+   $('count45').textContent=visible.length+' 条'
+   $('scoreList23').innerHTML=visible.slice(page*20,page*20+20).map(r=>{
+     const delta=compare(r,all),win=win45(r,all)
+     const tags=[win?.full?'满分':'',win?.met?'达标':'',delta?.mark||'首次记录'].filter(Boolean).join(' · ')
+     return `<div class="item45"><div><b>${esc45(r.subject)}</b><small>${r.date} · ${esc45(r.source45||'手动录入')}</small></div>
+     <div><b>${r.score} / ${r.max}</b><small>得分率 ${rate45(r)}%${r.target45?' · 目标 '+rate45(r.target45)+'%':''}</small></div>
+     <div>${win?`<button class="win45" data-win="${esc45(r.key)}">${tags} · 喜报</button>`:esc45(tags)}</div>
+     <div class="row"><button data-fix="${esc45(r.key)}">修改</button><button data-remove="${esc45(r.key)}">删除</button></div></div>`
+   }).join('')||'<p>没有符合条件的记录。可调整日期范围或录入成绩。</p>'
+   pages45($('scoreList23'),visible.length,page,20,j=>{draw45(j);$('scoreList23').scrollIntoView({block:'center'})})
+   $('scoreList23').onclick=e=>{
+     const b=e.target.closest('button');if(!b)return
+     const key=b.dataset.win||b.dataset.fix||b.dataset.remove,r=all.find(x=>x.key===key)
+     if(!r)return
+     if(b.dataset.win)return show45([win45(r,all)])
+     if(b.dataset.fix)return edit45([r],'',r.key)
+     if(confirm('删除 '+r.date+' 的'+r.subject+'成绩？图表和喜报会一起更新。')){
+       put11('scores23',key,null);memo45=null;show();$('scoreMsg23').textContent='已删除这条成绩。'
+     }
+   }
+ }
+ function show(){
+   if(!$('grades45'))year45=''
+   ui11('scoresPage23',`<div id="grades45">
+    <div class="tools11"><h1>成绩管理</h1><div class="row"><button id="goal45">各科目标</button><button id="peek45">${gains45().length?'查看喜报':'预览喜报'}</button>
+    <button id="import45">表格导入</button><button id="read45">截图 / 扫卷</button><button id="add45" class="green">＋ 录入成绩</button></div></div>
+    <div class="row"><select aria-label="成绩年级" id="year45">${gradeOptions45(choose45())}</select><select aria-label="筛选学科" id="showSubject23"><option value="">全部学科</option>${opts(schoolSubjects45(),filter)}</select>
+     <select id="time45" aria-label="成绩日期范围">${[0,30,90,180,365].map(n=>`<option value="${n}" ${n===scope45?'selected':''}>${n?'近 '+n+' 天':'全部时间'}</option>`).join('')}</select>
+     <button type="button" id="trail45">盘点来时路　↗</button><small id="measure45"></small></div>
+    <p id="scoreMsg23" role="status"></p>
+    <div id="insight45"></div><div class="graphs45"><section id="chart45"></section><section><h2>各科最近一次</h2><div id="target46"></div><div id="bars45"></div></section></div>
+    <section><div class="head45"><h2>考试记录 <small id="count45"></small></h2><div class="row"><button id="export45">导出 CSV</button><button onclick="openPath13('review')">学习复盘</button></div></div>
+    <div id="scoreList23"></div></section></div>`)
+   $('year45').onchange=e=>{year45=e.target.value;show()}
+   $('showSubject23').value=filter
+   $('showSubject23').onchange=e=>{filter=e.target.value;draw45()}
+   $('time45').onchange=e=>{scope45=+e.target.value;draw45()}
+   $('goal45').onclick=targets45;$('peek45').onclick=view45
+   $('add45').onclick=()=>edit45([{date:fmt(new Date()),subject:filter||subjects[0],max:goal45(filter||subjects[0])?.max||100}],'手动录入')
+   $('import45').onclick=table45;$('read45').onclick=reader45
+   $('export45').onclick=()=>download45(records())
+   draw45()
+ }
+  return { show, share, review, compare, parse, mount45 }
 })()
 
 // Defer probing until a card approaches the viewport. Keep at most two probes alive.
@@ -7122,7 +7599,7 @@ function findPages13(term = '') {
             agents: 'AI链接 AI连接 Agent MCP',
             wishes: '积分 兑换 愿望 徽章 海报 勋章 成就',
             records: '学习打卡 打卡记录',
-            scores: '成绩 进步 嘉年华 表扬',
+            scores: '各科成绩 目标 喜报 进步 嘉年华 表扬',
             review: '每周 每月 学期 总结 报告 分享',
             hardware: '高拍仪 硬件 麦克风 摄像头',
             dashboard: '首页 学习总览 仪表盘',
@@ -8234,7 +8711,7 @@ const pupil27 = (() => {
          <p>${schoolLine(r)}</p><small>${[r.gender, r.born ? r.born + ' 年生' : ''].filter(Boolean).map(H).join(' · ')}</small></div></section>
          ${r.goal ? `<p class="goal27"><strong>本学期目标</strong>　${H(r.goal)}</p>` : ''}
          <div class="facts27">${facts.map(([n, t]) => `<div><strong>${n}</strong>${t}</div>`).join('')}</div>
-         <div class="links27"><button data-path="records">学习记录</button><button data-path="wishes">证据星与徽章</button><button data-path="scores">各科成绩</button><button data-path="calendar">学习日历</button></div>
+         <div class="links27"><button data-path="records">学习记录</button><button data-path="wishes">证据星与徽章</button><button data-path="scores">成绩管理</button><button data-path="calendar">学习日历</button></div>
          ${scores[0] ? `<p>最近成绩　${H(scores[0].date)} · ${H(scores[0].subject)}　${H(scores[0].score)} / ${H(scores[0].max)}</p>` : ''}
          <footer><small>当前家庭档案 · ${document.documentElement.dataset.container ? '家庭服务器保存' : '仅本机保存'}</small>${pupil ? '' : `<button class="green" data-edit>${r.name ? '编辑档案' : '创建档案'}</button>`}</footer>`)
       d.querySelector('[data-close]').onclick = () => d.close()
@@ -9212,6 +9689,59 @@ const skills25 = (() => {
   return { show, here, entries, match, info, run }
 })()
 
+/* The dials only render a snapshot. They never create events or change a goal. */
+const cockpit46=(()=>{
+  const point=(angle,radius)=>[64-radius*Math.cos(angle),65-radius*Math.sin(angle)].map(n=>n.toFixed(2))
+  function dial(pct,goal=null){
+    const has=Number.isFinite(pct),value=has?Math.max(0,Math.min(100,pct)):0
+    const n=Number(value.toFixed(1))
+    const label=!has?'—':n===100&&value<100?'<100%':n===0&&value>0?'<0.1%':n+'%'
+    const tick=(at,r1,r2,cls='')=>{
+      const angle=Math.PI*at/100
+      return `<path class="${cls}" d="M${point(angle,r1)}L${point(angle,r2)}"/>`
+    }
+    const arc='M10 65A54 54 0 0 1 118 65'
+    return `<span class="dial46"><svg viewBox="0 0 128 76" aria-hidden="true" fill="none">
+      <path class="track46" d="${arc}" stroke-width="8" stroke-linecap="round"/>
+      ${value>0?`<path d="${arc}" stroke="currentColor" stroke-width="8" pathLength="100" stroke-dasharray="${value} 100" stroke-linecap="round"/>`:''}
+      <g stroke="#9cabbe" stroke-width="1.25">${Array.from({length:11},(_,i)=>tick(i*10,41+(i%5?3:0),47)).join('')}</g>
+      ${Number.isFinite(goal)?tick(goal,47,61,'target46'):''}</svg><b>${label.replace('<','&lt;')}</b></span>`
+  }
+  function overview(todayTasks,review,learning){
+    const complete=todayTasks.filter(x=>x.status===2).length
+    const fixed=review.filter(r=>r.status==='已订正').length
+    const active=review.filter(r=>r.a.wrong).length
+    const seen=learning.list.filter(x=>x.visits.length||x.events.length).length
+    const unit=(title,n,total,desc,empty,link)=>`<button class="unit46" type="button" onclick="openPath13('${link}')">
+        ${dial(total?100*n/total:null)}
+        <span class="detail46"><strong>${title}</strong>
+        <small>${total?desc+' '+n+' / '+total:empty}</small></span>
+        <span class="arrow46" aria-hidden="true">›</span></button>`
+    return `<section class="cockpit46" aria-labelledby="cockpitTitle46">
+      <header><h2 id="cockpitTitle46" class="title35">学习驾驶舱</h2><small>计划按今天统计，订正和覆盖按累计记录统计</small></header>
+      <div class="dials46">
+        ${unit('今日计划',complete,todayTasks.length,'已完成','今天还没排任务','todo')}
+        ${unit('错题订正',fixed,fixed+active,'已订正','还没有复练记录','errors')}
+        ${unit('学习覆盖',seen,learning.list.length,'已接触','还没有学习内容','atlas29')}
+      </div></section>`
+  }
+  function score(row,goal,subject){
+    if(!row)return ''
+    const rate=r=>100*r.score/r.max
+    const target=goal?rate(goal):null
+    let text='可在「各科目标」中设定目标'
+    if(goal){
+      const gap=rate(row)-target,mag=Math.abs(gap),delta=Number(mag.toFixed(2))
+      const explain=mag<1e-9?'与当前目标持平':(gap>0?'高于目标 ':'距目标还差 ')+(delta||'不足 0.01')+' 个百分点'
+      text=`<i aria-hidden="true"></i>当前目标 ${Number(target.toFixed(2))}%<br>${explain}`
+    }
+    return `<div class="scoreDial46" aria-live="polite">${dial(rate(row),target)}
+      <span class="detail46"><strong>${subject} · 最近得分率</strong><small>${text}</small></span></div>`
+  }
+  return {overview,score}
+})()
+;
+
 const portal25 = (() => {
   const lines = {
     papers: 'M5 3h14v18H5z M8 8h8M8 12h8M8 16h5',
@@ -9304,9 +9834,11 @@ const portal25 = (() => {
     if (bk) bk.textContent = last ? '最近备份 ' + stamp(last) : h.backup === undefined ? '查看备份' : '尚未备份'
   }
   function dashboard() {
+    const review46 = errorRows(), learning46 = coach29.build(), day46 = today()
+    const tasks46 = Object.values(get11('todo23')).filter(t=>t && !t.archived && t.date===day46)
     const list = log23.rows(),
-      days = list.filter((x) => x.date === today()),
-      errors = wrong(),
+      days = list.filter((x) => x.date === day46),
+      errors = review46.filter(r=>r.a.wrong),
       tasks = taskList()
     const correct = days.filter((r) => r.earned || r.kind === 'ok').length,
       checked = days.some((r) => r.stamp)
@@ -9345,7 +9877,8 @@ const portal25 = (() => {
        <div class="row">${nav('papers', '＋ 导入试卷', 'green')}${nav('questions', '导入试题')}${recent >= 0 ? `<button onclick="resumeOld(${recent})">继续讲题</button>` : nav('tonight', '进入讲题')}</div>
      </div>
      <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日看过', days.length ? '已标结果 ' + days.filter((r) => ['ok', 'retry', 'hint', 'mistake'].includes(r.kind)).length + ' 题' : '今天还没有看题')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚勋章' : '独立复述可获徽章')}</div>
-     ${coach29.home()}
+     ${coach29.home(learning46)}
+     ${cockpit46.overview(tasks46,review46,learning46)}
     <div class="appNav34">${nav('library34', '教材库')}${nav('topics34', '考点动画')}${nav('papers34', '试题讲解')}${nav('videos', '本机视频')}</div>
     ${design35.activity()}
      <div class="grids25">
@@ -9415,6 +9948,7 @@ const portal25 = (() => {
       .querySelectorAll('[data-job25]')
       .forEach((b) => (b.onclick = () => todo25.locate(b.dataset.job25)))
     identity()
+    report23.mount45()
   }
   let tabs = ['dashboard']
   function identity() {
@@ -9770,6 +10304,33 @@ const settings25 = (() => {
     const menu = $('sub11')
     menu.setAttribute('aria-label', inSettings ? '系统设置目录' : '栏目功能')
     if (!inSettings) return
+   if(!menu.querySelector('.group43')){
+     for(const [title,[first]] of groups43){
+       const label=document.createElement('span')
+       label.className='group43';label.textContent=title
+       menu.querySelector('[data-page="'+first+'"]')?.before(label)
+     }
+     const holder=document.createElement('label')
+     holder.id='settingsPicker43'
+     const group=document.createElement('span'),select=document.createElement('select')
+     select.setAttribute('aria-label','切换设置栏目')
+     for(const [title,keys] of groups43){
+       const section=document.createElement('optgroup')
+       section.label=title
+       for(const k of keys)section.append(new Option(paths13.get(k).entry[1],k))
+       select.append(section)
+     }
+     select.onchange=()=>{
+       const next=select.value
+       select.value=current13
+       if(next!==current13)openPath13(next)
+     }
+     holder.append(group,select)
+     menu.append(holder)
+   }
+   const picker=$('settingsPicker43'),choice=picker.querySelector('select')
+   choice.value=key
+   picker.querySelector('span').textContent=choice.selectedOptions[0]?.parentElement.label||'系统设置'
     const current = menu.querySelector('[aria-current=page]')
     if (current && matchMedia('(min-width:961px)').matches) {
       const b = current.getBoundingClientRect(),
@@ -9837,7 +10398,7 @@ const settings25 = (() => {
        <div class="paper11"><h2>外部连接</h2><p>查看允许 AI 使用的学习工具，或授权读取自己的知识库。</p>
        ${nav('agents', 'AI 连接')} ${nav('ima', 'IMA 知识库')} ${nav('hardware', '硬件接入')}</div></section>
      <section id="check25"><div class="paper11"><h2>本机服务与设备</h2><p>只检查本机服务和浏览器功能。摄像头和麦克风的实际效果请在硬件接入里试用。</p><div id="results25" role="status"></div></div></section>
-     <section id="more25"><div class="paper11"><h2>学习进度</h2><div class="row">${nav('review', '学习复盘')}${nav('scores', '各科成绩')}</div></div></section>`
+     <section id="more25"><div class="paper11"><h2>学习进度</h2><div class="row">${nav('review', '学习复盘')}${nav('scores', '成绩管理')}</div></div></section>`
     grid.replaceWith(layout)
     const account = $('account25')
     lesson.querySelector('h2').textContent = '讲题、复习计划与听写'
@@ -9913,8 +10474,14 @@ const settings25 = (() => {
     }
     const link = backup.querySelector('a'),
       last = $('last25')
+    const autoNote = document.createElement('p')
+    if (last) last.after(autoNote)
     const report = (h) => {
-      const ms = h.backup === undefined ? portal25.stash('lastBackup') : h.backup
+      autoNote.textContent = h.daily === 'off' ? '自动备份已关闭。' :
+        h.daily === 'failed' ? '自动备份未完成，请检查磁盘空间和备份目录。' :
+        h.daily ? '本机每天自动备份一次，保留最近 7 个备份日。手动备份另存。' : ''
+
+      const ms = Math.max(h.backup || 0, Number(portal25.stash('lastBackup')) || 0)
       last.textContent = ms
         ? '最近备份 ' + portal25.stamp(ms)
         : h.backup === undefined
@@ -13538,9 +14105,8 @@ const coach29 = (() => {
     if (current13 === key) show(key)
     else openPath13(key)
   }
-  function home() {
+  function home(data = build()) {
     const s = current(),
-      data = build(),
       c = data.index.get(s?.id) || pick30(data)
     if (!c) return ''
     return `<div class="intro29"><div><b>${s ? '继续上次学习' : parent() ? '今日辅导建议' : '今天先做这一步'}</b><span>${esc(display(c))} · ${s ? esc(names[s.steps[s.step]?.type]) : data.due.length + ' 项待复习'}</span>${summaryStats(data)}</div><div class="row">${btn('route', s ? '继续学习' : '开始今天的学习', 'study', true)}${btn('route', '学情报告', 'analysis29')}</div></div>`
@@ -13907,15 +14473,10 @@ const coach29 = (() => {
     const step = s.steps[s.step],
       c = build().index.get(step.id)
     if (!c) return show('study')
-    if (grade === 'ok' && s.prompt && c.subject === '数学' && step.type !== 'tell') {
-      const token = (v) =>
-        v
-          .normalize('NFKC')
-          .match(/^\s*(?:答案(?:是|为)?\s*)?([+-]?\d+(?:\.\d+)?)(?:\s*(?:°|度|cm|厘米))?(?:[。.,，、；;！!\s]|$)/)?.[1]
-      const given = token(s.text),
-        expected = token(s.prompt.a)
-      if (given != null && expected != null && Number(given) !== Number(expected))
-        return announce('答案中的数值和参考答案不同。请核对单位，选择「再练一次」后重新作答。')
+    if (grade === 'ok' && c.subject === '数学' && step.type !== 'tell') {
+      const target = s.prompt || pair(c, step.type)
+      const reason = mathCheck43(s.text, target?.a, target?.q)
+      if (reason) return announce(reason)
     }
     if (
       grade &&

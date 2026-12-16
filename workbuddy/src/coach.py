@@ -13,7 +13,7 @@ from tutor_mcp import validate
 from coach_schema import TOOLS
 
 import native_ui, native_paper, native_catalog
-VERSION='1.2.1'
+VERSION='1.3.6'
 def dump(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 def key(x):return hashlib.sha256(dump(x).encode()).hexdigest()
 def require(ok,why):

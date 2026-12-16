@@ -311,6 +311,9 @@ def read_ocr(im):
  r=ocr(im,use_cls=False)
  if not r.txts:return []
  return [(float(min(box[:,1])/im.height),float(min(box[:,0])/im.width),s) for box,s in zip(r.boxes,r.txts)]
+import scores_io
+scores_io.register(app,read_ocr,parse_lock)
+
 def render(raw,name):
  if raw.startswith(b'%PDF'):
   with pdf.open(stream=raw,filetype='pdf') as doc:

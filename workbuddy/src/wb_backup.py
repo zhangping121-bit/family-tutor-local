@@ -200,10 +200,10 @@ def _restore(core, payload, secret):
         return dict(rollback=safety)
 
 
-def install(core):
+def install_daily(core):
     """Call only from independent-copy startup, after normal schema registration."""
     app = core.app
-    lock, secret, stop = threading.Lock(), secrets.token_bytes(32), threading.Event()
+    lock, stop = threading.Lock(), threading.Event()
     app.state.auto40 = 'pending'
 
     def auto():
@@ -224,6 +224,13 @@ def install(core):
     @app.on_event('shutdown')
     def shutdown():
         stop.set()
+
+    return lock
+
+
+def install(core):
+    app = core.app
+    lock, secret = install_daily(core), secrets.token_bytes(32)
 
     @app.get('/api/backups40')
     def choices():

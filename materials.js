@@ -775,7 +775,7 @@ function progress11() {
   ui11(
     'statusPage13',
     `<h1>功能与资料清单</h1><p>共 ${areas13.length} 个栏目、${allApps.length} 项学科工具。本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
- <p>数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。自动备份状态见「账号与显示」。</p>
+ <p>学习驾驶舱可查看今日计划、错题订正和学习覆盖。成绩管理支持按年级与学科设目标、导入表格和查看进步。数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。自动备份状态见「账号与显示」。</p>
  ${areas13.map(([title, , , children]) => `<h2>${title}</h2><div class=row>${children.map(([k, t]) => B(t, "openPath13('" + k + "')")).join('')}</div>`).join('')}
  <h2>学科工具 · ${allApps.length} 项</h2>${allApps.map(([k, title, desc]) => `<div class=row>${B(title, "openPath13('" + k + "')")}<span>${desc}</span><small>${records(k).length} 份自备文本</small></div>`).join('')}`,
   )

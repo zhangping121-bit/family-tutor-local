@@ -1,10 +1,10 @@
-家有同桌 · WorkBuddy 专家版 1.2.1（Windows x64）
+家有同桌 · WorkBuddy 专家版 1.3.6（Windows x64）
 
 
 
 1. 打开 WorkBuddy 并登录。在家长电脑上运行 FamilyTutorWB-Setup.exe。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。首次安装使用独立的空资料库，默认位置为 %USERPROFILE%/.family-tutor-wb。已有通用版可以继续使用，两个版本默认各自保存数据。
 
-2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.2.1.zip。此包只含专家配置和技能，需要先安装电脑程序。
+2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.6.zip。此包只含专家配置和技能，需要先安装电脑程序。
 
 3. 打开桌面「家有同桌 WorkBuddy」，点「应用中心 → WorkBuddy → 连接助手」，在「本机技能 · 家有同桌」下点「授权本页」。保持该页面打开。本机授权允许当前 Windows 账户下能运行家教命令的程序访问资料，只在可信电脑上使用。MCP 客户端需单独授权，用完点「断开」。
 
