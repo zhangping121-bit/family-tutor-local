@@ -132,7 +132,7 @@
     await load()
     const books=state.books
     if(name==='show_page'&&args.page==='apps'){dialog.close();shortcuts.openHub();return {ok:true}}
-    if(name==='show_page'&&!['errors','all'].includes(args.page))return {error:'请在 AI 家教工作台的 WorkBuddy 菜单授权后使用此页'}
+    if(name==='show_page'&&!['errors','all'].includes(args.page))return {error:'请在 家有同桌工作台的 WorkBuddy 菜单授权后使用此页'}
     const book=books.find(b=>b.id===args.paper)
     const q=book?.items.find(q=>+q.n===args.number)
     if(name==='show_question'&&!q) return {error:'找不到题目'}
@@ -195,7 +195,7 @@
     const g=c.getContext('2d')
     g.fillStyle='#f2faf6';g.fillRect(0,0,1280,720)
     g.fillStyle='#08654e';g.font='bold 32px sans-serif'
-    g.fillText('家庭自习室   /   讲题微课',72,78)
+    g.fillText('家有同桌   /   讲题微课',72,78)
     g.fillText((i+1)+' / '+total,1080,78)
     g.fillRect(72,112,1136*(i+1)/total,6)
     g.fillStyle='#143d35';g.font='42px sans-serif'

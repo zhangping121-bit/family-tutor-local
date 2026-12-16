@@ -22,7 +22,7 @@ from pathlib import Path
 import more_tests
 
 CLIENT = 'WB demo · isolated test'
-LOCAL = '本机技能 · AI 家教'
+LOCAL = '本机技能 · 家有同桌'
 
 
 @contextmanager

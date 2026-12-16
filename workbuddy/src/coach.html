@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WorkBuddy · AI 家教</title>
+<title>WorkBuddy · 家有同桌</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#152f54;font:16px/1.65 "Microsoft YaHei",sans-serif}
 a{color:#1555b3;text-decoration:none}header{background:#fff;border-bottom:1px solid #dbe3f0}
@@ -94,7 +94,7 @@ async function home(){
  if(c.length)btn(r,'复习记忆卡',()=>go('记忆卡'))
  const p=box('今日计划');drawTasks(p,t)
  const how=detail(p,'如何用微信拍题？')
- el(how,'p','点「连接助手」，核对后授权本页。用已绑定的微信通道发送裁切后的题图，附上“用 AI 家教批改，先让我核对原答”。确认后再让助手保存。若当前通道不能识图，可在电脑上点拍题批改。')
+ el(how,'p','点「连接助手」，核对后授权本页。用已绑定的微信通道发送裁切后的题图，附上“用 家有同桌批改，先让我核对原答”。确认后再让助手保存。若当前通道不能识图，可在电脑上点拍题批改。')
 }
 function school(p){let r=row(p);return {subject:sel(r,'学科',subjects),grade:inp(r,'年级','七年级')}}
 async function photo(){

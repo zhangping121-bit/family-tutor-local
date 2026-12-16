@@ -50,7 +50,7 @@ async def stdio(req:Request):
     s['seen']=now()
     if action=='bye':sessions.pop(key,None);return {}
     if action=='ping':return {}
-    if not s['tab']:return {'error':'请在 AI家教的「辅导工具」确认本次会话。'}
+    if not s['tab']:return {'error':'请在 家有同桌的「辅导工具」确认本次会话。'}
     tool,args=data.get('name'),data.get('args')
     if not validate(tool,args) or action!='call':raise HTTPException(400)
     if s['pending']:return {'error':'请等待上一次操作完成。'}
@@ -58,7 +58,7 @@ async def stdio(req:Request):
     done=asyncio.get_running_loop().create_future()
     s['pending'][token]=dict(name=tool,args=args,done=done,picked=False)
     try:return await asyncio.wait_for(done,8)
-    except asyncio.TimeoutError:return {'error':'操作未确认，请回到已授权的 AI家教 页面查看。'}
+    except asyncio.TimeoutError:return {'error':'操作未确认，请回到已授权的 家有同桌 页面查看。'}
     finally:s['pending'].pop(token,None)
 @app.post('/agent')
 async def agent(req:Request):

@@ -148,7 +148,7 @@ async function poll(){
       dirty=false;await refreshBookList();openPath13(location.hash.slice(1)||'dashboard',false)
       if(modal.open)describe()
     }
-  }catch{previous='';box.textContent='服务暂时离线，请重新打开桌面的 AI 家教。'}
+  }catch{previous='';box.textContent='服务暂时离线，请重新打开桌面的 家有同桌。'}
   finally{polling=false}
 }
 function open(){
@@ -180,7 +180,7 @@ function highlight(key){
   prev?.removeAttribute('aria-current')
   active.setAttribute('aria-current','page')
   tabs.scrollLeft=Math.max(0,active.offsetLeft-tabs.clientWidth/2+active.offsetWidth/2)
-  document.title='AI家教 · '+views[key]
+  document.title='家有同桌 · '+views[key]
 }
 function renderPanel(key){
   if(student24.active())return openPath13('apps')

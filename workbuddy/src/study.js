@@ -30,7 +30,7 @@ window.StudyApps = (() => {
       ctx.font = 'bold ' + size + 'px system-ui'
       ctx.fillText(text, 500, y, 880)
     }
-    line('家庭自习室   /   成长勋章', 150, 44)
+    line('家有同桌   /   成长勋章', 150, 44)
     for (const [radius, color] of [[197, '#eba942'], [177, '#ffedc8'], [163, '#12614f']]) {
       ctx.fillStyle = color
       ctx.beginPath()

@@ -54,5 +54,5 @@ if __name__ == '__main__':
         if show and sys.platform == 'win32':
             import ctypes
             ctypes.windll.user32.MessageBoxW(
-                None, '无法启动本机服务。请先关闭旧版 AI家教，然后重试。', 'AI家教', 16)
+                None, '无法启动本机服务。请先关闭旧版 家有同桌，然后重试。', '家有同桌', 16)
         raise

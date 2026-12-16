@@ -1,4 +1,5 @@
 FROM python:3.12-slim-bookworm
+LABEL org.opencontainers.image.title="家有同桌 Docker 版" org.opencontainers.image.description="AI 家庭教育辅导系统"
 LABEL org.opencontainers.image.source="https://github.com/zhangping121-bit/family-tutor-local"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     TUTOR_CONTAINER=1 TUTOR_DATA=/data HOME=/tmp

@@ -182,7 +182,7 @@
     const g=c.getContext('2d')
     g.fillStyle='#f2faf6';g.fillRect(0,0,1280,720)
     g.fillStyle='#08654e';g.font='bold 32px sans-serif'
-    g.fillText('家庭自习室   /   讲题微课',72,78)
+    g.fillText('家有同桌   /   讲题微课',72,78)
     g.fillText((i+1)+' / '+total,1080,78)
     g.fillRect(72,112,1136*(i+1)/total,6)
     g.fillStyle='#143d35';g.font='42px sans-serif'

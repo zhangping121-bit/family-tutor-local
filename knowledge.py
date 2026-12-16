@@ -1,4 +1,4 @@
-"""AI家教 · read-only Tencent IMA adapter for the local Windows edition."""
+"""家有同桌 · read-only Tencent IMA adapter for the local Windows edition."""
 import ctypes
 from ctypes import wintypes
 from http.client import HTTPSConnection

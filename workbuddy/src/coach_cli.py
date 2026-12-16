@@ -44,9 +44,9 @@ def command(client,argv,tools,valid):
             time.sleep(.25)
             version=health()
             if version:break
-    if version not in ('1.2.0','1.2.1'):return {'error':'请从桌面打开 AI家教 WorkBuddy 1.2，关闭旧版本服务。'}
+    if version not in ('1.2.0','1.2.1'):return {'error':'请从桌面打开 家有同桌 WorkBuddy 1.2，关闭旧版本服务。'}
     try:client.key=protect(secret_path().read_bytes(),True).decode()
-    except Exception:return {'error':'请打开 AI 家教工作台，点应用中心 → WorkBuddy → 连接助手，在本机技能一项点授权本页。','url':url}
+    except Exception:return {'error':'请打开 家有同桌工作台，点应用中心 → WorkBuddy → 连接助手，在本机技能一项点授权本页。','url':url}
     result=client.send('call',name=name,args=args)
     if isinstance(result,dict) and 'error' in result:result['url']=url
     return result

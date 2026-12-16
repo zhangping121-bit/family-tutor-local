@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全科自学 · AI 家教</title>
+<title>全科自学 · 家有同桌</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.65 "Microsoft YaHei",sans-serif;background:#f5f7fb;color:#15335a;margin:0}
 main,header div{width:min(1050px,94%);margin:auto}header{background:white;border-bottom:1px solid #dce4ef}header div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header div{padding:16px 0}header b{font-size:21px;margin-right:auto}a{color:#1455bb;text-decoration:none}main{padding:16px 0 60px}
@@ -72,7 +72,7 @@ function field(p,title,t='input'){const x=add(add(p,'label',title),t);return x}
 function prepare(u){
  const p=panel(u)
  add(p,'p','可以直接在这里备课，也可以把下面的话发给 WorkBuddy。完成后刷新本页。')
- add(p,'small','请用 AI 家教为“'+picker.selectedOptions[0].text+'”的“'+u.title+'”准备一小段讲义和两道不同的四选一检测题。先让我核对，再用 prepare_unit 保存。课次编号 '+u.unit)
+ add(p,'small','请用 家有同桌为“'+picker.selectedOptions[0].text+'”的“'+u.title+'”准备一小段讲义和两道不同的四选一检测题。先让我核对，再用 prepare_unit 保存。课次编号 '+u.unit)
  const notes=field(p,'讲义 · 概念、实例和做法','textarea'),items=[]
  for(let i=1;i<3;i++){
    let a=add(p,'article');const question=field(a,'第 '+i+' 题'),r=add(a,'div','','row')

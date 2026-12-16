@@ -1772,7 +1772,7 @@ function annotatedRef26(index, page) {
   } finally {
     fromURL13 = prev
   }
-  document.title = 'AI家教 · ' + ref.name
+  document.title = '家有同桌 · ' + ref.name
   $('backRef26').onclick = () => openPath13(chapter ? 'subject' + subjects.indexOf(ref.subject) : 'today')
   $('zoomRef26').onclick = () => previewPage(pages[page - 1])
   $('source26')
@@ -3532,7 +3532,7 @@ function nav11(name) {
       history.pushState(null, '', '#' + key)
     current13 = key
   }
-  document.title = 'AI家教 · ' + paths13.get(key).entry[1]
+  document.title = '家有同桌 · ' + paths13.get(key).entry[1]
   portal25.recent(key)
 }
 // Keep the selected label visible when a tablet rotates or the viewport shrinks.
@@ -3935,7 +3935,7 @@ const log23 = (() => {
         type: 'text/csv;charset=utf-8',
       }),
     )
-    a.download = 'AI家教-学习记录-' + today() + '.csv'
+    a.download = '家有同桌-学习记录-' + today() + '.csv'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 3000)
   }
@@ -5090,7 +5090,7 @@ const medals37 = (() => {
       g.fillStyle = curtain
       g.fillRect(0, 0, w, h)
       const header = square ? 62 : tall ? 115 : 82
-      line('AI 家教   /   ' + spec.category, 63, header, 32, '#ffffff', 700, 602, 'left')
+      line('家有同桌   /   ' + spec.category, 63, header, 32, '#ffffff', 700, 602, 'left')
       line(meta.tag, 1016, header, 34, accent, 800, 385, 'right', 'Arial,"Microsoft YaHei"')
       path('M64 ' + (header + 43) + 'H1016', null, '#ffffff55', 2)
       for (let j = 0; j < 3; j++) {
@@ -5212,7 +5212,7 @@ const medals37 = (() => {
     }
     d.onchange = redraw
     q('.quote37 input').oninput = redraw
-    const file = 'AI家教-' + spec.category + '-' + spec.meta(false).title
+    const file = '家有同桌-' + spec.category + '-' + spec.meta(false).title
     report23.share(d, c, file)
     q('.row .green').onclick = () => download(c, file, q('[role=status]'))
     redraw()
@@ -6012,7 +6012,7 @@ const recorder23 = (() => {
           out.value = r.text || ''
           msg.textContent = r.error || (out.value ? '请核对文字，再插入。' : '没有听清，请重说。')
         } catch {
-          msg.textContent = '请重新打开桌面 AI家教，或在输入框按 Win + H。'
+          msg.textContent = '请重新打开桌面 家有同桌，或在输入框按 Win + H。'
         }
       }
     } catch {
@@ -7662,8 +7662,8 @@ function afterScreen15(old, name, y) {
     requestAnimationFrame(() => {
       if (view === name) scrollTo(0, top)
     })
-  if (name === 'list') document.title = 'AI家教 · ' + book.name
-  if (name === 'tonight') document.title = 'AI家教 · ' + (root.querySelector('h1')?.textContent || '讲题')
+  if (name === 'list') document.title = '家有同桌 · ' + book.name
+  if (name === 'tonight') document.title = '家有同桌 · ' + (root.querySelector('h1')?.textContent || '讲题')
   updateBar15()
   pending15()
   if (name === 'shelf' || name === 'prefs11' || name === 'today') storageNotice17()
@@ -7850,7 +7850,7 @@ function editQ(n) {
     saveBtn = $('commit17'),
     ack = $('approve17'),
     hint = $('hint17')
-  document.title = 'AI家教 · 核对第 ' + n + ' 题'
+  document.title = '家有同桌 · 核对第 ' + n + ' 题'
   one('.prev17').disabled = !i
   one('.next17').disabled = i === opts.length - 1
   $('select17').onchange = (e) => editQ(+e.target.value)
@@ -8094,7 +8094,7 @@ async function storageNotice17() {
       note.className = 'alert17 disk17'
       note.setAttribute('role', 'status')
       note.textContent =
-        '备课服务需要重启。已备好的题可以继续讲。请先保存手头的工作，重启电脑后双击桌面上的「AI家教」，让新题继续备课。'
+        '备课服务需要重启。已备好的题可以继续讲。请先保存手头的工作，重启电脑后双击桌面上的「家有同桌」，让新题继续备课。'
       if (place.classList.contains('backup15')) place.before(note)
       else place.after(note)
       return
@@ -9049,7 +9049,7 @@ const links25 = (() => {
         .map(([, x]) => x)
         .filter((x) => $('accounts25').checked || x.group !== '学习账号')
       const a = document.createElement('a')
-      a.download = 'AI家教-学习链接.json'
+      a.download = '家有同桌-学习链接.json'
       a.href = URL.createObjectURL(new Blob([JSON.stringify(arr, null, 2)], { type: 'application/json' }))
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 4000)
@@ -9776,7 +9776,7 @@ const settings25 = (() => {
         r = menu.getBoundingClientRect()
       if (b.top < r.top || b.bottom > r.bottom) menu.scrollTop += b.top - r.top - 12
     }
-    document.title = 'AI家教 · 系统设置 · ' + paths13.get(key).entry[1]
+    document.title = '家有同桌 · 系统设置 · ' + paths13.get(key).entry[1]
   }
   function backup() {
     openPath13('settings')
@@ -9905,7 +9905,7 @@ const settings25 = (() => {
       try {
         await api('quit', {})
         if (hosted) return location.replace('/')
-        document.body.innerHTML = '<main><h2>已退出 AI家教</h2>可以关闭此页面。</main>'
+        document.body.innerHTML = '<main><h2>已退出 家有同桌</h2>可以关闭此页面。</main>'
       } catch {
         if (hosted) return location.replace('/')
         tip('源码启动时请在终端按 Ctrl+C 停止服务。')
@@ -16614,7 +16614,7 @@ async function init5() {
   } catch (e) {
     console.error(e)
     $('root').innerHTML =
-      '<section id=boot13 role=alert><h2>暂时无法打开 AI家教</h2><p>请检查服务是否已启动，必要时重新登录，再点重试。</p><button onclick="location.reload()">重新连接</button></section>'
+      '<section id=boot13 role=alert><h2>暂时无法打开 家有同桌</h2><p>请检查服务是否已启动，必要时重新登录，再点重试。</p><button onclick="location.reload()">重新连接</button></section>'
   }
 }
 function openIma22(keyword = '', standalone = false) {
@@ -16719,7 +16719,7 @@ function openIma22(keyword = '', standalone = false) {
         done(res)
       })
       .catch(() => {
-        if (d.isConnected) message('无法连接本机知识库服务。请双击桌面「AI家教」重新启动后重试。')
+        if (d.isConnected) message('无法连接本机知识库服务。请双击桌面「家有同桌」重新启动后重试。')
       })
       .finally(() => {
         clearTimeout(timeout)

@@ -51,9 +51,9 @@ def install(home,base,test=False):
  if full:
   items=load(accounts[0]);cat=load(index);reg=load(registry)
   if name not in items:items.append(name)
-  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='AI 家教 · 拍题与复习',version='1.2.1'))
+  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='家有同桌 · 拍题与复习',version='1.2.1'))
   for item in cat['plugins']:
-   if item.get('name')==name:item.update(version='1.2.1',description='AI 家教 · 拍题、学科自学、组卷、复测及家长报告')
+   if item.get('name')==name:item.update(version='1.2.1',description='家有同桌 · 拍题、学科自学、组卷、复测及家长报告')
   entries=reg['plugins'].setdefault(name+'@my-experts',[])
   entry=next((v for v in entries if v.get('scope')=='user'),None)
   if entry is None:
@@ -117,7 +117,7 @@ def install(home,base,test=False):
  if not test:
   target=dest/'app/FamilyTutor.exe'
   env=dict(os.environ,TUTOR_WB_EXE=str(target))
-  subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"""$w=New-Object -ComObject WScript.Shell;$l=$w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'AI家教 WorkBuddy.lnk'));$l.TargetPath=$env:TUTOR_WB_EXE;$l.WorkingDirectory=Split-Path $env:TUTOR_WB_EXE;$l.Save()"""],env=env,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
+  subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"""$w=New-Object -ComObject WScript.Shell;$l=$w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) '家有同桌 WorkBuddy.lnk'));$l.TargetPath=$env:TUTOR_WB_EXE;$l.WorkingDirectory=Split-Path $env:TUTOR_WB_EXE;$l.Save()"""],env=env,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
   shutil.copyfile(expert/'README.md',dest/'使用说明.txt')
   upgrade_service(base)
   subprocess.Popen([target],cwd=target.parent)
@@ -133,4 +133,4 @@ if __name__=='__main__':
   full=install(Path.home(),Path(os.environ['LOCALAPPDATA'])/'Programs')
   msg=('已登记到我的专家。' if full else '已安装技能和连接器，请在 WorkBuddy 中导入专家 ZIP。')+'请重开 WorkBuddy 并新建家教对话。在工作台点「应用中心 → WorkBuddy → 连接助手」，核对本机技能后点「授权本页」。'
  except Exception as e:msg='安装未全部完成。'+str(e)
- ctypes.windll.user32.MessageBoxW(None,msg,'AI 家教 · WorkBuddy',0)
+ ctypes.windll.user32.MessageBoxW(None,msg,'家有同桌 · WorkBuddy',0)

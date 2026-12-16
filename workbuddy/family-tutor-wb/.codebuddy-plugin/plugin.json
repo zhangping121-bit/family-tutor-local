@@ -2,7 +2,7 @@
   "name": "family-tutor-wb",
   "plugin": "family-tutor-wb",
   "version": "1.2.1",
-  "description": "Guided practice and evidence-based review with a local family workbook.",
+  "description": "家有同桌 WorkBuddy 专家版 · AI 家庭教育辅导系统",
   "author": {
     "name": "张禹煊"
   },
@@ -26,7 +26,7 @@
   "expertType": "agent",
   "agentName": "family-coach",
   "displayName": {
-    "zh": "AI 家教 · 张禹煊",
+    "zh": "家有同桌 · 张禹煊",
     "en": "Family Tutor"
   },
   "profession": {
@@ -35,7 +35,7 @@
   },
   "displayDescription": {
     "zh": "发来一道题，先看孩子卡在哪一步。确认后收进错题本，隔天再独立做一次。",
-    "en": "Guided practice and evidence-based review with a local family workbook."
+    "en": "家有同桌 WorkBuddy 专家版 · AI 家庭教育辅导系统"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "02-Engineering",

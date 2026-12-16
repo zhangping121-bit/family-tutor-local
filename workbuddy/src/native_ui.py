@@ -131,6 +131,7 @@ def asset(name):
             for port in (17924,17925,17926):
                 data=data.replace(('http://127.0.0.1:'+str(port)).encode(),('/local/'+str(port)).encode())
             data=data.replace(b'return {show,get preview(){return preview}}',b'return {show,handle,get preview(){return preview}}')
+        data=data.replace('AI家教'.encode(),'家有同桌'.encode()).replace('AI 家教'.encode(),'家有同桌'.encode())
         ASSETS[name]=data
     return ASSETS[name]
 
@@ -198,7 +199,7 @@ def forward(method,port,path,body,headers):
         res=c.getresponse()
     except (HTTPError,OSError):
         c.close()
-        return Response('{"detail":"请打开桌面 AI 家教，再刷新资料。"}',503,media_type='application/json')
+        return Response('{"detail":"请打开桌面 家有同桌，再刷新资料。"}',503,media_type='application/json')
     def close():res.close();c.close()
     def stream():
         try:

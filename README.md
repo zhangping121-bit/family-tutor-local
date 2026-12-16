@@ -4,7 +4,7 @@
 
 <p align="center"><strong>让家长辅导有方法，让孩子学习有方向。</strong></p>
 
-<p align="center">一位初一孩子的父亲，为家庭教育开发的免费开源 AI 家教系统。</p>
+<p align="center">创始人 张禹煊 · 一位初一孩子的父亲，为家庭教育开发的免费开源 AI 家教系统。</p>
 
 <p align="center">AI 备课 · 智能讲题 · 错题复习 · 趣味课程 · 自主学习 · 成长激励</p>
 
