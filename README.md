@@ -1,23 +1,35 @@
-<h1 align="center">家有同桌</h1>
+<h1 align="center">家有同桌 · FamilyDesk</h1>
 
-<h3 align="center">AI 家庭教育辅导系统</h3>
+<p align="center"><strong>免费开源的 AI 家庭教育辅导系统</strong><br>让家长辅导有方法，让孩子学习有方向。</p>
 
-<p align="center"><strong>让家长辅导有方法，让孩子学习有方向。</strong></p>
+<p align="center"><a href="#功能思维导图">功能思维导图</a> · <a href="#新版截图">新版截图</a> · <a href="#功能清单">功能清单</a><br>
+<a href="#快速体验">快速体验</a> · <a href="#安装与升级">安装与升级</a> · <a href="CHANGELOG.md">更新日志</a></p>
 
-<p align="center">创始人 张禹煊 · 一位初一孩子的父亲，为家庭教育开发的免费开源 AI 家教系统。</p>
+家有同桌从孩子手上的那道题开始。家长导入试卷，备好第一句怎么问。孩子卡住了，再看一条提示。隔几天合上讲解，独立做一遍。看学习记录时，能分清哪道题是听懂了，哪道题已经能自己做了。
 
-<p align="center">AI 备课 · 智能讲题 · 错题复习 · 趣味课程 · 自主学习 · 成长激励</p>
+**把备课交给 AI，把时间留给孩子。** 试卷和学习记录保存在自家的电脑或服务器上。分题、通用引导和错题复练可以直接用，针对题目的 AI 备课与追问需要[自行连接模型](#需要自己准备什么)。
 
-<p align="center"><strong>把备课交给 AI，把时间留给孩子。</strong><br>
-—— 毕竟，孩子是我们一辈子的事业。</p>
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
 
-<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe">Windows 通用版</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip">Docker / NAS 部署包</a></strong>　｜　<strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe">WorkBuddy 专家版</a></strong></p>
+> **当前下载**　[Windows 和 Docker v2.6.0、WorkBuddy 1.3.6](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0)。
+>
+> **新版预览**　多孩子档案、教材资源匹配、同一 Wi-Fi 手机练习与拍题传回可从 [`main` 源码](#开发者说明)体验，尚未打进上述安装包。
 
-<p align="center"><a href="#安装与升级">安装指南</a> · <a href="#快速体验">快速体验</a> · <a href="#功能清单">功能清单</a> · <a href="docs/screenshots">44 张实机截图</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0">v2.6.0 发布页</a></p>
+[![家有同桌学习概览，查看今日计划、错题订正、学习趋势和学科分布](docs/screenshots/01-overview.png)](docs/screenshots/01-overview.png)
 
-<p align="center"><a href="#数据与隐私">数据与隐私</a> · <a href="#未来规划">未来规划</a> · <a href="#联系与反馈">联系我</a></p>
+<p align="center"><a href="docs/screenshots/README.md">浏览全部 51 张截图</a> · <a href="#数据与隐私">数据与隐私</a> · <a href="#联系与反馈">联系与反馈</a></p>
 
-## 我给我儿子做个 AI 家教系统，还免费开源了
+## 功能思维导图
+
+左边是选教材、讲题和复习，右边是手机联动、成长激励、专家辅导和换机。图中包含源码预览、Windows 独立版和 WorkBuddy 专属功能，具体版本见[功能清单](#功能清单)。
+
+[![家有同桌八个使用场景，家庭档案、教材资源、试卷讲解、错题复习、手机联动、成长激励、专家辅导、备份换机](docs/feature-map.png)](docs/feature-map.png)
+
+[高清大图](docs/feature-map.png) · [可缩放的 SVG](docs/feature-map.svg) · [学习资源与手机联动指南](docs/resource-packs.md)
+
+## 我给儿子做了个 AI 家教系统
+
+*创始人 张禹煊 · 一位初一孩子的父亲*
 
 我儿子上初一。陪了他一个星期，我才发现，好多知识点他是真不会。
 
@@ -41,21 +53,68 @@
 
 **我还做了一个 WorkBuddy 版。** 要是有五道题都做错了，我想先弄清楚，这五道题是不是都卡在同一个地方。能一起讲的就一起讲，讲完换几个数，让他自己再试一次。省下来的时间，我宁愿坐在旁边听他把思路讲完。
 
+**毕竟，孩子是我们一辈子的事业。**
+
+### 家里用哪个版本
+
 | 家里怎么用 | 选哪个版本 |
 | --- | --- |
 | 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.6.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
 | 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.6.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
 | 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.6](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
 
-**这次三个版本都加了学习驾驶舱和成绩管理。** 我想看的是，上周还得我提醒的题，这周他自己能做几道？再拿两张卷子比一比，进步在哪儿？[看新版怎么用](#这次更新了什么)
+> 第一次打开，资料库是空的。可以先[粘贴一道例题](#快速体验)。截图里的试卷、教材、图片和学习记录仅作演示，家庭资料和模型由使用者自备。
 
-> **第一次打开，资料库是空的。** 可以先粘贴一道题试用。分题、引导卡、错题复练和互动图解都能直接用。针对题目的 AI 备课和追问需要自行连接模型。试卷、教材、图片、音视频和模型由每个家庭自备。
+## 新版截图
 
-**01　学习概览**　今天的计划做了多少、以前的错题改了几道，还有多少题没碰过，点开三个仪表就能接着看。
+下面是 2026 年 12 月 17 日的 `main` 源码界面。电脑端使用全新资料库和模拟学习记录，手机端使用浏览器模拟手机屏幕，演示题由项目自备。
 
-![家有同桌学习驾驶舱与学习趋势](docs/screenshots/01-overview.png)
+### 同一台电脑，两个孩子分别学
 
-*44 张实机截图使用模拟试题和学习记录。01 至 34、39 至 43 展示通用工作台与 Docker 登录界面，35 至 38 和 44 展示 WorkBuddy 专家版。点击图片可看大图。*
+小满上七年级，小禾上四年级。家长在「学习资源中心 → 切换孩子」选择档案，给两个孩子分别设定年级、学期、学科和教材。家里的资料可以共用，成绩、错题和学习进度分别保存。
+
+<p align="center"><img src="docs/screenshots/45-family.png" width="480" alt="两个孩子共用资料，当前为七年级的小满，可切换至四年级的小禾"></p>
+
+<details>
+<summary>查看资源中心和教材匹配过程（2 张）</summary>
+
+先筛选「七年级 · 上学期 · 数学 · 华东师大版（2024）」，核对后点「设为学习范围」。自备练习包可以离线导入，也可以从可信链接下载。
+
+![学习资源中心，按年级、学期、学科、教材版本筛选和管理练习包](docs/screenshots/46-resources.png)
+
+如果资料放在 U 盘上，选择文件夹后，核对匹配到的孩子、教材和章节，再点「确认激活」。目录名称识别有误，可以先改正，也可以稍后「调整匹配」。原件仍在 U 盘上。
+
+![将七上数学资料匹配给小满，确认华东师大版和有理数章节后激活](docs/screenshots/47-activate.png)
+
+</details>
+
+### 手机练一道题，把过程传回电脑
+
+家长在电脑端点「手机联动」，选一份练习包，孩子扫码后就能做题。第 1 题点「我学会了」，电脑收到的是学习进度。第 2 题写在纸上，可以拍下来，家长核对后再收进试题或试卷。
+
+<p align="center">
+<img src="docs/screenshots/48-phone-study.png" width="31%" alt="手机练习，完成第 1 题后进度已同步到电脑">
+<img src="docs/screenshots/49-phone-photo.png" width="31%" alt="手机选择第 2 题的照片，检查清晰度后确认上传">
+</p>
+
+<details>
+<summary>查看电脑收图和 WorkBuddy 拍题批改（2 张）</summary>
+
+<p align="center"><img src="docs/screenshots/50-inbox.png" width="510" alt="电脑收到升温计算题，家长可选择加入试题、加入试卷或丢弃"></p>
+
+在 W 版「拍题批改」中，也能接收手机上的照片。家长核对题干、孩子原答和参考答案，再确认判定。这里展示的是手工填写的示例。
+
+![WorkBuddy 拍题批改，小满的年级和核对后的原答](docs/screenshots/51-wb.png)
+
+</details>
+
+扫码连接使用局域网 HTTP 明文传输，请只在可信家庭 Wi-Fi 下开启。电脑要保持运行，结束连接前请先接收照片。Docker 版沿用[家庭登录方式](DOCKER.md)。[查看连接步骤与限制](docs/resource-packs.md#手机联动)
+
+### 看一次考试，也看这几周怎么走过来
+
+这组示例中，地理最近一次得分率是 87%，高于约定的 85% 目标。可以和孩子一起回看两次回落之后，哪几类题做得更稳了。
+
+![四科成绩与地理六次得分率趋势，虚线标出目标](docs/screenshots/39-scores.png)
 
 ## 开发初衷和产品理念
 
@@ -287,9 +346,27 @@
 
 <a name="已实现功能"></a>
 
+
 ## 功能清单
 
 **第一次用，拿孩子今晚卡住的那道题试试。** 打开「试卷与试题 → 导入试题」，粘贴题干和参考答案，保存后点「讲这道题」。点「先问」，听听他打算从哪一步开始。没有现成的卷子，也可以用[这道例题](#快速体验)。
+
+| 家里想做的事 | 主要功能 | 从哪里开始 | 可用版本 |
+| --- | --- | --- | --- |
+| 安排今天的学习 | 今日任务、学习趋势、学科分布、订正进度 | [全局看板](#全局看板) | 已发布 |
+| 拿一道题备课 | 识别分题、配对答案、分级提示、变式练习 | [试卷与试题](#试卷与试题) | 已发布，识别与 AI 需配置 |
+| 确认孩子真会了 | 错因归类、预约复习、独立复测、学情报告 | [错题复习](#错题复习) | 已发布 |
+| 跟踪每次进步 | 成绩导入、目标线、得分率趋势、喜报、勋章、海报 | [成绩管理](#成绩管理) · [成长激励](#我还给儿子做了个积分系统) | 已发布 |
+| 找资料和练习方法 | 教材目录、知识点、互动图解、听写与背诵 | [学科资料](#学科资料) · [应用中心](#应用中心) | 已发布，部分工具需自备内容 |
+| 让助手协助批改 | 拍题、批改整卷、按错因组卷、生成家长报告 | [WorkBuddy 专家版](#workbuddy-专家版) | 专家版 1.3.6，需授权 |
+| 让几个孩子共用一台电脑 | 分档案选年级和教材，进度、错题和成绩分别记录 | [家庭档案](#同一台电脑两个孩子分别学) | `main` 源码预览 |
+| 更换教材或加资料 | 资源包下载、更新、卸载、离线导入、只读挂载与激活 | [学习资源中心](docs/resource-packs.md) | `main`，挂载用电脑端 Edge 或 Chrome |
+| 用手机学或拍题 | 一次性扫码、练习进度回传、照片预览与接收 | [手机联动](docs/resource-packs.md#手机联动) | `main` 本机版与 W 版 |
+| 换入口或换电脑 | 全新安装默认共用学习库，换机可校验、恢复并回退 | [数据与隐私](#数据与隐私) · [换机助手](docs/independent.txt) | `main` Windows，换机助手限独立版 |
+
+**年级与内容范围**　源码可选一年级至高三，每个年级提供一道数学体验题。完整教材、配套题库、音视频和机构账号需自备。已有学科工具仍以七年级为主。
+
+### 已发布版的常用入口
 
 **v2.6.0 通用版**　[全局看板](#全局看板) · [试卷与试题](#试卷与试题) · [错题复习](#错题复习) · [成绩管理](#成绩管理) · [学科资料](#学科资料) · [应用中心](#应用中心) · [系统设置](#系统设置) · [WorkBuddy 专家版](#workbuddy-专家版)
 
@@ -317,7 +394,7 @@
 
 ### 成绩管理
 
-从「错题复习 → 成绩管理」进入。年级筛选从一年级到高三，学科可选数学、语文、英语等 11 科。这里的年级用来分开记成绩，内置学习工具仍以七年级为主。
+从「错题复习 → 成绩管理」进入。年级筛选从一年级到高三，学科可选数学、语文、英语等 11 科。v2.6.0 中的年级用来分开记成绩，内置学习工具仍以七年级为主。
 
 - **设目标**　按年级和学科填写目标分与满分。修改目标从下次录入生效，历史记录保留当时的目标。
 - **记成绩**　可以手填、粘贴表格，或按模板导入 Excel（.xlsx）、CSV、TSV。也可以从成绩截图、试卷照片或 PDF 首页提取分数，先核对再保存。图片和扫描件需要配置 OCR。
@@ -354,15 +431,15 @@
 - **证据星、勋章和心愿**　在[成长记录与心愿](docs/screenshots/26-wishes.png)里和孩子约好几颗星换什么。孩子独立复述并通过检测可以得星，点开[我的勋章](docs/screenshots/27-medals.png)还能挑对应挑战。做[收藏海报](docs/screenshots/28-poster.png)时可沿用上次的主题和尺寸。兑换心愿后，勋章仍然保留。
 - **设备与服务**　在「硬件接入」查看相机、高拍仪和麦克风。「模型与连接」可自定义讲题，进入「AI 连接」测试模型。遇到问题先做「环境自检」。从「记忆」回看学习记录，从「更新日志」查看版本变化。
 
-### 这次更新了什么
+### 两张卷子满分不同怎么比较
 
-**39　两张卷子满分不一样，怎么比？**
+[看得分率与目标图](docs/screenshots/39-scores.png)
 
 打个比方，上次数学考了 78 分，这次考了 96 分。我一看，涨了 18 分。再看看卷子，上回满分 100，这回满分 120。换成得分率，才看明白，**从 78% 到了 80%，进步了 2 个百分点。**
 
 卷子难易还有区别。坐到儿子旁边，我更想问他一句，“上回哪道题你得等我提醒，这回自己就做出来了？”把那道题找出来，让他给我讲一遍。
 
-![数学三次得分率和各科目标仪表](docs/screenshots/39-scores.png)
+按同一学科比较，再对照题目难度和错因。[回到新版趋势图](#看一次考试也看这几周怎么走过来)
 
 <details>
 <summary>40 至 43　从约定一个目标，到给孩子做一张喜报</summary>
@@ -416,7 +493,7 @@
 
 [下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Expert-1.3.6.zip)
 
-**专家版 1.3.6** 同步了 v2.6.0 的学习驾驶舱、成绩管理、道法背诵、逐句默写核对和数学单位检查。它是单独安装的 Windows x64 程序，默认使用独立的空资料库。Windows 通用版和 Docker 版不含 WorkBuddy 专家。 WorkBuddy 对话可能经过云端，也可能消耗额度，发题前请先遮掉孩子的个人信息。
+**专家版 1.3.6** 同步了 v2.6.0 的学习驾驶舱、成绩管理、道法背诵、逐句默写核对和数学单位检查。它是单独安装的 Windows x64 程序。已发布的 1.3.6 安装包默认使用独立的空资料库。当前源码对全新 Windows 安装默认共用通用版数据库，保留原有独立库和手动配对设置。Windows 通用版和 Docker 版不含 WorkBuddy 专家。WorkBuddy 对话可能经过云端，也可能消耗额度，发题前请先遮掉孩子的个人信息。
 
 | 家里要做的事 | WorkBuddy 版可以怎么用 |
 | --- | --- |
@@ -459,7 +536,7 @@
 
 ## 安装与升级
 
-只用一台 Windows 电脑，直接下载安装版就行。想在电脑上备课、拿平板坐到孩子身边讲题，可以在家里的电脑或 NAS 上部署 Docker 版，几台设备共用一份资料。 已经用 WorkBuddy 的家庭可选[独立专家版](workbuddy/README.md)，只需下载对应的安装程序。
+只用一台 Windows 电脑，直接下载安装版就行。想在电脑上备课、拿平板坐到孩子身边讲题，可以在家里的电脑或 NAS 上部署 Docker 版，几台设备共用一份资料。已经用 WorkBuddy 的家庭可选[独立专家版](workbuddy/README.md)，只需下载对应的安装程序。
 
 ### Windows 安装版
 
@@ -520,11 +597,15 @@ docker compose exec tutor python docker_access.py password
 
 **一个 Docker 实例供一个互相信任的家庭使用。** 拿到家庭密码的人可以查看、修改、下载和删除同一份资料。家长和学生模式用于切换学习方式，两种模式共用数据。请保管好密码，勿分享带密码的终端截图。
 
-| 版本 | 数据存放和备份 |
+| 已发布版本 | 数据存放和备份 |
 | --- | --- |
 | Windows | 默认保存在 `%USERPROFILE%\.family-tutor-local`。可用 `TUTOR_DATA` 改目录、`TUTOR_PORT` 改端口。在「系统设置 → 账号与显示」备份数据库，另存「我的资料」文件夹、录像、海报和导出的微课。 |
 | Docker | `family-data` 卷挂载到 `/data`，包含家庭密码、配置、数据库和自备资料。OCR 组件在独立卷。升级、换机、重置密码前请看[备份与恢复步骤](DOCKER.md)。 |
 | WorkBuddy | 默认保存在 `%USERPROFILE%\.family-tutor-wb`，本机端口为 `18943`。本机技能和 MCP 分开授权，用完可在连接助手中断开。不要把授权文件随备份发给他人。 |
+
+**Windows 源码预览**　同一 Windows 用户全新安装 W 版时，默认与通用版共用学习数据库。已有的独立库、自定义目录和手动配对路径保持原样。W 版自动备份仍放在自己的目录。切换程序前先保存并退出，避免两边同时修改。
+
+**换电脑**　[独立版换机助手](docs/independent.txt)会校验迁移包并恢复到新库，保留旧库供回退。换机包没有加密，请妥善保管。挂载的文件夹只登记目录，原件需要另外带走并重新授权。只备份数据库时，记得另存「学习资源」和「我的资料」目录。
 
 **通用版的每日备份**　服务运行期间每天保存一次数据库快照，存到数据目录的「备份」文件夹，保留最近 7 个备份日。手动备份另存。图片、音视频和独立配置请另外备份。磁盘空间紧张时可把环境变量 `TUTOR_AUTO_BACKUP` 设为 `0` 并重启。删除原记录后，旧备份中可能仍有副本。
 
@@ -567,6 +648,8 @@ docker compose exec tutor python docker_access.py password
 
 推荐 Python 3.11 或 3.12。在项目根目录打开 Windows PowerShell。
 
+试用 `main` 前先备份现有资料。要单独试用任一版本，在运行服务前执行 `$env:TUTOR_DATA = Join-Path $env:TEMP ("FamilyDesk-" + [guid]::NewGuid())`，让本次 PowerShell 会话使用新的临时目录。家庭正式使用时请选持久目录。
+
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
@@ -575,8 +658,19 @@ py -3 -m venv .venv
 
 打开 [本机工作台](http://127.0.0.1:17933/)，按 Ctrl+C 停止。首次导入建议用带文字层的 PDF。每题另起一行，以 `1.` 或 `2、` 这样的题号开头。识别不出题号时按页展示。复杂排版的 Word 文档建议先转 PDF。
 
+先退出通用版，回到项目根目录，按下面步骤试用 W 版工作台。连接 WorkBuddy 还需按[专家版说明](workbuddy/README.md)安装并授权。
+
+```powershell
+.\.venv\Scripts\python -m pip install -r workbuddy\src\requirements.txt
+Set-Location workbuddy\src
+..\..\.venv\Scripts\python portable.py
+```
+
+要打包带换机助手的独立版，可在项目根目录安装 `requirements-windows.txt` 的依赖，在 PowerShell 7 中运行 `.\build-independent.ps1 -Python .\.venv\Scripts\python.exe`。请使用干净的构建目录，并查看[独立版说明](docs/independent.txt)。
+
 - Windows OCR 可安装 [requirements-windows.txt](requirements-windows.txt) 中的依赖。其他环境可配置 RapidOCR。源码版也支持自行安装 `llama-cpp-python`，把 GGUF 模型放入 `models` 目录。
 - 额外安装 `httpx`、`playwright` 和 Edge 后，可分别运行 `test_local.py`、`test_workspace.py`、`test_study.py`、`test_review.py`、`test_extensions.py` 和 `test_docker.py`。测试用独立临时数据目录。设 `TUTOR_TEST_VIDEO=1` 可额外测试配音视频生成。
+- 新版回归测试覆盖 `test_packs.py`、`test_family53.py`、`test_transfer.py`，以及 `workbuddy/test_shared_library.py`、`workbuddy/test_family_scope.py`、`workbuddy/test_worksheet_ui.py`、`workbuddy/src/test_curriculum.py`。使用临时资料库和模拟数据。
 - 构建 Windows 安装包请使用干净的 Windows x64、Python 3.12 环境，安装 Windows 依赖和 Inno Setup 6，运行 `.\build-windows.ps1 -Iscc "ISCC.exe 的完整路径"`。脚本重新生成 `dist/FamilyTutor` 并输出安装包和校验值。请在独立构建目录操作。
 - [releases.json](releases.json) 第一条记录决定当前版本。发布前同步版本公告、`installer.iss`、[更新日志](CHANGELOG.md) 和下载链接。用空数据目录验证安装、导入、讲题、复习及卸载。请勿将个人记录、教材、音视频、模型、账号或配置放入发行包。
 

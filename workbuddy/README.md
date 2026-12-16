@@ -1,10 +1,20 @@
-# 家有同桌 · WorkBuddy 专家版 1.3.6
+# 家有同桌 · FamilyDesk · WorkBuddy 专家版
+
+**已发布版本 1.3.6**　下面的下载链接指向 v2.6.0 发布页。新功能可以从 `main` [运行源码](../README.md#开发者说明)体验。
 
 [完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Expert-1.3.6.zip) · [回到项目首页](../README.md)
 
 **家长先选题，再让助手帮忙。** 比如，把孩子原先的算法和正确答案放在一起，先问他是在哪一步算错了。等他自己改完，再请助手换几个数，出两道同类题，先把答案收起来。
 
 这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。本次同步 v2.6.0 的学习驾驶舱与成绩管理，保留独立安装和本机授权。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
+
+## 2026-12-17 源码预览
+
+- **几个孩子分别学。** 在学习资源中心切换孩子，拍题、组卷和自学跟随当前孩子的年级。错题、记忆卡、学习计划和自学进度分别保存。换人后重新授权连接专家。
+- **手机拍题，电脑核对。** 保持「拍题批改」打开，点「手机拍照传回」，按[手机联动指南](../docs/resource-packs.md#手机联动)扫码。收到照片后选「送到拍题批改」，检查题目、原答和评分再保存。请仅在可信家庭网络使用。
+- **两个入口共用资料。** 同一个 Windows 用户全新安装 W 版时，默认使用通用版的学习数据库。原有独立库、自定义数据目录和已配对路径保持原样，W 版自动备份仍在自己的目录。切换入口前请先保存、退出。
+
+[![专家版拍题批改示例，已选择七年级并手工核对一道升温题](../docs/screenshots/51-wb.png)](../docs/screenshots/51-wb.png)
 
 ## 1.3.6 更新
 
@@ -15,7 +25,7 @@
 
 ## 安装与连接
 
-1. 打开 WorkBuddy 并登录。在家长电脑上运行 FamilyTutorWB-Setup.exe。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。首次安装使用独立的空资料库，默认位置为 %USERPROFILE%\.family-tutor-wb。已有通用版可以继续使用，两个版本默认各自保存数据。
+1. 打开 WorkBuddy 并登录。在家长电脑上运行 `FamilyTutorWB-Setup.exe`。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。已发布的 1.3.6 安装包默认使用独立资料库。
 
 2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.6.zip。此包只含专家配置和技能，需要先安装电脑程序。
 
@@ -57,6 +67,8 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py qa_wb.py
 & $py src/test_curriculum.py
 & $py test_worksheet_ui.py
+& $py test_shared_library.py
+& $py test_family_scope.py
 & $py verify.py src/dist/FamilyTutor --artifacts qa
 ```
 
