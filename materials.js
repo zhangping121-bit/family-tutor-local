@@ -35,6 +35,7 @@ const catalogApps = {
     ['formulas', '公式与真题', '对照原卷整理公式'],
     ['kp', '数学知识', '从自己的试卷查看知识点和练习'],
   ],
+  道法: [['civic', '道法背诵', '用自己的笔记分句背诵，核对默写差异']],
   地理: [['climate', '气候图解', '输入各月气温与降水，生成气候图']],
 }
 const dictKeys = ['bank', 'words', 'chars', 'scenes', 'songs', 'themes']
@@ -407,6 +408,30 @@ function sayText(text, lang, rate = 1) {
   u.voice = local
   speechSynthesis.speak(u)
 }
+const normalize40 = (s) => s.normalize('NFKC').toLowerCase().replace(/[\s，。,.!！?？、；;：:“”「」]/gu, '')
+function compare40(reference,heard){
+   const clean = (text) => Array.from(normalize40(text))
+   const a=clean(reference),b=clean(heard)
+   // Bound the quadratic comparison for pasted passages. Still check the whole answer.
+   if (a.length > 700 || b.length > 700) return {parts:['请对照原文，分成短句可标出差异。'],result:H(reference)}
+   const d=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1))
+   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?1+d[i+1][j+1]:Math.max(d[i+1][j],d[i][j+1])
+   let i=0,j=0,missing='',extra='',result='',parts=[]
+   function flush(){
+    if(!missing&&!extra)return
+    parts.push(missing?(extra?'“'+H(extra)+'” → “'+H(missing)+'”':'可能漏背“'+H(missing)+'”'):'多出了“'+H(extra)+'”')
+    if(missing)result+='<mark>'+H(missing)+'</mark>'
+    missing='';extra=''
+   }
+   while(i<a.length||j<b.length){
+    if(i<a.length&&a[i]===b[j]){flush();result+=H(a[i]);i++;j++}
+    else if(j===b.length||i<a.length&&d[i+1][j]>=d[i][j+1])missing+=a[i++]
+    else extra+=b[j++]
+   }
+   flush()
+   return {parts,result}
+ }
+
 function studyText(k, id) {
   const x = get11('material')[id]
   if (!x) return openMaterial(k)
@@ -430,6 +455,9 @@ function studyText(k, id) {
   const original = $('original'),
     form = $('repeatLine'),
     msg = form.querySelector('span')
+  msg.setAttribute('role', 'status')
+  msg.style.overflowWrap = 'anywhere'
+  form.oninput = () => { msg.textContent = '' }
   const current = () => lines[i].split('\t')[0].trim()
   const speak = () => sayText(current(), lang, opt11().speed)
   function draw() {
@@ -467,9 +495,13 @@ function studyText(k, id) {
   }
   form.onsubmit = (e) => {
     e.preventDefault()
-    const normalize = (t) => t.toLowerCase().replace(/[\s，。,.!！?？]/g, '')
-    const ok = normalize(form.querySelector('input').value) === normalize(current())
-    msg.textContent = ok ? '答对了' : '再试一次，原文是 ' + current()
+    const answer = form.querySelector('input').value
+    const ok = !!normalize40(current()) && normalize40(answer) === normalize40(current())
+    if (ok) msg.textContent = '答对了'
+    else {
+      const diff = compare40(current(),answer)
+      msg.innerHTML = diff.parts.join(' · ') + '<br>对照原文　' + diff.result
+    }
     const field = id + '_' + i
     put11('my-spelling', field, { last: day11(), due: day11() + (ok ? 3 : 1), ok })
   }
@@ -742,9 +774,10 @@ async function showUpdates() {
 function progress11() {
   ui11(
     'statusPage13',
-    `<h1>功能与资料清单</h1><p>本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
+    `<h1>功能与资料清单</h1><p>共 ${areas13.length} 个栏目、${allApps.length} 项学科工具。本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
+ <p>数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。自动备份状态见「账号与显示」。</p>
  ${areas13.map(([title, , , children]) => `<h2>${title}</h2><div class=row>${children.map(([k, t]) => B(t, "openPath13('" + k + "')")).join('')}</div>`).join('')}
- <h2>学科工具</h2>${allApps.map(([k, title, desc]) => `<div class=row>${B(title, "openPath13('" + k + "')")}<span>${desc}</span><small>${records(k).length} 份自备文本</small></div>`).join('')}`,
+ <h2>学科工具 · ${allApps.length} 项</h2>${allApps.map(([k, title, desc]) => `<div class=row>${B(title, "openPath13('" + k + "')")}<span>${desc}</span><small>${records(k).length} 份自备文本</small></div>`).join('')}`,
   )
 }
 function films() {

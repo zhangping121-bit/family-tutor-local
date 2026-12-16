@@ -1,1 +1,1 @@
-6b07f5ddb82353e7fb667ff3a1fe5aa5f2b37fb2c8d05df4eef52edcee7cfa92  FamilyTutor-Setup-x64.exe
+f5c663b4b6ca608099b6890e02bf56812f75aaee104436511fcf1a31f403e3ea  FamilyTutor-Setup-x64.exe

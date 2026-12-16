@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorkBuddy · AI 家教</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#152f54;font:16px/1.65 "Microsoft YaHei",sans-serif}
+a{color:#1555b3;text-decoration:none}header{background:#fff;border-bottom:1px solid #dbe3f0}
+.wrap,main{width:min(1120px,94%);margin:auto}header .wrap,.bar,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap{padding:18px 0;gap:24px}header b{font-size:21px;margin-right:auto}header svg{vertical-align:-7px;margin-right:9px}
+main{padding:24px 0 60px}h1{font-size:30px;line-height:1.4;margin:0}h2{font-size:20px;margin:0 0 12px}p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+nav{gap:5px;margin:18px 0 0;border-bottom:1px solid #cfdaea}
+button,input,textarea,select{font:inherit;border:1px solid #c5d3e6;border-radius:7px;padding:8px 13px;background:white;color:inherit;max-width:100%}
+textarea{display:block;width:100%;resize:vertical}button{cursor:pointer;font-weight:600;color:#1757bc;min-height:41px}
+button:hover{border-color:#2667d8;background:#ecf4ff}button:disabled{opacity:.5}button.main{background:#1659db;color:white;border-color:#1659db}
+nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:#51647e;padding:11px 16px}
+nav button.on{color:#124fca;border-color:#1c5be3}
+section,aside{background:white;padding:24px 28px;margin:18px 0;border:1px solid #dfe6f0;border-radius:10px}
+aside{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#153665;color:#e7efff;border:0}
+aside strong{display:block;font-size:32px;color:#fff}article{padding:15px 0;border-top:1px solid #e6ebf2;overflow-wrap:anywhere}
+article:first-child{border-top:none}small,.muted{color:#536986;font-size:14px}.grow{flex:1;min-width:140px}
+label{display:block;font-weight:600;margin:8px 0}label input,label select{display:block;width:100%;font-weight:400}
+.bar{margin:10px 0}summary{cursor:pointer;color:#1252ac;margin-top:10px}details{margin:10px 0}
+#notice{position:sticky;top:0;z-index:1;background:#fff1d5;color:#703909;white-space:pre-line}#notice:not(:empty){padding:10px 16px;border-left:4px solid #e88c1f}
+#notice.ok{background:#e1f5ef;color:#105846;border-color:#0f8861}img{max-width:100%;max-height:340px}input[type=file]{width:100%}
+:focus-visible{outline:3px solid #81b5ff} .prompt{font-size:21px;margin:14px 0}.tag{color:#ac4612}footer{font-size:14px;color:#536986}
+@media(max-width:640px){body{font-size:15px}header .wrap{gap:12px}header b{width:100%}section,aside{padding:16px}aside{grid-template-columns:1fr 1fr}aside strong{font-size:25px}nav{gap:0}nav button{padding:8px 9px}h1{font-size:25px}.bar{gap:8px}input{min-width:0}button{padding:7px 10px}main{padding-top:12px}}
+@media print{header,nav,footer,button,#notice,input,select,.noPrint{display:none!important}body,aside{background:white;color:black}aside strong{color:black}section,article{break-inside:avoid}section{border:0;margin:0}main{width:100%}}
+</style></head><body>
+<script>
+if(window===top){
+ const key=['home','photo','review','papers','cards','plan','library','report'].includes(location.hash.slice(1))?location.hash.slice(1):'home'
+ location.replace('/coach#wb-'+key)
+}
+</script>
+<style>
+@media screen{
+html,body{margin:0;padding:0;background:transparent;color:#142744;font:15px/1.65 "Microsoft YaHei",sans-serif}
+body main{margin:0;width:100%;max-width:none;padding:0 0 8px}
+main section,main aside,main>details{border:1px solid #e0e7f1;border-radius:12px;background:white;margin:10px 0 14px;padding:18px 20px}
+main h1,main h2{color:#132847;font-size:19px;line-height:1.45}
+main aside{color:#4a607e;font-size:14px}
+main aside strong{color:#144dc7;font-size:28px}
+main button{color:#1954ca;border-color:#cedcf4;box-shadow:none}
+main button.main,main button.primary{background:#225dea;color:white;border-color:#225dea}
+main nav,main footer,#date{display:none}
+main input,main textarea,main select{border-color:#cbd8ea;color:#132946}
+main>.bar:has(#refresh){margin:0;display:none}
+@media(max-width:620px){main section,main aside,main>details{padding:13px 14px}main h2{font-size:17px}}
+}
+</style>
+
+<main><div class="bar"><h1 class="grow">WorkBuddy</h1><span id="date"></span><button id="refresh">刷新记录</button></div><nav></nav><div role="status" id="notice"></div><div id="body"></div>
+<footer>学习记录保存在本机课程库。授权助手时，请保留已授权的工作台页面。　<a href="/api/backup">备份资料库</a></footer></main>
+<script>
+const $=s=>document.querySelector(s),root=$('#body')
+function el(p,t,v,cls){const x=document.createElement(t);if(v!==undefined)x.textContent=v;if(cls)x.className=cls;p.append(x);return x}
+function msg(t,ok=false){$('#notice').textContent=t;$('#notice').className=ok?'ok':''}
+function btn(p,v,fn,cls){const x=el(p,'button',v,cls);x.type='button';x.onclick=async()=>{x.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}finally{x.disabled=false}};return x}
+const row=p=>el(p,'div','','bar'),tip=(p,v)=>el(p,'p',v,'muted')
+function box(t){let p=el(root,'section');el(p,'h2',t);return p}
+function inp(p,label,v='',type='text'){const a=el(p,'label',label,'grow'),x=el(a,type==='area'?'textarea':'input');if(type!='area')x.type=type;x.value=v;return x}
+function sel(p,title,opts){const x=el(el(p,'label',title,'grow'),'select');opts.forEach(o=>x.add(new Option(o,o)));return x}
+function detail(p,title){const x=el(p,'details');el(x,'summary',title);return x}
+function link(p,title,url){const x=el(p,'a',title);x.href=url;x.target='_blank';x.rel='noopener';return x}
+async function post(url,data,ct='application/json'){
+ let res=await fetch(url,{method:'POST',headers:{'X-Tutor':'local','Content-Type':ct},body:data}),x=await res.json()
+ if(!res.ok||x.error)throw Error(x.detail||x.error||'操作未完成');return x
+}
+const api=async(name,args={})=>{
+ const result=await post('/api/coach',JSON.stringify({name,args}))
+ if(['save_marked_paper','submit_quiz','create_quiz','record_review','mark_answer'].includes(name))parent.postMessage({wbSaved:true},location.origin)
+ return result
+}
+const resultName={wrong:'答错',correct:'答对',uncertain:'待核',未批改:'未批改'}
+const subjects='数学 英语 语文 生物 地理 历史 道法 物理 化学 科学 综合 其他'.split(' ')
+let statusWB,day,current,serial=0
+const panels={'今天':home,'拍题批改':photo,'错题复习':review,'练习卷':papers,'记忆卡':cards,'学习计划':plan,'资料检索':library,'家长报告':report}
+async function go(k,...args){
+ const key=['home','photo','review','papers','cards','plan','library','report'][Object.keys(panels).indexOf(k)]
+ if(window!==top&&key)parent.postMessage({wbTab:key},location.origin)
+ const id=++serial;current=k;root.replaceChildren();msg('')
+ for(const b of document.querySelectorAll('nav button'))b.className=b.textContent===k?'on':''
+ try{statusWB=await api('tutor_status');if(id!==serial)return;day=statusWB.today;$('#date').textContent=day;await panels[k](...args)}catch(e){msg(e.message)}
+}
+for(const k of Object.keys(panels))btn($('nav'),k,()=>go(k))
+$('#refresh').onclick=()=>go(current)
+function stats(obj){const a=el(root,'aside');for(const [k,v] of Object.entries(obj))el(el(a,'div',k),'strong',v)}
+async function home(){
+ const [s,q,c,t]=await Promise.all([api('study_summary'),api('review_queue'),api('due_cards',{subject:'全部'}),api('get_plan',{start:day,days:1})])
+ stats({'已存试卷':s.papers,'待复习错题':s.wrong,'到期记忆卡':c.length===50?'50+':c.length,'今日待办':t.filter(x=>x.state==='待完成').length})
+ const top=box('今天从哪里开始？')
+ if(q.length){const x=q[0];tip(top,x.subject+' · '+(x.due&&x.due>day?'下次复习 '+x.due:'今天可以复习'));el(top,'p',x.question,'prompt')}
+ else tip(top,'可以拍照批改作业，也可以到「试卷与试题」导入试卷。')
+ const r=row(top);btn(r,q.length?'复习第一题':'拍题批改',()=>go(q.length?'错题复习':'拍题批改'),'main');btn(r,'做一份练习',()=>go('练习卷'));btn(r,'安排今天',()=>go('学习计划'))
+ if(c.length)btn(r,'复习记忆卡',()=>go('记忆卡'))
+ const p=box('今日计划');drawTasks(p,t)
+ const how=detail(p,'如何用微信拍题？')
+ el(how,'p','点「连接助手」，核对后授权本页。用已绑定的微信通道发送裁切后的题图，附上“用 AI 家教批改，先让我核对原答”。确认后再让助手保存。若当前通道不能识图，可在电脑上点拍题批改。')
+}
+function school(p){let r=row(p);return {subject:sel(r,'学科',subjects),grade:inp(r,'年级','七年级')}}
+async function photo(){
+ const p=box('拍一题，先核对再保存');btn(p,'整卷批改与组卷',()=>parent.openPath13('wb-worksheet'))
+ tip(p,'请遮住姓名和学校。电脑端只在本机识别，不保存原照片。手写内容请逐字核对。')
+ const file=el(p,'input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('capture','environment')
+ const img=el(p,'img');img.alt='';const scan=inp(p,'识别草稿，可编辑后复制到下方','','area')
+ const {subject,grade}=school(p),q=inp(p,'题目'),s=inp(p,'孩子原答'),a=inp(p,'参考答案')
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;if(img.src)URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(f);msg('正在本机识别…');scan.value=q.value=s.value=a.value=''
+ try{let r=await post('/api/coach/ocr',f,f.type);scan.value=r.lines.join('\n');msg(r.warning||(scan.value?'已识别，请核对题目和原答。':'没有识别出文字，请手动填写。'),!!scan.value&&!r.warning)}catch(e){msg(e.message)}}
+ let r=row(p),verdict=sel(r,'判定',['待核','答错','答对']),cause=sel(r,'错因',statusWB.causes)
+ const note=inp(p,'讲评或待核原因')
+ const reset=()=>{verdict.value='待核';cause.value='待确认';note.value=''}
+ q.oninput=s.oninput=a.oninput=reset
+ const actions=row(p)
+ btn(actions,'从草稿提取算式',()=>{const m=scan.value.replace(/\s/g,'').match(/^([\d+\-.×÷*/()]+)[=＝]([+\-\d./]+)$/);if(!m)throw Error('请把一行算式整理成 3+2=6 这样的格式。');q.value=m[1];s.value=m[2];a.value='';reset()})
+ btn(actions,'本地验算',async()=>{const x=await api('check_calculation',{expression:q.value,student:s.value});verdict.value=resultName[x.result];a.value=x.answer;note.value=x.result==='uncertain'?'需要家长核对':'已核对四则运算结果';msg(x.result==='uncertain'?'仅支持纯四则算式和数值原答，请手动核对其他题目。':'已验算，请确认后保存。',x.result!=='uncertain')})
+ btn(actions,'确认并保存',async()=>{let result=Object.keys(resultName).find(k=>resultName[k]===verdict.value)
+ if(!a.value&&result!=='uncertain')throw Error('请填写参考答案')
+ let x=await api('save_marked_paper',{subject:subject.value,grade:grade.value,title:'拍题练习',items:[{question:q.value,student:s.value,answer:a.value||'待核',reason:note.value||'待确认',cause:cause.value,result}]})
+ await go('练习卷',x.paper);msg(x.cached?'已经存过，打开原记录。':'已保存，错题可在复习页查看。',true)},'main')
+}
+async function review(off=0){
+ const data=await api('review_page',{subject:'全部',offset:off}),p=box('错题复习 · '+data.total+' 题')
+ tip(p,'先独立做，能说清理由再记复述。两次独立答对并复述通过后，这道题退出待复习队列。')
+ for(const x of data.items){
+ const a=el(p,'article'),ref={paper:x.paper,number:x.number}
+ tip(a,x.subject+'　'+x.cause+'　'+(x.due||'今天')+'　独立答对 '+x.streak+' / 2　'+(x.retold?'已复述':'待复述'))
+ el(a,'p',x.question,'prompt')
+ const show=el(a,'p'),r=row(a)
+ const assisted=()=>{for(const b of a.querySelectorAll('button'))if(['独立答对','复述通过'].includes(b.textContent))b.disabled=true;tip(a,'本轮看过提示或答案，请记录提示后完成或需再练。')}
+ for(const stage of ['开场','提示','讲解','变式','变式答案'])btn(r,stage,async()=>{let z=await api('lesson_step',{...ref,stage});if(['提示','讲解','变式答案'].includes(stage))assisted();show.textContent=Object.entries(z).map(([k,v])=>k+'　'+v).join('\n')})
+ btn(r,'核对原答',async()=>{const v=await api('parent_detail',ref);assisted();show.textContent='原答　'+(v.mark?.student||'未记录')+'\n参考　'+(v.answer||'待核')+'\n错因　'+(v.note||v.cause)})
+ const actions=row(a)
+ for(const [v,k] of [['独立答对','ok'],['提示后完成','hint'],['需再练','retry'],['复述通过','retell']]){
+ btn(actions,v,async()=>{const u=await api('record_review',{...ref,previous:x.previous,result:k});await go('错题复习',data.items.length===1&&off>0?off-20:off);msg(u.wrong?'已记录，下次复习 '+u.due:'已通过复习。',true)})}
+ }
+ if(off)btn(p,'上一页',()=>go('错题复习',off-20))
+ if(off+20<data.total)btn(p,'下一页',()=>go('错题复习',off+20))
+ if(!data.total)tip(p,'还没有待复习的错题。')
+}
+async function papers(id){
+ const list=await api('list_papers'),p=box('练习卷与批改')
+ if(list.length>1){
+   const info=await fetch('/api/health').then(r=>r.json())
+   if(info.personal)list.push(list.shift())
+ }
+ const pick=el(p,'select');pick.classList.add('noPrint');pick.setAttribute('aria-label','选择试卷')
+ list.forEach((x,i)=>pick.add(new Option((list.length-i)+' · '+x.title+'（'+x.numbers.length+'题）',x.paper)))
+ if(id)pick.value=id;pick.onchange=()=>go('练习卷',pick.value)
+ const create=detail(p,'手动出卷 · 每行一道题');create.classList.add('noPrint');create.open=!list.length
+ const title=inp(create,'卷名','随堂练习'),{subject,grade}=school(create),lines=inp(create,'每行按 题目 | 答案 | 知识点 填写','','area')
+ lines.placeholder='3+2 | 5 | 整数加法'
+ btn(create,'生成练习卷',async()=>{const items=lines.value.trim().split('\n').map(x=>{const [question,answer,topic]=x.split('|').map(z=>z.trim());if(!question||!answer||!topic)throw Error('每行需要题干、答案和知识点');return {question,answer,topic,source:''}})
+ const z=await api('create_quiz',{title:title.value,subject:subject.value,grade:grade.value,items});await go('练习卷',z.paper);msg(z.cached?'已打开同一份练习。':'已生成练习卷。',true)},'main')
+ if(!pick.value)return
+ const paper=pick.value,x=await api('paper_report',{paper})
+ const print=row(p);print.classList.add('noPrint');tip(print,Object.entries(x.counts).map(([k,v])=>resultName[k]+' '+v).join('　'))
+ btn(print,'打印空白卷',()=>{document.querySelectorAll('details').forEach(x=>x.open=false);window.print()})
+ el(p,'h2',x.title)
+ for(const q of x.items){
+ const a=el(p,'article'),ref={paper,number:q.number};a.id='q'+q.number
+ el(a,'p',q.number+'. '+q.question.replace(new RegExp('^'+q.number+'[.、] +'),''),'prompt')
+ const entry=el(a,'div','','noPrint');tip(entry,resultName[q.result]+'　'+(q.wrong?'待复习':'')+'　'+q.topic)
+ if(q.result==='未批改'){const r=row(entry),student=inp(r,'我的答案');btn(r,'交卷核对',async()=>{const z=await api('submit_quiz',{...ref,student:student.value});await go('练习卷',paper);msg('已交卷 · '+resultName[z.result],true)},'main')}
+ const d=detail(entry,'家长核对与讲评')
+ d.ontoggle=async()=>{if(!d.open||d.dataset.ready)return
+ try{const v=await api('parent_detail',ref);d.dataset.ready=1
+ const student=inp(d,'孩子原答',v.mark?.student||''),answer=inp(d,'参考答案',v.answer||'','area'),reason=inp(d,'讲评',v.mark?.reason||'待确认'),cause=sel(d,'错因',statusWB.causes),result=sel(d,'判定',['待核','答对','答错'])
+ cause.value=v.mark?.cause||v.cause;result.value=resultName[v.result]||'待核';if(!result.value)result.value='待核'
+ if(v.lesson)el(d,'p',Object.entries(v.lesson).map(([k,v])=>k+'　'+v).join('\n'))
+ btn(d,'保存核对结果',async()=>{await api('mark_answer',{...ref,previous:v.previous,student:student.value,answer:answer.value,reason:reason.value,cause:cause.value,result:{待核:'uncertain',答对:'correct',答错:'wrong'}[result.value]});await go('练习卷',paper);msg('已保存。已有错题仍需独立复测。',true)})}catch(e){msg(e.message)}}
+ }
+}
+
+async function cards(){
+ const list=await api('due_cards',{subject:'全部'}),p=box('到期记忆卡 · '+list.length+(list.length===50?'+':''))
+ if(!list.length)tip(p,'今天没有到期的卡片。可以把刚学的知识点做成问答卡。')
+ for(const x of list){
+ const a=el(p,'article');tip(a,x.subject+' · '+x.due);el(a,'p',x.front,'prompt')
+ const d=detail(a,'回想后查看答案')
+ d.ontoggle=async()=>{if(!d.open||d.dataset.ready)return
+ try{const v=await api('flip_card',{id:x.id});d.dataset.ready=1;el(d,'p',v.back);const r=row(d)
+ for(const rating of ['忘记','模糊','记得'])btn(r,rating,async()=>{const z=await api('rate_card',{id:x.id,revision:x.revision,rating});await go('记忆卡');msg('下次复习 '+z.due,true)})}catch(e){msg(e.message)}}
+ }
+ const f=box('制作记忆卡'),subject=sel(f,'学科',subjects),front=inp(f,'正面问题'),back=inp(f,'背面答案','','area')
+ btn(f,'保存记忆卡',async()=>{let z=await api('add_card',{subject:subject.value,front:front.value,back:back.value});await go('记忆卡');msg(z.added?'新卡已保存。':'已有相同卡片。',true)},'main')
+}
+function drawTasks(p,items){
+ if(!items.length)tip(p,'这段时间还没有学习任务。')
+ for(const x of items){
+ const a=el(p,'article');tip(a,x.day+' · '+x.title+' · '+x.minutes+' 分钟 · '+x.state);el(a,'p',x.task)
+ const r=row(a);if(x.target)btn(r,'打开对应题目',async()=>{const [bid,no]=x.target.split('#');await go('练习卷',bid);document.getElementById('q'+no)?.scrollIntoView({block:'center'})})
+ for(const k of ['已完成','跳过','待完成'])if(x.state!==k)btn(r,k==='待完成'?'重新安排':k,async()=>{await api('set_task',{id:x.id,state:k});await go(current,current==='学习计划'?x.day:undefined)})
+ }
+}
+async function plan(start=day){
+ const p=box('七天安排'),from=inp(p,'起始日期',start,'date');from.onchange=()=>go('学习计划',from.value)
+ drawTasks(p,await api('get_plan',{start,days:7}))
+ const f=box('添加任务'),r=row(f),date=inp(r,'学习日期',start,'date'),minutes=inp(r,'分钟',20,'number'),task=inp(f,'练什么')
+ const actions=row(f);btn(actions,'保存任务',async()=>{await api('save_plan',{title:'自主安排',tasks:[{day:date.value,minutes:+minutes.value,task:task.value,target:''}]});await go('学习计划',date.value)},'main')
+ btn(actions,'按错题生成建议',async()=>{const tasks=[],q=await api('review_queue'),budget=Number(minutes.value)
+ if(!Number.isInteger(budget)||budget<5||budget>180)throw Error('请填写 5 到 180 分钟')
+ const due=q.filter(x=>x.due<=date.value).slice(0,Math.min(5,Math.floor(budget/5)))
+ if(!due.length)throw Error('这一天没有到期错题，可以手动添加任务。')
+ const preview=el(f,'article');el(preview,'h2','先核对这份建议')
+ due.forEach((x,i)=>{let t={day:date.value,minutes:Math.floor(budget/due.length)+(i<budget%due.length?1:0),target:x.paper+'#'+x.number,task:(x.streak>=2?'复述思路':'独立作答')+' · '+x.subject+' · '+x.question.slice(0,90)};tasks.push(t);el(preview,'p',t.minutes+' 分钟　'+t.task)})
+ btn(preview,'确认保存计划',async()=>{await api('save_plan',{title:'到期错题',tasks});await go('学习计划',tasks[0].day)})})
+}
+async function library(){
+ const p=box('查资料和知识点'),r=row(p),s=sel(r,'学科',['全部',...subjects]),k=inp(r,'关键词')
+ tip(p,'检索本资料库中已导入的资料标题、试题和知识点。每类最多显示 20 条。')
+ const out=el(p,'div');btn(r,'搜索',async()=>{out.replaceChildren()
+ const v=await api('search_library',{subject:s.value,keyword:k.value});if(!v.files.length&&!v.questions.length)tip(out,'没有找到。请在完整工作台中导入自己的资料，或换一个关键词。')
+ for(const x of v.files)link(el(out,'article'),x.subject+' · '+(x.kind?x.kind+' · ':'')+x.name,x.url)
+ for(const x of v.questions){const z=el(out,'article');el(z,'p',x.subject+'　'+x.topic+'　'+x.question);btn(z,'打开试卷',()=>go('练习卷',x.paper))}
+ },'main')
+}
+async function report(days=7){
+ const x=await api('family_report',{days}),r=row(root)
+ for(const n of [1,7,30,90])btn(r,n===1?'今天':'近 '+n+' 天',()=>go('家长报告',n),days===n?'main':'')
+ btn(r,'打印或另存为 PDF',()=>window.print())
+ const p=box('家庭学习报告　'+x.start+' — '+x.end)
+ tip(p,'按最近批改日期统计，待核题不计入正误。待复习和到期数是当前库存。独立答对按复测次数统计。')
+ el(p,'p','期间计划完成 '+(x.plan.已完成||0)+' 项，待完成 '+(x.plan.待完成||0)+' 项，跳过 '+(x.plan.跳过||0)+' 项。当前有 '+x.cards_due+' 张卡片到期。')
+ if(!Object.keys(x.subjects).length)tip(p,'还没有可统计的试卷。')
+ for(const [subject,g] of Object.entries(x.subjects)){
+ const a=el(p,'article');el(a,'h2',subject)
+ el(a,'p','批改 '+g.marked+' 题　答对 '+g.correct+'　答错 '+g.mistakes+'　待核 '+g.uncertain)
+ el(a,'p','独立答对 '+g.independent+' 次　提示后完成 '+g.assisted+' 次　复述 '+g.retell+' 次　完成订正 '+g.corrected+' 次')
+ el(a,'p','当前待复习 '+g.pending+' 题，其中 '+g.due+' 题已到期。'+Object.entries(g.causes).map(([k,v])=>k+' '+v+' 题').join('，'),'tag')
+ for(const u of g.examples)btn(row(a),'第 '+u.number+' 题 · '+(u.topic||u.cause)+' · 查看原题',()=>go('练习卷',u.paper))
+ }
+}
+const tabFromHash=()=>go(({photo:'拍题批改',review:'错题复习',papers:'练习卷',cards:'记忆卡',plan:'学习计划',library:'资料检索',report:'家长报告'})[location.hash.slice(1)]||'今天')
+window.addEventListener('hashchange',tabFromHash)
+if(window!==top)tabFromHash()
+</script></body></html>

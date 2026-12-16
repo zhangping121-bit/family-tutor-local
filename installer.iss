@@ -1,5 +1,5 @@
 ﻿#define AppName "AI家教（开源版）"
-#define AppVersion "2.4.0"
+#define AppVersion "2.5.0"
 [Setup]
 AppId={{FA717A74-9264-4767-B490-58B207553E2B}
 AppName={#AppName}

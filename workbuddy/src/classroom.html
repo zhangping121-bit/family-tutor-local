@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>家庭自习室</title>
+<link rel=stylesheet href="/hub.css">
+<link rel=stylesheet href="/review.css">
+<style>
+body{max-width:900px;margin:auto;padding:4vw;background:#f6f5ee;color:#193933;font:17px/1.8 system-ui;overflow-wrap:anywhere}
+header,nav,form{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}a,summary{color:#14624e;cursor:pointer}
+article,form{background:white;padding:22px;border-radius:12px;margin:16px 0}
+button,select,input{font:inherit;max-width:100%;border:0;padding:7px;border-radius:6px;background:#ebf1ee;box-sizing:border-box}
+button{cursor:pointer;background:#145742;color:white;padding:8px 16px}button+button{margin-left:10px;background:#974625}
+label,input{display:block;max-width:100%}img{width:100%}small{color:#53665c}p{white-space:pre-wrap}
+textarea{width:100%;box-sizing:border-box;font:inherit;min-height:6em}
+select,input{max-width:100%}summary{padding:6px 0}button{margin-block:4px}
+#tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#tools input{min-width:0;flex:1}article{scroll-margin-top:10px}
+header h1{font-size:clamp(23px,4vw,32px);margin:.35em 0}
+header .actions{display:flex;align-items:center;gap:8px}
+#edition{font-size:14px;font-weight:600;white-space:nowrap}
+header #hub{display:inline-flex;gap:7px;align-items:center;margin:0;min-height:40px;font-size:15px;padding:6px 12px}
+header #hub svg{width:18px;height:18px}
+.metadata{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin:5px 0 16px}
+.metadata small{font-size:inherit}
+@media(max-width:570px){
+ body{font-size:16px}
+ header{gap:6px}header .actions{gap:4px}header #hub{padding-inline:8px}header #hub svg{display:none}
+ .metadata{gap:1px}#tools{align-items:center}#tools input{flex:1 0 100%}
+ form{padding:14px}form label{min-width:0}nav select{width:100%}
+}
+</style>
+<div style="padding:10px 3%;background:#16396a;color:white;display:flex;align-items:center;gap:18px;flex-wrap:wrap"><b>AI 家教 · WorkBuddy 1.1</b><button id="connectWB" style="background:white;color:#123a79">连接 WorkBuddy</button><a style="color:white" href="/coach" target="_blank">家教中心 ↗</a><a style="color:white" href="/" target="_blank">打开完整工作台 ↗</a><small style="color:#e2ecfc">授权后请保留本页</small></div><header><h1>家庭自习室 <small id="edition"></small></h1><div class="actions" id="actions"><button type="button" id="hub" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>应用中心</button></div></header>
+<div class="metadata"><small id="health"></small><a href="/api/backup" id="backup">备份学习记录与原卷 ↓</a></div>
+<details open id="panel"><summary>导入试卷 · PDF / DOCX / 图片</summary>
+<form id="upload"><label>试卷<input type=file name=papers multiple required></label><label>答案（可选）<input type=file name=answers multiple></label>
+<label>科目 <select id="subject"></select></label><label>年级 <select id="grade"></select></label><button>导入并分题</button></form></details>
+<nav><select id="book" onchange="draw()"></select><label><input style="display:inline" type=checkbox id="miss" onchange="draw()"> 只看错题</label><button onclick="load()">刷新讲解</button></nav>
+<div id="tools"><input id="query" type=search placeholder="搜索题干、卷名或知识点" oninput="draw()"><label><input style="display:inline" type=checkbox id="pending" onchange="draw()"> 待核对</label><button id="drill">复练当前错题</button></div><div id="studyProgress"></div><div id="reviewBar"></div><section id="round" aria-label="错题复练" tabindex="-1"></section><p role=status id="msg"></p><main id="list"></main>
+<script src="/hub.js"></script>
+<script src="/study.js"></script>
+<script src="/review.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+for(const s of '数学 语文 英语 生物 地理 历史 道法 物理 化学'.split(' '))$('subject').add(new Option(s))
+for(const s of ['七年级','八年级','九年级'])$('grade').add(new Option(s))
+let state
+async function api(path,body){
+ const r=await fetch('/api/'+path,body?{method:'POST',headers:{'X-Tutor':'local',...(typeof body==='string'?{'Content-Type':'application/json'}:{})},body}:{})
+ if([404,409,422,507].includes(r.status)){
+  const detail=(await r.json()).detail
+  throw Error(typeof detail==='string'?detail:'请检查输入内容，刷新后重试。')
+ }
+ if(!r.ok)throw Error('操作失败，请检查文件、OCR 依赖或服务状态。')
+ return r.json()
+}
+window.onunhandledrejection=e=>$('msg').textContent=e.reason.message
+async function load(id=$('book').value){
+ const health=await api('health')
+ $('health').textContent='课程库 '+health.libraryMB+' MB · 剩余 '+health.freeMB+' MB · 本地讲解'+({off:'未开启',idle:'空闲',storage:'等待存储恢复',preparing:'生成中'}[health.worker]||'状态未知')
+ state=await api('state')
+ $('book').replaceChildren(new Option('全部试卷',''))
+ for(const b of state.books)$('book').add(new Option(b.name,b.id))
+ $('book').value=id
+ $('panel').open=!state.books.length
+ draw()
+}
+$('upload').onsubmit=async e=>{
+ e.preventDefault()
+ const f=new FormData(e.target),btn=e.target.querySelector('button')
+ f.set('metadata',JSON.stringify({grade:$('grade').value,subject:$('subject').value}))
+ btn.disabled=true;$('msg').textContent='正在本机分题…'
+ try{const r=await api('import',f);$('miss').checked=false;await load(r.id);e.target.reset();document.querySelectorAll('.queue').forEach(x=>x.replaceChildren());$('query').value='';$('pending').checked=false;draw()}finally{btn.disabled=false}
+}
+function add(el,tag,s){let n=document.createElement(tag);n.textContent=s;el.append(n);return n}
+function showProgress(){
+ Review.bar()
+ const host=$('studyProgress')
+ host.replaceChildren()
+ const books=state.books.filter(b=>!$('book').value||b.id===$('book').value)
+ let total=0,studied=0,pending=0
+ for(const b of books)for(const q of b.items){
+  total++
+  const score=state.progress[b.id]?.[q.n]
+  if(typeof score?.wrong==='boolean')studied++
+  if(score?.wrong)pending++
+ }
+ if(total){
+  add(host,'small',($('book').value?'本卷':'全部试卷')+'已学习 '+studied+' / '+total+' · 待复练 '+pending)
+  const bar=add(host,'progress','')
+  bar.max=total;bar.value=studied
+  bar.setAttribute('aria-label','已自评题目进度')
+  bar.title='标记掌握或加入错题即计入，搜索和筛选不影响进度'
+ }
+}
+function draw(){
+ showProgress()
+ const root=$('list');root.replaceChildren()
+ for(const b of state.books){
+ if($('book').value&&b.id!==$('book').value)continue
+ for(const q of b.items){
+ const bad=state.progress[b.id]?.[q.n]?.wrong
+ if($('miss').checked&&!bad)continue
+ const verified=state.progress[b.id]?.[q.n]?.verified17
+ if($('pending').checked&&verified)continue
+ if(![b.name,q.text,q.ai?.知识点].join(' ').toLowerCase().includes($('query').value.trim().toLowerCase()))continue
+ const a=add(root,'article','')
+ a.item={b,q,bad}
+ add(a,'small',verified?'已核对 · ':'待核对 · ')
+ add(a,'small',b.name+' · 第 '+q.n+' 题'+(bad?' · 待复习':''))
+ add(a,'p',q.text||'请查看原卷')
+ const d=add(a,'details','');add(d,'summary','对照原卷')
+ const im=add(d,'img','');im.loading='lazy';im.src=b.pages[q.p-1]
+ const edit=add(a,'details','')
+ add(edit,'summary','核对题干和答案')
+ const text=add(add(edit,'label','题干'),'textarea',q.text)
+ const ans=add(add(edit,'label','答案'),'textarea',q.answer||'')
+ const page=add(add(edit,'label','原卷页码'),'select','')
+ b.pages.forEach((url,i)=>page.add(new Option(i+1,i+1,false,i+1===q.p)))
+ page.onchange=()=>{im.src=b.pages[+page.value-1];d.open=true}
+ if(b.keys.length){
+  const k=add(edit,'details','');add(k,'summary','查看答案原页')
+  for(const src of b.keys){const pic=add(k,'img','');pic.loading='lazy';pic.src=src}
+ }
+ add(edit,'button','保存核对结果').onclick=async()=>{
+  if(!text.value.trim())return alert('请填写题干')
+  const verified17=new Date().toISOString()
+  if(text.value===q.text&&ans.value===(q.answer||'')&&+page.value===q.p)
+   await api('progress',JSON.stringify({[b.id]:{[q.n]:{verified17}}}))
+  else await api('rebuild',JSON.stringify({book:b.id,n:q.n,text:text.value,answer:ans.value,p:+page.value,start:q.start??0,end:q.end??1,verified17}))
+  await load()
+ }
+ window.lessonButton?.(a,b,q)
+ const h=add(a,'details','');add(h,'summary','答案与本地 AI 讲解')
+ const mark=state.progress[b.id]?.[q.n]?.wbMark;if(mark)add(h,'p','孩子原答 · '+mark.student+'　批改备注 · '+mark.reason)
+ add(h,'p',q.answer||'未匹配到答案')
+ if(q.ai)for(const [k,v] of Object.entries(q.ai))add(h,'p',k+' · '+v)
+ else add(h,'small',q.error||'启用本地模型后，等待生成并刷新讲解。请核对原卷。')
+ Review.controls(a,b,q)
+ }}
+ $('msg').textContent=state.books.length?'共 '+root.children.length+' 题':'导入第一份试卷，开始练习。文件和进度保存在本机。'
+}
+for(const input of document.querySelectorAll('input[type=file]')){
+ const queue=add(input.parentElement,'div','');queue.className='queue'
+ input.onchange=()=>{
+  const files=[...input.files]
+  function render(){
+   queue.replaceChildren()
+   const dt=new DataTransfer()
+   files.forEach((file,i)=>{
+    dt.items.add(file)
+    const row=add(queue,'div',file.name+' ')
+    if(file.type.startsWith('image/')){
+     const pic=add(row,'img','');pic.onload=()=>URL.revokeObjectURL(pic.src);pic.src=URL.createObjectURL(file);pic.style.width='70px'
+    }
+    for(const [title,offset] of [['上移',-1],['下移',1],['移除',0]]){
+     if(!files[i+offset])continue
+     const btn=add(row,'button',title);btn.type='button'
+     btn.onclick=e=>{e.preventDefault();files.splice(i,1);if(offset)files.splice(i+offset,0,file);render()}
+    }
+   })
+   input.files=dt.files
+  }
+  render()
+ }
+}
+$('drill').onclick=()=>Review.start([...$('list').children].map(a=>a.item).filter(x=>x.bad))
+
+load()
+function focusOn(node) {
+ node.focus({preventScroll:true})
+ node.scrollIntoView({block:'center'})
+}
+function filterPapers(mode){
+ $('query').value=''
+ $('miss').checked=mode==='miss'
+ $('pending').checked=mode==='pending'
+ draw()
+ focusOn($(mode))
+}
+const shortcuts=StudyHub.create('family-tutor.public',[
+ {key:'import',title:'导入试卷',icon:'upload',desc:'添加试卷及配套答案',open:()=>{$('panel').open=true;focusOn($('upload').elements.papers)}},
+ {key:'search',title:'搜索题目',icon:'search',desc:'按题干、卷名或知识点查找',open:()=>focusOn($('query'))},
+ {key:'pending',title:'待核对',icon:'check',color:'orange',desc:'查看所选试卷中还未核对的题',open:()=>filterPapers('pending')},
+ {key:'miss',title:'错题本',icon:'book',color:'rose',desc:'查看所选范围的错题',open:()=>filterPapers('miss')},
+ {key:'drill',title:'错题复练',icon:'repeat',color:'teal',desc:'按当前筛选条件独立重做',open:()=>{$('drill').click();$('round').scrollIntoView({block:'center'})}},
+ {key:'plan',title:'复习计划',icon:'calendar',color:'teal',desc:'查看到期错题，按错因选题和打印',open:Review.plan},
+ {key:'analysis',title:'学情报告',icon:'paper',color:'indigo',desc:'查看独立答对、用过提示和复述记录',open:Review.report},
+ {key:'rewards',title:'积分与心愿',icon:'check',color:'orange',desc:'学习打卡、兑换心愿和下载勋章海报',open:StudyApps.rewards},
+ {key:'recite',title:'课文背诵',icon:'sound',color:'teal',desc:'英语和文言文朗读、提示背诵和录像',open:StudyApps.recite},
+ {key:'backup',title:'备份记录',icon:'save',color:'indigo',desc:'下载本机学习记录和原卷',open:()=>$('backup').click()}
+],['import','search','pending','miss','drill','focus','rewards','recite','plan','analysis'])
+$('hub').onclick=shortcuts.openHub
+$('actions').append(shortcuts.bell)
+api('updates').then(data=>{
+ $('edition').textContent='专家版 1.2 · 内核 '+data.version
+ shortcuts.setReleases(data.releases)
+})
+</script><script src="/extensions.js"></script></html>

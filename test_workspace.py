@@ -144,6 +144,35 @@ def exercise(page, client):
     page.reload()
     page.wait_for_function("navReady13")
     assert page.evaluate("poetry.poems[0].body") == "甲乙丙丁。"
+    assert page.evaluate('''() => !mathCheck43("30毫米", "3 cm") &&
+        !!mathCheck43("60cm", "60度") && !mathCheck43("3/4", "0.75") &&
+        !mathCheck43("0.02m²","200平方厘米") && !!mathCheck43("1/0","3") &&
+        !mathCheck43("先设未知数", "3度")''')
+    visit("settings")
+    assert page.locator('#sub11 .group43').count() == 4
+    assert page.locator('#settingsPicker43 option').count() == 12
+    assert page.locator('#settingsPicker43').is_hidden() and page.locator('#sub11 .group43').first.is_visible()
+    page.set_viewport_size(dict(width=390,height=850))
+    assert page.locator('#sub11 [data-page=settings]').is_hidden()
+    page.select_option('#settingsPicker43 select','updates')
+    page.wait_for_function("current13==='updates'")
+    page.set_viewport_size(dict(width=1480,height=950))
+    visit("civic")
+    page.fill("#textForm input[name=title]", "随堂笔记")
+    page.fill("#textForm textarea", "遇到分歧，先听对方讲完。")
+    page.click("#textForm button")
+    page.fill("#repeatLine input", "遇到分歧，先听对方完。")
+    page.click("#repeatLine button")
+    assert page.locator('#repeatLine mark').inner_text()=='讲'
+    page.fill("#repeatLine input", "<img>遇到分歧，先听对方讲完。")
+    page.click("#repeatLine button")
+    assert page.locator('#repeatLine img').count()==0
+    page.fill("#repeatLine input", "遇到分歧先听对方讲完")
+    page.click("#repeatLine button")
+    assert "答对了" in page.locator('#repeatLine span').inner_text()
+    health=client.get("/api/health").json()
+    assert health['daily']=='ok' and health['backup']
+    print('Grouped settings, units, recitation and daily snapshot OK')
     visit("geometry")
     assert page.locator("#triangle circle").count() == 3
     visit("climate")
@@ -401,6 +430,12 @@ if __name__=="__main__":
         env = dict(os.environ,TUTOR_DATA=data,TUTOR_NO_BROWSER="1",TUTOR_EXTRAS="0",TUTOR_PORT=str(port))
         url = f"http://127.0.0.1:{port}"
         command = [sys.argv[1]] if len(sys.argv)>1 else [sys.executable,str(Path(__file__).with_name("portable.py"))]
+        backup_dir=Path(data)/"备份"
+        backup_dir.mkdir()
+        for i in range(1,9):
+            (backup_dir/f"2001010{i}-auto.sqlite3").write_bytes(b"test")
+        manual=backup_dir/"20010101-020304-123456.sqlite3"
+        manual.write_bytes(b"manual")
         process = subprocess.Popen(command,env=env)
         try:
             with httpx.Client(base_url=url,headers={"Origin":url,"X-Tutor":"local"},trust_env=False,timeout=25) as client:
@@ -416,6 +451,15 @@ if __name__=="__main__":
                     exercise(browser.new_page(viewport={"width":1480,"height":950}),client)
                     browser.close()
                 check_files(client)
+                snapshots=sorted(backup_dir.glob("*-auto.sqlite3"))
+                assert manual.read_bytes()==b"manual" and len(snapshots)==7
+                assert snapshots[0].name=="20010103-auto.sqlite3"
+                import sqlite3
+                from contextlib import closing
+                with closing(sqlite3.connect(snapshots[-1])) as copy:
+                    assert copy.execute("PRAGMA quick_check").fetchall()==[("ok",)]
+                    assert copy.execute("SELECT count(*) FROM books").fetchone()==(0,)
+                print("Daily backup retention, integrity and manual copies OK")
                 client.post("/api/quit").raise_for_status()
                 process.wait(12)
         finally:

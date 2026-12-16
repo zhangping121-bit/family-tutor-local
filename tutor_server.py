@@ -88,9 +88,77 @@ def study_js():return FileResponse(ROOT/'study.js',media_type='text/javascript')
 def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
 @app.get('/api/updates')
 def updates():return {'version':VERSION,'releases':RELEASES}
+
+# Only rotate snapshots created by this scheduler. Manual downloads are never removed.
+_stop_backup = threading.Event()
+_daily_state = 'off'
+
+def _folder():
+    base = DATA.resolve(strict=True)
+    target = base / '备份'
+    if target.is_symlink() or target.resolve() != target:
+        raise ValueError('请使用数据目录内的普通备份文件夹')
+    target.mkdir(exist_ok=True)
+    return target
+
+def _last_backup():
+    try:
+        return max((int(p.stat().st_mtime*1000) for p in _folder().glob('*.sqlite3')
+                    if not p.is_symlink() and p.is_file()), default=None)
+    except (OSError, ValueError):
+        return None
+
+def _snapshot_daily():
+    folder = _folder()
+    final = folder / time.strftime('%Y%m%d-auto.sqlite3')
+    if final.is_symlink():
+        raise ValueError('请检查备份目录')
+    if not final.is_file() or final.stat().st_size == 0:
+        with closing(con()) as src:
+            size = src.execute('PRAGMA page_count').fetchone()[0] * src.execute('PRAGMA page_size').fetchone()[0]
+            require_space(2 * size + 10485760)
+            tmp = folder / (str(time.time_ns()) + '.partial')
+            tmp.touch(exist_ok=False)
+            try:
+                with closing(sqlite3.connect(tmp)) as out:
+                    src.backup(out)
+                    out.execute('PRAGMA trusted_schema=OFF')
+                    if out.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                        raise ValueError('数据库校验失败')
+                tmp.replace(final)
+            finally:
+                tmp.unlink(missing_ok=True)
+    copies = sorted(p for p in folder.glob('*-auto.sqlite3') if
+                    re.fullmatch(r'[0-9]{8}-auto\.sqlite3', p.name) and not p.is_symlink() and p.is_file())
+    for p in copies[:-7]:
+        p.unlink(missing_ok=True)
+
+def _daily_loop():
+    global _daily_state
+    while not _stop_backup.is_set():
+        try:
+            _snapshot_daily()
+            _daily_state = 'ok'
+        except Exception:
+            _daily_state = 'failed'
+            logging.warning('自动备份未完成，请检查备份目录和磁盘空间。')
+        _stop_backup.wait(900)
+
+@app.on_event('startup')
+def start_backup():
+    global _daily_state
+    if os.getenv('TUTOR_AUTO_BACKUP','1') != '0':
+        _daily_state = 'pending'
+        _stop_backup.clear()
+        threading.Thread(target=_daily_loop,daemon=True,name='daily-backup').start()
+
+@app.on_event('shutdown')
+def stop_backup():
+    _stop_backup.set()
+
 @app.get('/api/health')
 def health():
- return {'app':'family-tutor-local','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
+ return {'app':'family-tutor-local','version':VERSION,'ready':True,'daily':_daily_state,'backup':_last_backup(),'teaching':29,'attempts':38,'model':local_model['name'] or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576}
 
 def require_space(size):
  if shutil.disk_usage(DATA).free < size:
@@ -218,7 +286,7 @@ def event(data:dict):
 @app.get('/api/backup')
 def backup():
  require_space(DB.stat().st_size+1048576)
- dst=DATA/'备份';dst.mkdir(exist_ok=True)
+ dst=_folder()
  p=dst/(time.strftime('%Y%m%d-%H%M%S')+'-'+str(time.time_ns()%1000000)+'.sqlite3')
  try:
   with closing(con()) as c,closing(sqlite3.connect(p)) as target:c.backup(target)

@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>整卷批改 · AI 家教</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7fb;color:#152f54;margin:0;font:16px/1.6 "Microsoft YaHei",sans-serif}
+header,section{background:white;border-bottom:1px solid #d5dfed}main,nav{width:min(1080px,94%);margin:auto}nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+nav{padding:16px 0}nav b{margin-right:auto;font-size:21px}a{color:#1659db;text-decoration:none}h1{font-size:26px;margin:8px 0}h2{font-size:21px;margin:0}section{margin:18px 0;padding:24px;border-radius:10px}
+p{margin:8px 0;color:#51637d}label{display:block;flex:1;min-width:100px;font-size:14px}.wide{flex:2;min-width:min(240px,100%)}input,button,textarea,select{font:inherit;color:inherit;max-width:100%;padding:9px 11px;border:1px solid #b7c8df;border-radius:6px;background:white}
+input,textarea,select{width:100%;display:block;font-size:16px}textarea{resize:vertical}button{margin:8px 0;cursor:pointer;color:#1659db;font-weight:600}button.primary{background:#1659db;color:white;border-color:#1659db}button:disabled{opacity:.45}
+article{border-top:1px solid #dce6f2;padding:14px 0;break-inside:avoid}article .bar{margin:8px 0}
+#status{position:sticky;top:0;background:#fff0da;color:#793807;z-index:2}#status:not(:empty){padding:10px}
+#paper{padding:12px 0}#paper article{font-size:20px;min-height:75px}#paper details{font-size:15px}#paper h2{overflow-wrap:anywhere}
+@media(max-width:640px){section{padding:14px}.bar{gap:6px}h1{font-size:22px}label{min-width:125px}.wide{flex-basis:100%}nav{gap:8px}button{font-size:14px}}
+@media print{body,section{background:white;color:black}header,section:first-of-type,.hide,#paper details,#status{display:none!important}section,main,#paper{width:100%;margin:0;padding:0;border:none}#paper article{min-height:27mm}#paper h2{margin-bottom:20px}}
+</style>
+<script>
+if(window===top){
+ const key='worksheet'
+ location.replace('/coach#wb-'+key)
+}
+</script>
+<style>
+@media screen{
+html,body{margin:0;padding:0;background:transparent;color:#142744;font:15px/1.65 "Microsoft YaHei",sans-serif}
+body main{margin:0;width:100%;max-width:none;padding:0 0 8px}
+main section,main aside,main>details{border:1px solid #e0e7f1;border-radius:12px;background:white;margin:10px 0 14px;padding:18px 20px}
+main h1,main h2{color:#132847;font-size:19px;line-height:1.45}
+main aside{color:#4a607e;font-size:14px}
+main aside strong{color:#144dc7;font-size:28px}
+main button{color:#1954ca;border-color:#cedcf4;box-shadow:none}
+main button.main,main button.primary{background:#225dea;color:white;border-color:#225dea}
+main nav,main footer,#date{display:none}
+main input,main textarea,main select{border-color:#cbd8ea;color:#132946}
+main>.bar:has(#refresh){margin:0;display:none}
+@media(max-width:620px){main section,main aside,main>details{padding:13px 14px}main h2{font-size:17px}}
+}
+</style>
+
+<main><div role="status" id="status"></div>
+<section>
+<h1>一次核对一份作业</h1>
+<div class="bar"><label class="wide">卷名<input id="title" maxlength="90" value="课后练习"></label><label>年级<input id="grade" maxlength="16" value="七年级"></label><label>学科<input id="subject" maxlength="16" value="数学"></label></div>
+<p>每行一题，依次填“题目 | 孩子原答 | 参考答案”，也可以从表格粘贴三列。纯四则题可直接填 3+2=6。每卷最多 30 题。</p>
+<textarea id="lines" rows="5" aria-label="作业内容" placeholder="8−5 | 4 | 3&#10;24÷6=4&#10;选出正确的选项 | A | C"></textarea>
+<div class="bar"><button id="check" class="primary">预检整卷</button><button id="example">填入示例</button></div>
+<p>四则题用本地运算核对，单选题按参考答案比对。主观题、缺少条件或参考答案冲突的题先标待核。确认保存后，只有答错的题进入错题本。</p>
+<div id="draft"></div><div id="actions" hidden><b id="counts"></b><div class="bar"><button id="save" class="primary">确认并保存整卷</button><button id="again">按当前修改重新验算</button></div></div><p id="receipt"></p>
+</section>
+<section id="practice">
+<div class="hide"><h2>从数学错题出一份变式练习</h2><p>只改写仍待复习的两数整数题。减法保留非负结果，除法保留整除。应用题、图形题及复杂算式留给家教助手处理。</p>
+<div class="bar"><label class="wide">题目来源<select id="source"><option value="全部">全部数学错题</option></select></label><label>题数<input type="number" value="5" min="1" max="30" id="count"></label><label>练习年级<input id="level" value="七年级" maxlength="16"></label></div>
+<button class="primary" id="generate">生成变式练习</button><p id="available"></p></div>
+<div id="paper"></div>
+<div class="hide" id="practiceButtons" hidden><button id="print" class="primary">打印无答案练习卷</button> <button id="archive">保存到练习卷</button><p id="practiceReceipt"></p></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),msg=s=>$('status').textContent=s
+function el(p,tag,t='',c=''){let x=document.createElement(tag);x.textContent=t;x.className=c;p.append(x);return x}
+async function api(name,args={}){
+const r=await fetch('/api/coach',{method:'POST',headers:{'X-Tutor':'local','Content-Type':'application/json'},body:JSON.stringify({name,args})})
+const data=await r.json()
+if(!r.ok||data.error)throw Error(data.error||data.detail||'请检查输入')
+if(['save_marked_paper','create_quiz'].includes(name))parent.postMessage({wbSaved:true},location.origin)
+return data}
+function on(id,fn){const b=$(id);b.onclick=async()=>{b.disabled=true;msg('');try{await fn()}catch(e){msg(e.message)}finally{b.disabled=false}}}
+const draft=$('draft'),labels={correct:'答对',wrong:'答错',uncertain:'待核'}
+let rows=[],causes=[],items=[],quizTitle=''
+function field(p,title,v,options=null,c=''){
+const x=el(el(p,'label',title,c),options?'select':'input')
+if(options)for(const [k,t] of Object.entries(options))x.add(new Option(t,k))
+x.value=v;return x}
+function summary(){const totals={correct:0,wrong:0,uncertain:0};rows.forEach(r=>totals[r.result.value]++)
+$('counts').textContent=Object.keys(totals).map(k=>labels[k]+' '+totals[k]+' 题').join('　')}
+async function preview(lines){
+const x=await api('preview_worksheet',{lines:lines.replace(/\t/g,'|').replace(/\r/g,'')})
+rows=[];draft.replaceChildren();$('receipt').textContent=''
+for(const [i,t] of x.items.entries()){
+const a=el(draft,'article');el(a,'b','第 '+(i+1)+' 题')
+const r=el(a,'div','','bar'),f=el(a,'div','','bar')
+const fields={question:field(r,'题目',t.question,null,'wide'),student:field(r,'原答',t.student),answer:field(r,'参考答案',t.answer),result:field(f,'判定',t.result,labels),cause:field(f,'错因',t.cause,Object.fromEntries(causes.map(c=>[c,c]))),reason:field(f,'讲评',t.reason,null,'wide')}
+for(const k of ['question','answer','student'])fields[k].oninput=()=>{fields.result.value='uncertain';fields.cause.value='待确认';fields.reason.value='内容已修改，请重新核对';summary()}
+fields.result.onchange=summary
+rows.push(fields)}
+$('actions').hidden=false;summary()}
+function clear(){draft.replaceChildren();rows=[];$('actions').hidden=true;$('receipt').textContent=''}
+$('lines').oninput=clear
+on('example',()=>{if($('lines').value.trim()&&!confirm('替换当前输入和未保存的修改？'))return;clear();$('lines').value='8−5 | 4 | 3\n24÷6=4\n选出正确的选项 | A | C'})
+on('check',()=>preview($('lines').value))
+on('again',async()=>{const text=rows.map(r=>[r.question.value,r.student.value,r.answer.value].join('|')).join('\n')
+if(!confirm('重新验算会重置手动判定、错因和讲评。继续吗？'))return
+await preview(text);$('lines').value=text})
+async function papers(id='全部'){const list=await api('list_papers');const s=$('source');s.options.length=1
+list.forEach((b,i)=>s.add(new Option((list.length-i)+' · '+b.title,b.paper)));s.value=id}
+function meta(){return {title:$('title').value.trim(),grade:$('grade').value.trim(),subject:$('subject').value.trim()}}
+function resetQuiz(){$('paper').replaceChildren();$('available').textContent='';$('practiceButtons').hidden=true;items=[]}
+on('save',async()=>{
+const marked=rows.map((fields,i)=>{const x=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]))
+if(!x.question)throw Error('请核对第 '+(i+1)+' 题题干')
+if(!x.answer&&x.result!=='uncertain')throw Error('请补充第 '+(i+1)+' 题参考答案，或标记待核')
+x.student||='未填写';x.answer||='待核';x.reason||='待确认'
+return x})
+const data=await api('save_marked_paper',{...meta(),items:marked})
+$('receipt').textContent=(data.cached?'已保存过，未重复入库。':'已保存 '+data.count+' 题。')+'可到应用中心 → WorkBuddy的练习卷核对详情。'
+$('actions').hidden=true;draft.querySelectorAll('input,select').forEach(x=>x.disabled=true)
+resetQuiz();await papers(data.paper)})
+$('source').onchange=$('count').oninput=resetQuiz
+on('generate',async()=>{
+resetQuiz();const x=await api('practice_variants',{paper:$('source').value,count:+$('count').value})
+$('available').textContent='符合条件 '+x.eligible+' 题，跳过 '+x.skipped+' 题，生成 '+x.items.length+' 题。'
+if(!x.items.length)return
+items=x.items;if(x.grade)$('level').value=x.grade
+quizTitle='数学 · 变式练习';const p=$('paper');el(p,'h2',quizTitle);el(p,'p','姓名 ___________　日期 ___________')
+items.forEach((x,i)=>{const a=el(p,'article',(i+1)+'.　'+x.question+' = __________');const d=el(a,'details');el(d,'summary','家长核对');el(d,'p','答案　'+x.answer+'　原卷第 '+x.source.split('#')[1]+' 题的变式')})
+$('practiceButtons').hidden=false;$('practiceReceipt').textContent=''})
+on('print',()=>window.print())
+on('archive',async()=>{const result=await api('create_quiz',{title:quizTitle,grade:$('level').value.trim(),subject:'数学',items})
+$('practiceReceipt').textContent=result.cached?'练习卷已存在，没有重复保存。':'已存入应用中心 → WorkBuddy · 练习卷。原题复习进度不变。'})
+$('check').disabled=true
+api('tutor_status').then(x=>{causes=x.causes;$('check').disabled=false;return papers()}).catch(e=>msg(e.message))
+</script></html>

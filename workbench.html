@@ -2832,6 +2832,25 @@ body dialog.studio37 small[role=status]:not(:empty){display:block;padding:10px;t
   accent-color: var(--deep);
 }
 </style>
+<style id="settings43">
+#app13 #top13 #sub11 .group43{display:none}
+@media(min-width:961px){
+ #app13 #top13 #sub11:has([data-page=settings]){padding-top:10px;gap:2px}
+ #app13 #top13 #sub11 .group43{display:block;padding:12px 12px 4px;font-size:13px;font-weight:600;line-height:20px;color:var(--soft)}
+ #app13 #top13 #sub11 .group43:first-child{padding-top:2px}
+ #app13 #top13 #sub11:has([data-page=settings]) button[data-page]{height:auto;min-height:36px;padding:6px 12px}
+ #app13 #top13 #sub11:has([data-page=settings]) button:is([data-page=calendar],[data-page=hardware],[data-page=status]){margin-top:0}
+ #app13 #top13 #sub11:has([data-page=settings]) button:is([data-page=calendar],[data-page=hardware],[data-page=status])::before{content:none}
+}
+#app13 #top13 #sub11 #settingsPicker43{display:none}
+@media(max-width:960px){
+ #app13 #top13 #sub11:has(#settingsPicker43){display:flex;overflow:hidden;padding:0 12px;min-width:0}
+ #app13 #top13 #sub11:has(#settingsPicker43) button[data-page]{display:none}
+ #app13 #top13 #sub11 #settingsPicker43{display:flex;align-items:center;gap:12px;width:100%;min-width:0;max-width:400px}
+ #settingsPicker43 span{font-size:13px;font-weight:500;color:var(--soft);white-space:nowrap}
+ #settingsPicker43 select{font-size:15px;line-height:1.25;color:var(--deep);font-weight:600;border:1px solid var(--rule);border-radius:6px;background:white;min-width:0;height:35px;flex:1;padding:2px 9px}
+}
+</style>
 <body><header id="app13">
 <aside id=rail13>
 <button type=button id=brand13 onclick="openPath13('dashboard')" aria-label="AI家教首页"><svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M3 10q9 0 13 5v17Q10 27 3 27Z" fill="#d6f5e8"/><path d="M33 10q-9 0-13 5v17q5-5 13-5Z" fill="#6dd9bb"/><circle cx="18" cy="6" r="4" fill="#ffbe69"/></svg>AI家教</button>

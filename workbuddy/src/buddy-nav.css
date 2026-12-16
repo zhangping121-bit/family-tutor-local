@@ -1,0 +1,30 @@
+#wbPortal{margin:auto;width:min(490px,calc(100vw - 28px));max-height:90dvh;box-sizing:border-box;border:1px solid #dce4ef;box-shadow:0 16px 55px #102a5529;border-radius:15px;padding:24px;background:white;color:#152b49;font:14px/1.6 "Microsoft YaHei",sans-serif;overflow:auto}
+#wbPortal::backdrop{background:#0d22465c}
+#wbPortal .wbFlex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#wbPortal .wbFlex div{overflow-wrap:anywhere}
+#wbPortal h2{font-size:22px;margin:0;font-weight:750}
+#wbPortal :is(button,a){font:600 14px/1.55 'Microsoft YaHei',sans-serif;border:0;border-radius:7px;cursor:pointer;text-decoration:none;padding:9px 13px;white-space:nowrap;box-shadow:none}
+#wbPortal button.wbClose{background:none;padding:0 6px;color:#576982;font-size:23px}
+#wbPortal .wbMeta{margin:2px 0 16px;color:#51657f;font-size:14px}
+#wbPortal .wbClients>.wbFlex{border-block-start:1px solid #e3eaf3;padding:15px 0 5px}
+#wbPortal small{display:block;font-size:12px;color:#566884}
+#wbPortal .wbHint{font-size:13px;color:#51657f;margin:10px 0 20px}
+#wbPortal .wbOn{background:#215ce8;color:white}
+#wbPortal .wbOff{color:#294568;background:#eff4fb}
+#wbPortal summary{cursor:pointer;color:#55667e;margin-top:19px;font-size:13px}
+#wbPortal textarea{width:100%;background:#f5f7fb;font-size:12px}
+body dialog#wbPortal :is(a,button){font-size:14px;color:#214d98;border-color:#d7e2f8;background:#f1f6ff}
+body dialog#wbPortal button.wbOn{background:#215ce8;color:white;border-color:#215ce8}
+body dialog#wbPortal .wbClose{background:none;border:0;font-size:22px;color:#566785}
+#wbTabs{position:relative;display:flex;gap:4px;overflow-x:auto;flex-wrap:nowrap;max-width:100%;padding:0 0 10px;scrollbar-width:thin}
+#root #wbTabs button{border:0;background:transparent;color:#42577a;box-shadow:none;font-size:14px;font-weight:500;white-space:nowrap;padding:8px 12px;border-radius:6px;flex-shrink:0}
+#root #wbTabs button[aria-current=page],#root #wbTabs button:hover{background:#e7eeff;color:#1454d4}
+#root #wbTabs button[aria-current=page]{font-weight:700}
+#wbQuick{display:none}
+@media(max-width:720px){#root #wbQuick{display:inline-flex;align-items:center;margin-left:auto;white-space:nowrap;color:var(--brand);font-size:13px;padding:5px 8px;min-height:30px}}
+#wbFrame{display:block;border:0;width:100%;min-height:160px}
+#root #wbConnect,#root #wbPairHere{margin-left:auto;background:#225de9;color:white;font-weight:600;white-space:nowrap}
+#sub11 [data-page=wb][hidden]{display:none!important}
+@media(max-width:540px){#wbPortal{padding:17px}#root #wbTabs button{padding:7px 10px}}
+@media print{#wbTabs,#wbPortal,#root .tools11:has(#wbConnect){display:none!important}}
+@media(max-width:720px){#root #lesson11 .tools11 button#wbQuick{box-sizing:border-box;height:32px!important;min-height:32px!important;line-height:20px!important;margin:0 0 0 auto!important;padding:5px 10px!important;font-size:14px!important}}

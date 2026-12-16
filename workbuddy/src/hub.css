@@ -1,0 +1,101 @@
+/* Scoped to the hub so it can share the surrounding page's font and colors. */
+.hubDialog,.hubPanel,.hubButton{--hub-accent:var(--brand,#15614d);--hub-line:var(--rule,#dde6e3);--hub-fg:var(--title,#183730);--hub-dim:var(--soft,#516862);--hub-bg:var(--page,#f5f8f7)}
+.hubDialog *,.hubPanel *{box-sizing:border-box}
+.hubDialog.hubDialog{padding:0;border:0;box-sizing:border-box;border-radius:15px;color:var(--hub-fg);background:#fff;width:min(740px,96vw);max-width:96vw;max-height:91dvh;box-shadow:0 16px 62px #092f3030}
+.hubDialog::backdrop{background:#0b2b2866}
+.hubDialog.hubWide{width:min(1110px,96vw)}
+.hubDialog[open]{display:flex;flex-direction:column}
+.hubDialog .hubTop,.hubPanel .hubHeading{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.hubDialog .hubTop{padding:10px 17px 10px 23px;border-bottom:1px solid var(--hub-line);flex:none}
+.hubDialog .hubTop h2,#root .hubPanel .hubHeading h2,.hubPanel .hubHeading h2{color:var(--hub-fg);font:700 20px/1.45 var(--font15,system-ui);margin:0}
+.hubDialog .hubBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px}
+.hubDialog .hubBody.hubPanel{background:var(--hub-bg)}
+.hubDialog .hubBody.hubPanel .hubHeading:first-child{margin-top:0}
+.hubDialog .hubBody.hubNews{display:grid;padding:0;grid-template-columns:166px minmax(0,1fr);min-height:min(375px,65dvh)}
+.hubDialog .hubDates{padding:14px 10px;background:var(--hub-bg);overflow:auto;border-right:1px solid var(--hub-line)}
+.hubDialog .hubRelease{padding:25px;overflow:auto;font-size:16px;line-height:1.75}
+.hubDialog .hubRelease h3{font-size:21px;margin:7px 0 16px;color:var(--hub-fg);padding-bottom:14px;border-bottom:2px solid var(--hub-accent)}
+.hubDialog .hubRelease ol{padding-left:1.5em;margin:0 0 18px}
+.hubDialog .hubRelease li{margin:0 0 12px;padding-left:4px}
+.hubDialog .hubRelease li::marker{color:var(--hub-accent);font-weight:600}
+.hubDialog .hubRelease small,.hubDialog .hubBody>small{font-size:14px;color:var(--hub-dim)}
+.hubDialog .hubBody textarea{padding:12px;width:100%;font:inherit;line-height:1.65;border:1px solid var(--line,#afc6bd);border-radius:9px;resize:vertical;max-height:50dvh}
+.hubDialog .hubMini{text-align:center}
+.hubDialog .hubMini p{font-size:15px;color:var(--hub-dim)}
+.hubDialog .hubMini select{font:inherit;padding:6px 12px}
+.hubDialog .hubMini .hubTime{font-size:clamp(42px,8vw,72px);font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums}
+.hubDialog .hubMini .hubButton{margin-inline:5px;min-width:93px}
+.hubDialog .hubMini .hubButton:first-of-type{background:var(--hub-accent);color:white}
+:is(#app13,#root,.hubDialog,header) button.hubButton{
+  box-sizing:border-box;display:inline-flex;gap:7px;align-items:center;justify-content:center;position:relative;
+  flex:none;min-height:40px;margin:0;padding:6px 12px;line-height:1.4;font-size:15px;font-weight:600;
+  color:var(--hub-accent);background:#fff;border:1px solid var(--hub-line);border-radius:8px;cursor:pointer
+}
+:is(#app13,#root,.hubDialog,header) button.hubButton:hover{background:#e8f4ef}
+:is(#app13,#root,.hubDialog,header) button.hubButton:disabled{opacity:.48;cursor:default;background:transparent}
+button.hubButton svg{width:20px;height:20px;flex:none}
+:is(#app13,.hubDialog,header) button.hubBell,.hubDialog .hubTop button.hubButton{width:40px;padding:0}
+.hubDialog .hubTop button.hubButton{border-color:transparent}
+button.hubUnread::after{content:"";position:absolute;right:5px;top:4px;border:2px solid white;background:#dc492e;border-radius:50%;width:9px;height:9px;box-sizing:content-box}
+:is(#root,.hubDialog) .hubDates button.hubButton{width:100%;margin:0 0 6px;background:transparent;border:0;align-items:flex-start;flex-direction:column;gap:3px;padding:11px 10px 11px 22px;color:var(--hub-dim);text-align:left;white-space:nowrap}
+.hubDialog .hubDates button.hubButton::before{position:absolute;left:8px;top:18px;border-radius:50%;width:7px;height:7px;background:#c1cfc9;content:""}
+:is(#root,.hubDialog) .hubDates button.hubButton[aria-pressed=true]{color:var(--hub-accent);background:#e0f1ea}
+.hubDialog .hubDates button.hubButton[aria-pressed=true]::before{background:var(--hub-accent)}
+.hubDialog .hubDates small{color:inherit;font-size:13px}
+.hubPanel .hubHeading{margin:24px 0 13px;flex-wrap:wrap}
+.hubPanel .hubStatus{flex:1;font-size:14px;color:var(--hub-accent)}
+.hubPanel .hubEmpty{grid-column:1/-1;padding:18px 0;margin:0;color:var(--hub-dim)}
+.hubPanel .hubGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.hubPanel .hubMore{grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr))}
+.hubPanel .hubTile{position:relative;display:flex;background:white;border:1px solid var(--hub-line);border-radius:11px;min-width:0}
+.hubPanel .hubTile:is(:hover,:focus-within){border-color:#98b9ac;box-shadow:0 4px 12px #102f2810}
+:is(#root,.hubPanel) .hubTile button.hubLaunch{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;white-space:normal;
+  padding:22px 9px 15px;margin:0;min-height:124px;width:100%;border:none;border-radius:11px;box-shadow:none;
+  background:transparent;color:var(--hub-fg);text-align:center;cursor:pointer;line-height:1.45;font-size:var(--ui,16px)
+}
+:is(#root,.hubPanel) .hubMore .hubTile button.hubLaunch{flex-direction:row;text-align:left;justify-content:flex-start;min-height:104px;padding:16px 44px 16px 16px;gap:13px}
+.hubTile .hubLabel{min-width:0;overflow-wrap:anywhere}
+.hubTile .hubLabel strong{font-weight:650;color:var(--hub-fg)}
+:is(#root,.hubPanel) .hubTile .hubLabel small{display:block;margin-top:4px;font-weight:400;line-height:1.5;font-size:var(--aux,14px);color:var(--hub-dim)}
+.hubIcon{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:#387fda;color:white}
+.hubIcon svg{width:27px;height:27px}
+.hubIcon.teal{background:#119885}.hubIcon.violet{background:#8c60c5}.hubIcon.orange{background:#dc8223}.hubIcon.rose{background:#da5d6a}.hubIcon.indigo{background:#596ac6}.hubIcon.forest{background:#438255}
+:is(#root,.hubPanel) .hubTile button.hubToggle{position:absolute;top:1px;right:1px;width:38px;height:38px;min-height:38px;border-color:transparent;background:transparent;padding:0;color:var(--hub-dim)}
+:is(#root,.hubPanel) .hubMore .hubTile button.hubToggle{color:var(--hub-accent);top:calc(50% - 19px);right:4px;background:var(--hub-bg)}
+:is(#root,.hubPanel) .hubTile button.hubToggle:hover{background:#fbedec;color:#b23d33}
+:is(#root,.hubPanel) .hubMore .hubTile button.hubToggle:hover{color:var(--hub-accent);background:#e0f1ea}
+:is(#root,.hubPanel) .hubHeading input.hubSearch{margin:0;width:min(244px,62%);height:42px;min-width:0;background:white;border:1px solid var(--hub-line);border-radius:8px;font-size:15px;padding:6px 11px}
+:is(.hubPanel,.hubDialog,header) :is(button,input):focus-visible{outline:3px solid #178063;outline-offset:1px}
+@media(hover:hover) and (pointer:fine) and (min-width:681px){
+  .hubGrid:not(.hubMore) .hubTile:not(:hover,:focus-within) .hubToggle{opacity:0}
+}
+@media(max-width:680px){
+  .hubDialog .hubBody{padding:14px}
+  .hubDialog .hubBody.hubNews{display:flex;flex-direction:column}
+  .hubDialog .hubDates{display:flex;gap:8px;padding:10px;flex:none;border:0}
+  :is(#root,.hubDialog) .hubDates button.hubButton{width:auto;margin:0;padding-block:7px}
+  .hubDialog .hubRelease{padding:16px}
+  .hubPanel .hubHeading{gap:6px;margin:16px 0 10px}
+  .hubPanel .hubHeading .hubStatus:not(:empty){flex-basis:100%;order:3}
+  .hubPanel .hubGrid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hubPanel .hubMore{grid-template-columns:1fr}
+  .hubPanel .hubIcon{width:43px;height:43px;border-radius:12px}
+  :is(#root,.hubPanel) .hubTile button.hubLaunch{min-height:111px;padding-top:24px;gap:9px}
+  :is(#root,.hubPanel) .hubMore .hubTile button.hubLaunch{min-height:89px}
+  #app13 #top13{gap:3px;padding-inline:5px}
+  #app13 #top13 button.hubBell{border:0;width:37px}
+}
+
+#studyProgress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#studyProgress progress{accent-color:#14624e;flex:1;min-width:100px}
+.studyApp .studyLine,.studyApp form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0;padding:10px 0;border-top:1px solid var(--hub-line)}
+.studyApp .studyLine>:first-child,.studyApp form>input{flex:1;min-width:130px}
+.studyApp small{display:block}
+.studyApp button{font:inherit;padding:6px 11px;margin:4px 6px 4px 0;background:var(--hub-accent)}
+.studyApp button:disabled{opacity:.58;cursor:default}
+.studyApp select,.studyApp textarea,.studyApp video{max-width:100%;margin:10px 0}
+.studyApp video:not([hidden]){display:block;max-height:36vh}
+.studyApp [role=status]{margin:0;color:#944218}
+.studyApp .reciteHint{font-size:19px;line-height:2}
+.studyApp .reciteHint button{background:#e8f1ec;color:#14624e;padding:0 5px;margin:1px}

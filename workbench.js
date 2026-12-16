@@ -101,7 +101,7 @@ const matches = (x, f) => [true, !stat(x).done, stat(x).done, stat(x).wrong][f],
 function sharedEditor38() {
   if (!book.items.length) return ''
   const options = book.items.map((x) => `<option value="${Number(x.n)}">第 ${Number(x.n)} 题</option>`).join('')
-  return `<details class="sharedEditor38" ontoggle="if(this.open)readShared38(this.lastElementChild)"><summary>设置共用材料</summary>
+  return `<details class="sharedEditor38"><summary onclick="if(!this.parentElement.open)readShared38(this.nextElementSibling)">设置共用材料</summary>
     <form class="row" id="sharedEditor38" onsubmit="saveShared38(event)">
     <label>从 <select name="first" onchange="readShared38(this.form)">${options}</select></label>
     <label>到 <select name="last">${options}</select></label>
@@ -1894,6 +1894,46 @@ window.addEventListener('hashchange', () => {
 })
 // Keep the last confirmed result visible until SQLite acknowledges this attempt.
 // The same request id can be retried after the response was lost.
+// Compare only an unambiguous scalar. Leave free explanations to the adult.
+function mathCheck43(input,expected,question=''){
+ const clean=s=>String(s??'').normalize('NFKC').replace(/[−﹣]/g,'-').replace(/(cm|mm|dm|km|m)\^2/gi,'$12').replace(/(\d),(?=\d{3}(?:,|\D|$))/g,'$1').trim()
+ const units={
+  '°':['angle',1],'度':['angle',1],'°c':['temperature',1],'摄氏度':['temperature',1],
+  'mm':['length',1],'毫米':['length',1],'cm':['length',10],'厘米':['length',10],
+  'dm':['length',100],'分米':['length',100],'m':['length',1000],'米':['length',1000],
+  'km':['length',1000000],'千米':['length',1000000],'公里':['length',1000000],
+  '秒':['time',1],'s':['time',1],'分钟':['time',60],'分':['time',60],'小时':['time',3600],
+  '平方毫米':['area',1],'mm2':['area',1],'平方分米':['area',10000],'dm2':['area',10000],'平方千米':['area',1000000000000],'km2':['area',1000000000000],
+  '平方厘米':['area',100],'cm2':['area',100],'平方米':['area',1000000],'m2':['area',1000000],
+  '千克':['mass',1000],'kg':['mass',1000],'克':['mass',1],'g':['mass',1],
+  '元':['money',1],'升':['volume',1000],'毫升':['volume',1],'l':['volume',1000],'ml':['volume',1],'%':['percent',1]
+ }
+ function scalar(s,reference){
+  let text=clean(s).toLowerCase().replace(/^(?:答案|结果|答)?\s*(?:是|为|:)?\s*/,'')
+  // A worked solution can start with an equation. Only accept a pure scalar before punctuation.
+  if(reference)text=text.split(/[。!?,，；;\n]/)[0].trim()
+  else text=text.replace(/^(?:∠?[a-z]{1,5}|夹角|角度|长度)\s*(?:=|是|为)\s*/,'').split(/[。!?,，；;\n]/)[0].trim()
+  const m=text.match(/^([+-]?(?:\d{1,32}(?:\.\d{1,18})?|\.\d{1,18}))(?:\s*\/\s*(\d{1,28}))?\s*([a-z°%\u4e00-\u9fa5]{0,5}2?)\.?$/)
+  if(!m||m[3]&&!Object.hasOwn(units,m[3]))return null
+  const [a,b='']=m[1].split('.')
+  const u=units[m[3]]
+  return {num:BigInt((a||'0')+b),den:10n**BigInt(b.length)*BigInt(m[2]||1),unit:u}
+ }
+ const a=scalar(input,false),b=scalar(expected,true)
+ if(!a||!b||!b.den)return ''
+ if(!a.den)return '分母不能为零。请点「再练一次」，重新核对计算。'
+ if(!b.unit&&a.unit){
+  const tail=clean(question).match(/(多少度|几度|多少米|多少厘米|多少千米|多少毫米|多少平方米|多少平方厘米)[?？。]?\s*$/)
+  if(tail)b.unit=units[tail[1].replace(/多少|几/,'')]
+ }
+ const both=a.unit&&b.unit
+ if(both&&a.unit[0]!==b.unit[0]){
+   return (b.unit[0]==='angle'?'这道题求角度，请用“°”或“度”。':'作答单位与题目要求不符。')+'请点「再练一次」重新作答。'
+ }
+ const factor=x=>BigInt(both?x.unit[1]:1)
+ return a.num*factor(a)*b.den===b.num*factor(b)*a.den?'':'答案中的数值和参考答案不同。请核对换算和计算，点「再练一次」重新作答。'
+}
+
 const grading38 = (() => {
   const inflight = new Map(),
     fallback = new Map()
@@ -3430,6 +3470,17 @@ const areas13 = [
     ],
   ],
 ]
+const groups43=[
+ ['家庭与学习',['settings','lessonSettings','memory']],
+ ['日程与成长',['calendar','board','wishes']],
+ ['服务与设备',['modelSettings','agents','hardware','checkSettings']],
+ ['关于系统',['status','updates']]
+]
+{
+ const order=groups43.flatMap(([,keys])=>keys)
+ const list=areas13.find(([, , ,items])=>items[0][0]==='settings')[3]
+ list.sort(([a],[b])=>order.indexOf(a)-order.indexOf(b))
+}
 const material14 = buildMaterials()
 const guide14 = [
   'guide',
@@ -9770,6 +9821,33 @@ const settings25 = (() => {
     const menu = $('sub11')
     menu.setAttribute('aria-label', inSettings ? '系统设置目录' : '栏目功能')
     if (!inSettings) return
+   if(!menu.querySelector('.group43')){
+     for(const [title,[first]] of groups43){
+       const label=document.createElement('span')
+       label.className='group43';label.textContent=title
+       menu.querySelector('[data-page="'+first+'"]')?.before(label)
+     }
+     const holder=document.createElement('label')
+     holder.id='settingsPicker43'
+     const group=document.createElement('span'),select=document.createElement('select')
+     select.setAttribute('aria-label','切换设置栏目')
+     for(const [title,keys] of groups43){
+       const section=document.createElement('optgroup')
+       section.label=title
+       for(const k of keys)section.append(new Option(paths13.get(k).entry[1],k))
+       select.append(section)
+     }
+     select.onchange=()=>{
+       const next=select.value
+       select.value=current13
+       if(next!==current13)openPath13(next)
+     }
+     holder.append(group,select)
+     menu.append(holder)
+   }
+   const picker=$('settingsPicker43'),choice=picker.querySelector('select')
+   choice.value=key
+   picker.querySelector('span').textContent=choice.selectedOptions[0]?.parentElement.label||'系统设置'
     const current = menu.querySelector('[aria-current=page]')
     if (current && matchMedia('(min-width:961px)').matches) {
       const b = current.getBoundingClientRect(),
@@ -9913,8 +9991,14 @@ const settings25 = (() => {
     }
     const link = backup.querySelector('a'),
       last = $('last25')
+    const autoNote = document.createElement('p')
+    if (last) last.after(autoNote)
     const report = (h) => {
-      const ms = h.backup === undefined ? portal25.stash('lastBackup') : h.backup
+      autoNote.textContent = h.daily === 'off' ? '自动备份已关闭。' :
+        h.daily === 'failed' ? '自动备份未完成，请检查磁盘空间和备份目录。' :
+        h.daily ? '本机每天自动备份一次，保留最近 7 个备份日。手动备份另存。' : ''
+
+      const ms = Math.max(h.backup || 0, Number(portal25.stash('lastBackup')) || 0)
       last.textContent = ms
         ? '最近备份 ' + portal25.stamp(ms)
         : h.backup === undefined
@@ -13907,15 +13991,10 @@ const coach29 = (() => {
     const step = s.steps[s.step],
       c = build().index.get(step.id)
     if (!c) return show('study')
-    if (grade === 'ok' && s.prompt && c.subject === '数学' && step.type !== 'tell') {
-      const token = (v) =>
-        v
-          .normalize('NFKC')
-          .match(/^\s*(?:答案(?:是|为)?\s*)?([+-]?\d+(?:\.\d+)?)(?:\s*(?:°|度|cm|厘米))?(?:[。.,，、；;！!\s]|$)/)?.[1]
-      const given = token(s.text),
-        expected = token(s.prompt.a)
-      if (given != null && expected != null && Number(given) !== Number(expected))
-        return announce('答案中的数值和参考答案不同。请核对单位，选择「再练一次」后重新作答。')
+    if (grade === 'ok' && c.subject === '数学' && step.type !== 'tell') {
+      const target = s.prompt || pair(c, step.type)
+      const reason = mathCheck43(s.text, target?.a, target?.q)
+      if (reason) return announce(reason)
     }
     if (
       grade &&

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "family_tutor_wb": {
+      "type": "stdio",
+      "command": "${LOCALAPPDATA}\\Programs\\FamilyTutorWB\\1.2.1\\app\\TutorBridge.exe",
+      "args": [],
+      "env": {
+        "TUTOR_PORT": "18943"
+      }
+    }
+  }
+}

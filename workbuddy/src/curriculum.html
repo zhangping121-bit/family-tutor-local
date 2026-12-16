@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全科自学 · AI 家教</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 "Microsoft YaHei",sans-serif;background:#f5f7fb;color:#15335a;margin:0}
+main,header div{width:min(1050px,94%);margin:auto}header{background:white;border-bottom:1px solid #dce4ef}header div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header div{padding:16px 0}header b{font-size:21px;margin-right:auto}a{color:#1455bb;text-decoration:none}main{padding:16px 0 60px}
+h1{font-size:28px;margin:8px 0}h2{font-size:21px;margin:0 0 12px}h3{margin:14px 0 8px}section,details{padding:20px 24px;background:white;border:1px solid #dce4ef;border-radius:9px;margin:15px 0}
+article{padding:12px 0;border-top:1px solid #e5ebf3}summary{font-weight:bold;cursor:pointer;color:#124ca9}
+input,textarea,select,button{font:inherit;max-width:100%;border:1px solid #c0d0e5;background:white;color:#16345b;border-radius:6px;padding:8px 12px}textarea,input{width:100%;display:block}textarea{min-height:100px;resize:vertical}label,.grow{flex:1;min-width:135px;display:block;margin:8px 0}button{font-weight:bold;color:#1453ad;cursor:pointer;white-space:normal}button.primary{background:#1659d8;border-color:#1659d8;color:white}button:hover{border-color:#1659d8}button:disabled{opacity:.55}small{display:block;color:#506887;font-size:14px}p{white-space:pre-wrap;margin:10px 0}*{overflow-wrap:anywhere}
+#msg:not(:empty){background:#fff2dd;color:#8a3b0c;padding:12px;position:sticky;top:0;z-index:2}#msg.ok:not(:empty){background:#ddf3ef;color:#175c51}.accent{border-left:5px solid #1659d8}progress{width:100%;accent-color:#1659d8}#lesson button.option{width:100%;text-align:left;margin:4px 0}#lesson button.selected{background:#e3efff;border-color:#1659d8}
+@media(max-width:600px){body{font-size:15px}section,details{padding:14px}h1{font-size:24px}header div{gap:9px}button{padding:7px 9px}}
+</style></head><body>
+<script>
+if(window===top){
+ const key='curriculum'
+ location.replace('/coach#wb-'+key)
+}
+</script>
+<style>
+@media screen{
+html,body{margin:0;padding:0;background:transparent;color:#142744;font:15px/1.65 "Microsoft YaHei",sans-serif}
+body main{margin:0;width:100%;max-width:none;padding:0 0 8px}
+main section,main aside,main>details{border:1px solid #e0e7f1;border-radius:12px;background:white;margin:10px 0 14px;padding:18px 20px}
+main h1,main h2{color:#132847;font-size:19px;line-height:1.45}
+main aside{color:#4a607e;font-size:14px}
+main aside strong{color:#144dc7;font-size:28px}
+main button{color:#1954ca;border-color:#cedcf4;box-shadow:none}
+main button.main,main button.primary{background:#225dea;color:white;border-color:#225dea}
+main nav,main footer,#date{display:none}
+main input,main textarea,main select{border-color:#cbd8ea;color:#132946}
+main>.bar:has(#refresh){margin:0;display:none}
+@media(max-width:620px){main section,main aside,main>details{padding:13px 14px}main h2{font-size:17px}}
+}
+</style>
+
+<main><div class="row"><h1 class="grow">我的课程</h1><select id="courses" aria-label="选择课程"></select></div><div id="msg" role="status"></div>
+<details id="create"><summary>新建课程 · 粘贴学科大纲</summary>
+<div class="row"><label>学科<input id="subject" maxlength="16" value="数学"></label><label>年级<input id="grade" maxlength="16" value="七年级"></label><label>课程名<input id="title" maxlength="80" placeholder="例如，七上数学自学"></label></div>
+<label>大纲<textarea id="outline" maxlength="16000" placeholder="# 有理数&#10;正数和负数&#10;数轴&#10;# 代数式&#10;用字母表示数"></textarea></label>
+<small>一行一课，用 # 标记章节，也可以每行写“章节 | 课题”。相同大纲再次保存会沿用原进度。</small><div id="build"></div></details>
+<div id="lesson"></div><div id="directory"></div>
+</main><script>
+const $=s=>document.querySelector(s),dir=$('#directory'),lesson=$('#lesson'),picker=$('#courses')
+function add(p,t,s='',cls=''){const x=document.createElement(t);x.textContent=s;x.className=cls;p.append(x);return x}
+function tell(s,ok=false){$('#msg').textContent=s;$('#msg').className=ok?'ok':''}
+function act(p,title,fn,cls=''){let b=add(p,'button',title,cls);b.onclick=async()=>{tell('');b.disabled=true;try{await fn()}catch(e){tell(e.message)}finally{b.disabled=false}};return b}
+async function api(name,args){const r=await fetch('/api/curriculum',{method:'POST',headers:{'content-type':'application/json','X-Tutor':'local'},body:JSON.stringify({name,args})});const res=await r.json();if(!r.ok)throw Error(res.detail||'操作未完成');return res}
+function route(p,u){act(p,u.status==='未备课'?'准备本课':u.attempts?'复测':'开课',()=>u.status==='未备课'?prepare(u):start(u),'primary')}
+async function refresh(id){
+ const list=await api('list_courses',{subject:'全部'});picker.replaceChildren();picker.hidden=!list.length
+ for(const x of list)picker.add(new Option(x.subject+' · '+x.grade+' · '+x.title,x.course))
+ if(id)picker.value=id
+ dir.replaceChildren();if(!list.length){$('#create').open=true;return}
+ const x=await api('course_progress',{course:picker.value})
+ const p=add(dir,'section','','accent')
+ add(p,'h2',x.title+'　'+x.mastered+' / '+x.total+' 课已掌握')
+ const meter=add(p,'progress');meter.max=x.total;meter.value=x.mastered
+ add(p,'small','已到期 '+x.due+' 课。每课需连续独立答对两道不同题，开课与阅读不计成绩。')
+ const head=add(p,'div','','row')
+ add(head,'p','下一课　'+x.next.title+(x.next.due?' · '+x.next.due:''),'grow')
+ route(head,x.next)
+ let section,chapter
+ for(const u of x.units){
+   if(chapter!==u.chapter){chapter=u.chapter;section=add(dir,'section');add(section,'h2',chapter)}
+   const r=add(section,'article','','row'),l=add(r,'div','','grow');add(l,'b',u.position+'　'+u.title)
+   add(l,'small',u.status+' · 连对 '+u.streak+' / 2 · 作答 '+u.attempts+' 次'+(u.due?' · '+u.due+' 复测':''))
+   if(!u.attempts&&u.status!=='未备课')act(r,'重新备课',()=>prepare(u))
+   route(r,u)
+ }
+}
+function panel(u){lesson.replaceChildren();let p=add(lesson,'section','','accent');add(p,'h2',u.title);return p}
+function field(p,title,t='input'){const x=add(add(p,'label',title),t);return x}
+function prepare(u){
+ const p=panel(u)
+ add(p,'p','可以直接在这里备课，也可以把下面的话发给 WorkBuddy。完成后刷新本页。')
+ add(p,'small','请用 AI 家教为“'+picker.selectedOptions[0].text+'”的“'+u.title+'”准备一小段讲义和两道不同的四选一检测题。先让我核对，再用 prepare_unit 保存。课次编号 '+u.unit)
+ const notes=field(p,'讲义 · 概念、实例和做法','textarea'),items=[]
+ for(let i=1;i<3;i++){
+   let a=add(p,'article');const question=field(a,'第 '+i+' 题'),r=add(a,'div','','row')
+   const options=[...'ABCD'].map(k=>field(r,k))
+   const key=field(a,'正确选项','select');key.add(new Option('请选择',''));for(const k of 'ABCD')key.add(new Option(k,k))
+   items.push({question,options,key,explain:field(a,'讲解')})
+ }
+ act(p,'保存讲义和检测',async()=>{
+   const vals=items.map(t=>({question:t.question.value,options:t.options.map(x=>x.value),key:t.key.value,explain:t.explain.value}))
+   if(!notes.value.trim()||vals.some(t=>!t.question||t.options.some(x=>!x)||!t.key||!t.explain))throw Error('请把讲义、两题的题干、四个选项、正确答案和讲解填完整。')
+   await api('prepare_unit',{unit:u.unit,notes:notes.value,items:vals})
+   await start(u)
+ },'primary')
+ lesson.scrollIntoView({block:'start'})
+}
+async function start(u){
+ const v=await api('open_unit',{unit:u.unit}),p=panel(u)
+ add(p,'small','阅读讲义后独立作答。不会可以先复习。')
+ add(p,'p',v.notes);add(p,'h3','随堂检测 · '+v.position+' / '+v.total)
+ add(p,'p',v.question);let answer='',buttons=[]
+ v.options.forEach((x,i)=>{const k='ABCD'[i];buttons.push(act(p,k+'　'+x,()=>{answer=k;buttons.forEach((b,j)=>{b.classList.toggle('selected',j===i);b.setAttribute('aria-pressed',j===i)})},'option'))})
+ const send=act(p,'提交答案',async()=>{
+   if(!answer)throw Error('请先选择答案。')
+   const r=await api('submit_unit',{ticket:v.ticket,answer})
+   buttons.forEach(b=>b.disabled=true);send.remove()
+   add(p,'h3',r.correct?'回答正确':'再看一遍 · 正确选项 '+r.key)
+   add(p,'p',r.explain)
+   add(p,'small',(r.passed?'已掌握':'连续答对 '+r.streak+' / 2')+' · 下次安排 '+r.due+' · 已同步到学习计划')
+   const actions=add(p,'div','','row')
+   act(actions,'回到目录',()=>{lesson.replaceChildren();tell('')})
+   if(!r.passed)act(actions,'下一题',()=>start(u),'primary')
+   await refresh(picker.value)
+ },'primary')
+ lesson.scrollIntoView({block:'start'})
+}
+act($('#build'),'保存课程',async()=>{
+ const a={};for(const k of ['subject','grade','title','outline'])a[k]=$('#'+k).value.trim()
+ if(Object.values(a).some(v=>!v))throw Error('请填写学科、年级、课程名和大纲。')
+ const v=await api('create_course',a);$('#create').open=false;lesson.replaceChildren();await refresh(v.course)
+ tell(v.cached?'已打开原有课程。':'已保存 '+v.total+' 个课题。选择一课开始备课。',true)
+},'primary')
+picker.onchange=()=>{lesson.replaceChildren();tell('');refresh(picker.value).catch(e=>tell(e.message))}
+refresh().catch(e=>tell(e.message))
+</script></body></html>

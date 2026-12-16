@@ -1,0 +1,66 @@
+{
+  "name": "family-tutor-wb",
+  "plugin": "family-tutor-wb",
+  "version": "1.2.1",
+  "description": "Guided practice and evidence-based review with a local family workbook.",
+  "author": {
+    "name": "张禹煊"
+  },
+  "agents": [
+    "./agents/family-coach.md"
+  ],
+  "skills": [
+    "./skills/tutor-connect",
+    "./skills/tutor-photo",
+    "./skills/tutor-review",
+    "./skills/tutor-guide",
+    "./skills/tutor-selfstudy",
+    "./skills/tutor-lesson",
+    "./skills/tutor-variant",
+    "./skills/tutor-quiz",
+    "./skills/tutor-memory",
+    "./skills/tutor-plan",
+    "./skills/tutor-report",
+    "./skills/tutor-library"
+  ],
+  "expertType": "agent",
+  "agentName": "family-coach",
+  "displayName": {
+    "zh": "AI 家教 · 张禹煊",
+    "en": "Family Tutor"
+  },
+  "profession": {
+    "zh": "家庭学习辅导",
+    "en": "Family tutor"
+  },
+  "displayDescription": {
+    "zh": "发来一道题，先看孩子卡在哪一步。确认后收进错题本，隔天再独立做一次。",
+    "en": "Guided practice and evidence-based review with a local family workbook."
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "zh": "开始部署并检查连接",
+    "en": "Set up and check connection"
+  },
+  "tags": [
+    {
+      "zh": "错题复习",
+      "en": "Review"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "zh": "检查连接，打开全局看板",
+      "en": "Check the connection"
+    },
+    {
+      "zh": "批改一份作业并分析错因",
+      "en": "Review homework"
+    },
+    {
+      "zh": "安排本周复习并生成一份练习卷",
+      "en": "Plan and practice"
+    }
+  ]
+}

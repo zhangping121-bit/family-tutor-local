@@ -1,7 +1,7 @@
 name: family-tutor
 services:
   tutor:
-    image: ghcr.io/zhangping121-bit/family-tutor-local:2.4.0
+    image: ghcr.io/zhangping121-bit/family-tutor-local:2.5.0
     restart: unless-stopped
     init: true
     ports:
@@ -10,6 +10,8 @@ services:
       TUTOR_ORIGIN: "${TUTOR_ORIGIN:-http://127.0.0.1:${TUTOR_PORT:-17933}}"
       TUTOR_MODEL_HOST: "${TUTOR_MODEL_HOST:-}"
       TUTOR_MODEL_PORT: "${TUTOR_MODEL_PORT:-11434}"
+      TUTOR_AUTO_BACKUP: "${TUTOR_AUTO_BACKUP:-1}"
+      TUTOR_AUTO_BACKUP: "${TUTOR_AUTO_BACKUP:-1}"
       TZ: "${TZ:-Asia/Shanghai}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
