@@ -80,7 +80,11 @@ def install(core):
      prefs=read(c,prefix(k)+PACKS)
      scope47=prefs.setdefault('packs50',{}).setdefault(record['grade'],{})
      scope47.update(subject=subject,term=term or scope47.get('term') or '上学期')
-     scope47.setdefault('versions',{})[subject]=version
+     versions=scope47.setdefault('versions',{})
+     # A family can use a specific book and still browse resources for all editions.
+     same_book=all(old.get(field)==record.get(field) for field in ('grade','subject47','edition'))
+     if not same_book or subject not in versions:
+      versions[subject]=version
      put(c,prefix(k)+PACKS,prefs)
    else:raise HTTPException(400,'请选择档案操作。')
    put(c,REG,r);return family(c)

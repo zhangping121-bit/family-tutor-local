@@ -11,8 +11,8 @@ const hub47=(()=>{
  function secure(title,label,fn,body=''){
   const d=dialog(title,'<form class="form47">'+body+pin()+'<button class="green">'+H(label)+'</button></form>')
   d.querySelector('form').onsubmit=async e=>{
-   e.preventDefault();const f=e.target,button=f.querySelector('button');button.disabled=true;d.lastChild.textContent='正在处理，请稍候…'
-   try{await fn(f.elements.pin?.value||'',f);d.close()}catch(err){d.lastChild.textContent=err.message;button.disabled=false}
+   e.preventDefault();const f=e.target,button=f.querySelector('button');button.disabled=true;d.querySelector(':scope > [role=alert]').textContent='正在处理，请稍候…'
+   try{await fn(f.elements.pin?.value||'',f);d.close()}catch(err){d.querySelector(':scope > [role=alert]').textContent=err.message;button.disabled=false}
   }
   return d
  }
@@ -26,9 +26,9 @@ const hub47=(()=>{
   if(student24.active()||guard29.visitor)return
   const isNew=action==='new',r=isNew?{}:record()
   const remembered=get11('prefs').packs50||{}
-  const grade=r.grade||level(), subject=r.subject47||'数学'
+  const grade=r.grade||level(), subject=r.subject47||(!isNew&&remembered[grade]?.subject)||'数学'
   const versions=['通用','人教版','华东师大版（2024）','北师大版','外研版','统编版','苏教版','沪教版','湘教版','浙教版']
-  const opts=Array.from(new Set([...schoolSubjects45(),'信息技术','其他',subject]))
+  const opts=Array.from(new Set([...schoolSubjects45(),subject]))
   const container=document.documentElement.dataset.container
   const form=`<p style="margin-top:0;color:#4c607b">按学校实际使用的教材填写，之后可随时调整。每个孩子单独记录进度。</p>
    <label>孩子的昵称<input name="name" required maxlength="30" placeholder="昵称即可" value="${H(r.name||'')}"></label>
@@ -50,10 +50,13 @@ const hub47=(()=>{
   let selected=grade+'|'+subject
   function scope(ev){
    drafts.set(selected,f.edition.value)
-   const g=f.grade.value,s=f.subject47.value
+   const g=f.grade.value,last=isNew?{}:remembered[g]||{}
+   if(ev.target===f.grade){
+     f.term.value=last.term||'上学期'
+     if(opts.includes(last.subject))f.subject47.value=last.subject
+   }
+   const s=f.subject47.value
    selected=g+'|'+s
-   const last=isNew?{}:remembered[g]||{}
-   if(ev.target===f.grade)f.term.value=last.term||'上学期'
    f.edition.value=drafts.get(selected)||last.versions?.[s]||'通用'
   }
   f.grade.onchange=scope;f.subject47.onchange=scope
@@ -93,7 +96,7 @@ const hub47=(()=>{
   }
   const d=dialog('手机联动 · '+name,'<div id="pair53" style="text-align:center"></div><p id="clock53" role="status"></p><div id="inbox53" class="cols47"></div><div class="row"><button id="end53">结束连接</button><small>关闭窗口可继续学习。连接结束会清除待收照片。</small></div>')
   const urls=new Map()
-  const err=e=>d.lastChild.textContent=e.message
+  const err=e=>d.querySelector(':scope > [role=alert]').textContent=e.message
   async function render(x){
    if(!d.open)return
    if(!x.active){d.close();tip('手机连接已结束。');return}

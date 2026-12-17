@@ -34,7 +34,8 @@
   function valid(f) {
     if (!f?.isConnected || !f.matches(selector) || f.readOnly || f.matches(':disabled') ||
         !['textarea','search','text','number','tel','url','email'].includes(f.type)) return false
-    if (f.closest('#speech23,#imaAuth22,#login24,#agents23,[inert],[data-no-voice],[hidden]')) return false
+    if (f.closest('#speech23,#imaAuth22,#agents23,[inert],[data-no-voice],[hidden]')) return false
+    if (f.closest('#login24') && !f.matches('input[name=student][type=text],input[name=student]:not([type])')) return false
     const hint=[f.name,f.id,f.autocomplete,f.placeholder,f.getAttribute('aria-label'),f.labels?.[0]?.firstChild?.nodeValue].join(' ')
     return !/(?:pin(?:\d+)?\b|pwd|password|passcode|passkey|secret|token|authorization|one-time-code|api[ _-]?key|client[ _-]?id|credential|hash50|sha-?256|backupcode|密码|口令|授权码|密钥|秘钥|令牌|家长码|孩子码|学生码|登录码|验证码|访问码|激活码|配对码|安全码)/i.test(hint)
   }
@@ -204,6 +205,8 @@
       else field.setRangeText(text,a,b,'end')
       const E=fieldDoc.defaultView.Event
       field.dispatchEvent(new E('input',{bubbles:true}))
+      // A confirmed insertion is an edit, including for fields that only save on change.
+      if(field.isConnected && field.value!==original)field.dispatchEvent(new E('change',{bubbles:true}))
     }
     d.showModal()
     composition=false
@@ -266,7 +269,10 @@
           btn.hidden=true;continue
         }
         const host=dialog||doc.body
-        if(btn.parentNode!==host)host.append(btn)
+        if(btn.parentNode!==host){
+          const last=dialog?.lastElementChild
+          host.insertBefore(btn,last?.matches('[role=status],[role=alert]')?last:null)
+        }
         const size=Math.max(20,Math.min(rect.height-4,rect.width<92?24:32))
         const pad=(size+5)+'px'
         if(!f.classList.contains('fdField56'))f.classList.add('fdField56')

@@ -89,3 +89,5 @@
 !official.html
 !speech_windows.py
 !test_family_ui.py
+!test_recovery.py
+!test_phone_ui.py

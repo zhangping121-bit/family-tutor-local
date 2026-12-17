@@ -82,6 +82,9 @@ def main():
 @app.get('/simple')
 def simple():
  if EXTRAS:return native_ui.page(sys.modules[__name__])
+ if container:
+  html=(ROOT/'classroom.html').read_text('utf8').replace('<html lang="zh-CN"', '<html lang="zh-CN" data-container="true"',1)
+  return Response(html,media_type='text/html')
  return FileResponse(ROOT/'classroom.html')
 @app.get('/hub.css')
 def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
@@ -103,7 +106,7 @@ def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
 def updates():return {'version':VERSION,'releases':RELEASES}
 @app.get('/api/health')
 def health():
- return native_ui.health(sys.modules[__name__],{**native_ui.status(sys.modules[__name__]),'app':'family-tutor-local','expert':'1.3.7','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or native_ui.MODEL or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576})
+ return native_ui.health(sys.modules[__name__],{**native_ui.status(sys.modules[__name__]),'app':'family-tutor-local','expert':'1.3.8','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or native_ui.MODEL or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576})
 
 def require_space(size):
  if min(shutil.disk_usage(DATA).free,shutil.disk_usage(DB.parent).free) < size:

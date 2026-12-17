@@ -33,6 +33,7 @@ header #hub svg{width:18px;height:18px}
 <label>科目 <select id="subject"></select></label><label>年级 <select id="grade"></select></label><button>导入并分题</button></form></details>
 <nav><select id="book" onchange="draw()"></select><label><input style="display:inline" type=checkbox id="miss" onchange="draw()"> 只看错题</label><button onclick="load()">刷新讲解</button></nav>
 <div id="tools"><input id="query" type=search placeholder="搜索题干、卷名或知识点" oninput="draw()"><label><input style="display:inline" type=checkbox id="pending" onchange="draw()"> 待核对</label><button id="drill">复练当前错题</button></div><div id="studyProgress"></div><div id="reviewBar"></div><section id="round" aria-label="错题复练" tabindex="-1"></section><p role=status id="msg"></p><main id="list"></main>
+<script src="/family-ui.js"></script>
 <script src="/hub.js"></script>
 <script src="/study.js"></script>
 <script src="/review.js"></script>

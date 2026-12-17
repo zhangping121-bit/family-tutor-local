@@ -644,11 +644,7 @@ async function sync() {
   remember = pending28.overlay(s.progress)
   if(!window.scopeLoaded50){
     window.scopeLoaded50=true
-    const grade=profileGrade45(),scope=get11('prefs').packs50?.[grade]
-    if(scope){
-      filters.grade=grade
-      if(schoolSubjects45().includes(scope.subject))activeSubject=scope.subject
-    }
+    if(get11('prefs').packs50?.[profileGrade45()]) applyProfileScope50()
   }
   prev = structuredClone(remember)
   events = restoreHistory29(s.events)
@@ -1169,7 +1165,7 @@ function pickOne(j) {
   filter = 0
   run(startPlan[j].n)
 }
-const subjects = ['数学', '英语', '语文', '生物', '地理', '历史', '道法', '科学', '物理', '化学', '政治']
+const subjects = ['数学', '英语', '语文', '生物', '地理', '历史', '道法', '科学', '物理', '化学', '政治', '信息技术', '其他']
 let activeSubject = '数学',
   logSubject = '',
   logFilter = '待复练',
@@ -2134,7 +2130,9 @@ const grading38 = (() => {
   const inflight = new Map(),
     fallback = new Map()
   const field = (source, n) => 'receipt38:' + source + ':' + n
-  const attemptPrefix=()=>'tutor:attempt38:'+(typeof learner47!=='undefined'&&learner47&&learner47!=='main'?learner47+':':'')
+  // A stale tab is not a conflicting answer. Keep the request under the original learner.
+ const changedLearner = error => error.status===409 && error.message.includes('切换孩子')
+ const attemptPrefix=()=>'tutor:attempt38:'+(typeof learner47!=='undefined'&&learner47&&learner47!=='main'?learner47+':':'')
  const slot=(o,n,src)=>attemptPrefix()+src+':'+o.id+':'+n
  function pending(o, n, src) {
     const k = slot(o, n, src)
@@ -2205,7 +2203,7 @@ const grading38 = (() => {
     const job = writes.then(run).finally(() => inflight.delete(k))
     inflight.set(k, job)
     writes = job.catch((err) => {
-      if(err.status===409)keep(k,null);else schedule()
+      if(err.status===409){if(!changedLearner(err))keep(k,null)}else schedule()
     })
     return job
   }
@@ -2240,6 +2238,10 @@ const grading38 = (() => {
      tip('连接已恢复，作答记录已保存。')
      deskSync48.later()
     }catch(e){
+     if(changedLearner(e)){
+       tip('另一窗口已切换孩子，回到原档案后会自动补存。')
+       break
+     }
      if(e.status===409)tip('这道题已有新记录，请核对最新结果。')
      else{schedule();break}
     }
@@ -6552,7 +6554,26 @@ const custom23 = (() => {
 
 ids11.scores23 = 'd2a2b82438fc85fd67a4400531489f69b75ba74e08626741a4c6dadf415d7494'
 const scoreGrades45=['一年级','二年级','三年级','四年级','五年级','六年级','七年级','八年级','九年级','高一','高二','高三']
-const schoolSubjects45=()=>[...new Set([...subjects,'物理','化学','政治'])]
+const schoolSubjects45=()=>subjects.slice()
+function scopeForGrade50(grade,fallback){
+  const scope=get11('prefs').packs50?.[grade]
+  const subject=[scope?.subject,fallback,'数学'].find(s=>schoolSubjects45().includes(s))
+  return {subject,term:scope?.term||'上学期',edition:scope?.versions?.[subject]||'通用'}
+}
+function applyProfileScope50(){
+  const grade=profileGrade45()
+  const {subject,term}=scopeForGrade50(grade,get11('pupil27').record?.subject47)
+  filters={grade,term:'',kind:'',week:''}
+  activeSubject=subject
+  // Preserve an open import draft and its metadata when editing the profile.
+  if(view==='shelf' && $('gradenew') && !$('stem14')?.value && !$('ans14')?.value &&
+      !$('stored')?.value && !selected.some(a=>a.length)){
+    $('gradenew').value=grade
+    $('termnew').value=term
+    $('subjectnew').value=subject
+    $('subjectnew').dispatchEvent(new Event('change',{bubbles:true}))
+  }
+}
 function profileGrade45(){
  const grade=get11('pupil27').record?.grade
  return scoreGrades45.includes(grade)?grade:({'初一':'七年级','初二':'八年级','初三':'九年级','高一年级':'高一','高二年级':'高二','高三年级':'高三'})[grade]||'七年级'
@@ -6912,7 +6933,7 @@ const report23 = (() => {
        <label>满分<input type="number" step=".01" min=".01" max="99999" required name="max" value="${esc45(r.max)}"></label>${oldKey?'':'<button type="button" aria-label="移除本行">×</button>'}`
      host.append(div)
      const del=div.querySelector('button')
-     if(del)del.onclick=()=>{if(host.children.length>1)div.remove();else d.lastElementChild.textContent='至少保留一行，或点关闭。'}
+     if(del)del.onclick=()=>{if(host.children.length>1)div.remove();else d.querySelector(':scope > [role=status]').textContent='至少保留一行，或点关闭。'}
      const sel=div.querySelector('select')
      sel.onchange=()=>{if(!oldKey&&!note)div.querySelector('[name=max]').value=goal45(sel.value)?.max||100}
    }
@@ -6926,7 +6947,7 @@ const report23 = (() => {
      try{
        const raw=[...host.children].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value).join(',')).join('\n')
        if(await commit45(parse(raw),source,false,oldKey,paperId,base))d.close()
-     }catch(e){d.lastElementChild.textContent=e.message}finally{delete f.dataset.saving;button.disabled=false}
+     }catch(e){d.querySelector(':scope > [role=status]').textContent=e.message}finally{delete f.dataset.saving;button.disabled=false}
    }
  }
  async function excel45(file){
@@ -6941,7 +6962,7 @@ const report23 = (() => {
    const d=panel45('importScore23','表格导入',`<p>第一张工作表按「日期、学科、得分、满分」排列。可选择 Excel (.xlsx)、CSV、TSV 或粘贴表格。</p>
    <input type="file" id="scoreFile32" accept=".xlsx,.csv,.tsv,.txt"><button id="sample23">下载模板</button>
    <textarea aria-label="待导入成绩" rows="7" placeholder="日期,学科,得分,满分"></textarea><button class="green" id="loadScore23">核对并导入</button>`)
-   const ta=d.querySelector('textarea'),msg=d.lastElementChild,submit=$('loadScore23')
+   const ta=d.querySelector('textarea'),msg=d.querySelector(':scope > [role=status]'),submit=$('loadScore23')
    $('sample23').onclick=()=>download45([])
    $('scoreFile32').onchange=async e=>{
      const file=e.target.files[0];if(!file)return
@@ -6975,7 +6996,7 @@ const report23 = (() => {
    const d=panel45('reader45','截图或试卷识别',`<p>粘贴学校小程序截图，或选择试卷照片或 PDF 首页。由当前工作台识别，不保存上传图片。请核对候选分数，确认后再保存。</p>
      <label class="drop45">点击选图，或按 Ctrl + V 粘贴<input type="file" accept="image/*,.pdf"></label>
      <div class="row"><label><input type="checkbox" name="paper"> 试卷模式</label><button type="button" id="camera45">拍照</button><button type="button" id="manual45">手动录入</button></div>`)
-   const msg=d.lastElementChild,abort=new AbortController(),file=d.querySelector('[type=file]'),paper=d.querySelector('[name=paper]')
+   const msg=d.querySelector(':scope > [role=status]'),abort=new AbortController(),file=d.querySelector('[type=file]'),paper=d.querySelector('[name=paper]')
    d.addEventListener('close',()=>abort.abort())
    async function read(f){
      if(!f||file.disabled)return
@@ -7075,7 +7096,7 @@ const report23 = (() => {
    word('目标达成 = 达标记录 / 设有目标的记录。试卷难度可能不同。',540,h-64,23,500,muted,'center')
    d.querySelector('#saveTrail45').onclick=()=>{
      canvas.toBlob(blob=>{
-       if(!blob){d.lastElementChild.textContent='生成失败，请缩短时间范围后重试。';return}
+       if(!blob){d.querySelector(':scope > [role=status]').textContent='生成失败，请缩短时间范围后重试。';return}
        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='家有同桌-盘点来时路-'+rows[0].date+'.png';a.click()
        setTimeout(()=>URL.revokeObjectURL(a.href),30000)
      },'image/png')
@@ -7123,7 +7144,7 @@ const report23 = (() => {
      const f=new FormData(e.target),changes={}
      for(const [i,s] of schoolSubjects45().entries()){
        const score=+f.get('t'+i),max=+f.get('m'+i)
-       if(score&&(!max||score>max)){d.lastElementChild.textContent=s+'的目标分不能超过满分。';return}
+       if(score&&(!max||score>max)){d.querySelector(':scope > [role=status]').textContent=s+'的目标分不能超过满分。';return}
        changes[choose45()+'-'+s]=score?{score,max}:null
      }
      Object.assign(get11('targets45'),changes);save();d.close();show();$('scoreMsg23').textContent='目标已更新，下次录入时生效。'
@@ -8193,11 +8214,42 @@ function doneImport15(el) {
   }
   for (const [key, d] of imports15) if (d.owner === Number(el.dataset.draft)) imports15.delete(key)
 }
+function setupOverflow47(t){
+ const hint=document.createElement('button')
+ hint.type='button';hint.id='scrollHint47';hint.hidden=true
+ hint.setAttribute('aria-controls',t.id)
+ t.after(hint)
+ hint.onclick=()=>{
+  const back=t.classList.contains('end15')
+  const dx=Math.max(80,t.clientWidth-70)
+  t.scrollBy({left:back?-dx:dx,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ new ResizeObserver(updateBar15).observe(t)
+ new MutationObserver(updateBar15).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['data-n']})
+ updateBar15()
+}
+function updateOverflow47(t){
+ const hint=$('scrollHint47')
+ if(!hint)return
+ const space=hint.offsetWidth?hint.offsetWidth+parseFloat(getComputedStyle(t.parentElement).columnGap||0):0
+ // Compare with the width *without* the hint. Otherwise the hint can trigger its own overflow.
+ const overflow=t.clientWidth>0&&matchMedia('(max-width:960px)').matches&&!t.querySelector('[data-page=settings]')&&t.scrollWidth>t.clientWidth+space+1
+ hint.hidden=!overflow
+ if(!overflow)return
+ const back=t.classList.contains('end15')
+ const label=back?'向右滑动或点此查看前面的栏目':'向左滑动或点此查看更多栏目'
+ if(hint.title!==label){
+  hint.title=label
+  hint.setAttribute('aria-label',label)
+  hint.textContent=back?'‹ 滑动':'滑动 ›'
+ }
+}
 function updateBar15() {
   const t = $('sub11')
   if (!t) return
   t.classList.toggle('start15', t.scrollLeft <= 1)
   t.classList.toggle('end15', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2)
+  updateOverflow47(t)
 }
 function pending15() {
   let b = $('nav')?.querySelector('[aria-label="错题复习"]')
@@ -8311,6 +8363,7 @@ function markChoice15(input) {
 }
 function setup15() {
   const t = $('sub11')
+  setupOverflow47(t)
   t.addEventListener('scroll', updateBar15, { passive: true })
   window.addEventListener('resize', updateBar15)
   $('toast').setAttribute('role', 'status')
@@ -8873,7 +8926,10 @@ const pupil27 = (() => {
       f.onsubmit = async (e) => {
         e.preventDefault()
         const record = {...read(), ...Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]))}
-        if (record.grade !== r.grade) record.course47 = ''
+        if (record.grade !== r.grade) {
+          const next=scopeForGrade50(record.grade,r.subject47)
+          Object.assign(record,{course47:'',subject47:next.subject,edition:next.edition})
+        }
         if (!record.name) {
           err.textContent = '请填写学生姓名。'
           return
@@ -8886,7 +8942,11 @@ const pupil27 = (() => {
           await writes
           await api('progress', { [id]: { record } })
           remember[id] = {...remember[id], record}
-          if (record.grade !== r.grade) window.refreshGrade53?.()
+          if (record.grade !== r.grade) {
+            applyProfileScope50()
+            window.refreshGrade53?.()
+            if (view==='subjectsPage') subjectsPage()
+          }
           prev[id] = structuredClone(remember[id])
           if ($('fileCard27')) $('fileCard27').outerHTML = summary()
           if ($('calendar26')) openPath13('calendar', false)
@@ -9805,7 +9865,7 @@ const skills25 = (() => {
           .join('') || '<p>没有匹配的技能，试试「提示」或「复习」。</p>'
       const status = $('imaSkill25')
       if (status)
-        portal25.ima().then((x) => (status.textContent = x === true ? '已配置' : x === false ? '需授权' : '服务未连接'))
+        portal25.ima().then((x) => (status.textContent = imaLabel47(x)))
     }
     out.onclick = (e) => {
       const b = e.target.closest('[data-skill]')
@@ -9957,9 +10017,7 @@ const portal25 = (() => {
       if (imaNode)
         imaNode.textContent = ok
           ? 'IMA ' + (cache ? '上次加载 ' + cache.n + (cache.more ? '+' : '') + ' 个知识库' : '已配置')
-          : ok === false
-            ? 'IMA 待授权'
-            : 'IMA 未连接'
+          : 'IMA ' + imaLabel47(ok)
     })
     let h = {}
     try {
@@ -10021,6 +10079,7 @@ const portal25 = (() => {
        <p>${feedback}</p>${review23.home()}</div>
        <div class="row">${nav('papers', '＋ 导入试卷', 'green')}${nav('questions', '导入试题')}${recent >= 0 ? `<button onclick="resumeOld(${recent})">继续讲题</button>` : nav('tonight', '进入讲题')}</div>
      </div>
+     <div id="pre29"></div>
      <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日看过', days.length ? '已标结果 ' + days.filter((r) => ['ok', 'retry', 'hint', 'mistake'].includes(r.kind)).length + ' 题' : '今天还没有看题')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚勋章' : '独立复述可获徽章')}</div>
      ${coach29.home(learning46)}
      ${cockpit46.overview(tasks46,review46,learning46)}
@@ -10514,11 +10573,11 @@ const settings25 = (() => {
       ],
       ['本机模型', !!h.model, h.model || '可选，未连接也能使用引导卡', 'agents'],
       ['学生登录', !!crypto.subtle, '本机登录码校验'],
-      ['IMA 知识库', ima, ima === null ? '未连接' : ima ? '已配置，实际读取需授权有效' : '待授权', 'ima'],
+      ['IMA 知识库', ima, ima === null ? '请检查本机知识库服务。' : ima ? '读取资料时会验证授权。' : '可在设置中连接 IMA，也可以继续使用本机资料。', 'ima'],
     ]
     const count = tests.filter((t) => t[1]).length
     out.innerHTML = `<b>就绪 ${count} / ${tests.length}</b> <progress max="${tests.length}" value="${count}"></progress>
-     <div class="diag25">${tests.map(([name, ok, msg, key]) => `<article><strong>${name}</strong><em class="${ok ? 'ok25' : ''}">${ok ? '就绪' : '待检查'}</em><p>${H(msg)}</p>${key ? portal25.nav(key, '查看') : ''}</article>`).join('')}</div>`
+     <div class="diag25">${tests.map(([name, ok, msg, key]) => `<article><strong>${name}</strong><em class="${ok ? 'ok25' : ''}">${key==='ima' ? imaLabel47(ok) : ok ? '就绪' : '待检查'}</em><p>${H(msg)}</p>${key ? portal25.nav(key, '查看') : ''}</article>`).join('')}</div>`
     btn.disabled = false
   }
   function mount(tab) {
@@ -10686,6 +10745,9 @@ const settings25 = (() => {
 })()
 
 // Only attach to a course player. Never offer the camera / recording preview.
+function imaLabel47(configured){
+ return configured===true?'已配置':configured===false?'未配置':'未连接'
+}
 const guard29 = (() => {
   let visitor = false,
     local = {},
@@ -10705,7 +10767,7 @@ const guard29 = (() => {
           ? '当前使用本机引导卡，需要生成讲解时可在设置中连接本机模型。'
           : '请在设置中检查备课模型。',
     ],
-    ['IMA 知识库', !!ima, ima === null ? '连接未就绪，可先使用本机资料。' : '待授权，可先使用本机资料。'],
+    ['IMA 知识库', ima===true, imaLabel47(ima)+(ima===null?'，请检查本机知识库服务。':'，可先使用本机资料。'), imaLabel47(ima)],
   ]
   async function check() {
     const [h, i] = await Promise.all([api('health').catch(() => ({})), portal25.ima()])
@@ -10714,7 +10776,7 @@ const guard29 = (() => {
   function status(rows) {
     return (
       '<div class="row"><b>今日状态</b>' +
-      rows.map(([n, ok]) => '<span>' + n + ' · ' + (ok ? '就绪' : '待检查') + '</span>').join('') +
+      rows.map(([n, ok,, state]) => '<span>' + n + ' · ' + (state || (ok ? '就绪' : '待检查')) + '</span>').join('') +
       '</div>' +
       (rows.every((x) => x[1])
         ? '今日可正常开课'
@@ -10728,8 +10790,14 @@ const guard29 = (() => {
     const node = $('pre29')
     if (!node) return
     const rows = await check()
-    if (node.isConnected)
-      node.innerHTML = status(rows) + ' <button onclick="openPath13(\'checkSettings\')">环境自检</button>'
+    if (!node.isConnected) return
+    const items=rows.map(([name,ok,,state])=>
+      '<span class="'+(ok?'ready35':'pending35')+'">'+H(name)+' · '+(state||(ok?'就绪':'待检查'))+'</span>'
+    ).join('')
+    const detail=rows.filter(row=>!row[1]).map(([name,,msg])=>'<p>'+H(name)+'　'+H(msg)+'</p>').join('')
+    node.innerHTML='<details class="health35"><summary><b>今日状态</b>'+items+'<span class="expand35">详情</span></summary>'+
+      (detail||'<p>各项服务已就绪。</p>')+'<button class="flat" type="button">环境自检</button></details>'
+    node.querySelector('button').onclick=()=>openPath13('checkSettings')
   }
   function modal(id, html) {
     const d = document.createElement('dialog')

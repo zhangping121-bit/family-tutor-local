@@ -75,7 +75,11 @@ def main():
   return Response(html,media_type='text/html')
  return FileResponse(ROOT/'workbench.html')
 @app.get('/simple')
-def simple():return FileResponse(ROOT/'classroom.html')
+def simple():
+ if container:
+  html=(ROOT/'classroom.html').read_text('utf8').replace('<html lang="zh-CN"', '<html lang="zh-CN" data-container="true"',1)
+  return Response(html,media_type='text/html')
+ return FileResponse(ROOT/'classroom.html')
 @app.get('/hub.css')
 def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
 import learning_packs

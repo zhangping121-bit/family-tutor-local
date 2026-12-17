@@ -16,7 +16,9 @@
 
 [![专家版拍题批改示例，已选择七年级并手工核对一道升温题](../docs/screenshots/51-wb.png)](../docs/screenshots/51-wb.png)
 
-## 1.3.7 本地体验版
+## 1.3.8 本地体验版
+
+修复切换孩子后离线答题丢失、成绩冲突提示被遮挡、改年级后导题范围错误和口述笔记未保存。
 
 家庭向导一次设置教材和目标，账号菜单可切换孩子或推荐给朋友。学习记忆按学科和孩子分开，输入时可先语音核对。下方历史下载链接仍指向已发布版本。
 
@@ -76,4 +78,4 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py verify.py src/dist/FamilyTutor --artifacts qa
 ```
 
-`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.7.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。
+`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.8.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。

@@ -829,7 +829,7 @@ const agent23 = {
 function memory23() {
   const editable = !student24.active() && !guard29.visitor
   const saved = Object.entries(get11('memo23')).filter(([, v]) => v?.text).reverse()
-  const subjects = [...new Set(['全部学科', ...schoolSubjects45(),'信息技术','其他'])]
+  const subjects = ['全部学科', ...schoolSubjects45()]
   const editor = `<form id="memForm23">
     <select aria-label="记忆学科">` + subjects.map(s => `<option>${H(s)}</option>`).join('') + `</select>
     <textarea required rows="3" maxlength="250" aria-label="讲题提醒" placeholder="例如，先让孩子说一遍已知条件"></textarea>

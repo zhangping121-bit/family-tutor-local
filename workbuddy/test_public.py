@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         page.wait_for_timeout(700)
         page.locator('.count11 .paper11').first.wait_for()
         assert page.locator('#root h1').first.inner_text() == '七年级学科'
-        subjects = '数学 英语 语文 生物 地理 历史 道法 科学 物理 化学 政治'.split()
+        subjects = '数学 英语 语文 生物 地理 历史 道法 科学 物理 化学 政治 信息技术 其他'.split()
         labels = page.locator('.count11 .subjectName14').all_text_contents()
         assert [name.strip().removesuffix('›').strip() for name in labels] == subjects, labels
         for card in page.locator('.count11 .paper11').all():

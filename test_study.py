@@ -118,14 +118,14 @@ def browser(url):
             window.SpeechSynthesisUtterance = class { constructor(text){this.text=text} }
             synth.speak = u => { speechTest.push([u.voice===local,u.rate]); u.onend() }
         }""")
-        page.get_by_label("课文原文").fill("A B.\nB C.\nC D.")
+        page.get_by_label("课文原文", exact=True).fill("A B.\nB C.\nC D.")
         click("慢速 0.8×")
         assert page.evaluate("speechTest") == [[True, 0.8]] * 3
         click("提示背诵")
         assert page.locator(".reciteHint button").count() > 0
         click("显示提示")
         page.get_by_label("课文类型").select_option("zh")
-        page.get_by_label("课文原文").fill("甲乙丙丁。")
+        page.get_by_label("课文原文", exact=True).fill("甲乙丙丁。")
         click("朗读")
         page.get_by_text("暂未找到本机对应语音", exact=False).wait_for()
         click("提示背诵")
