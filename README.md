@@ -9,21 +9,21 @@
 
 **把备课交给 AI，把时间留给孩子。** 试卷和学习记录保存在自家的电脑或服务器上。分题、通用引导和错题复练可以直接用，针对题目的 AI 备课与追问需要[自行连接模型](#需要自己准备什么)。
 
-<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Docker-2.7.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
 
-> **当前下载**　[Windows 和 Docker v2.6.0、WorkBuddy 1.3.6](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0)。
+> **当前下载**　[Windows 和 Docker v2.7.0、WorkBuddy 1.3.8](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)。
 >
-> **新版预览**　多孩子档案、教材资源匹配、同一 Wi-Fi 手机练习与拍题传回可从 [`main` 源码](#开发者说明)体验，尚未打进上述安装包。
+> **本次更新**　按孩子选择年级和教材，手机扫码练习、拍题传回。家长可以从[错题本编写练习包](docs/resource-packs.md#练习包编审)，先试做和核对使用范围，再导出。
 >
 > **家庭使用预览**　首次建档可选学期、教材并写下目标。在「学科资料」点知识卡可遮住提示回忆，点视频可按科找资料。「学习记忆」能给家长保留讲题提醒。点头像 → 推荐给朋友，可保存推荐卡或复制公开链接。Windows 中文听写和 F2 输入法口述都需先核对再插入。
 
 [![家有同桌学习概览，查看今日计划、错题订正、学习趋势和学科分布](docs/screenshots/01-overview.png)](docs/screenshots/01-overview.png)
 
-<p align="center"><a href="docs/screenshots/README.md">浏览全部 51 张截图</a> · <a href="#数据与隐私">数据与隐私</a> · <a href="#联系与反馈">联系与反馈</a></p>
+<p align="center"><a href="docs/screenshots/README.md">浏览全部 52 张截图</a> · <a href="#数据与隐私">数据与隐私</a> · <a href="#联系与反馈">联系与反馈</a></p>
 
 ## 功能思维导图
 
-左边是选教材、讲题和复习，右边是手机联动、成长激励、专家辅导和换机。图中包含源码预览、Windows 独立版和 WorkBuddy 专属功能，具体版本见[功能清单](#功能清单)。
+左边是选教材、讲题和复习，右边是手机联动、成长激励、专家辅导和换机。图中包含通用版、Windows 独立版和 WorkBuddy 专属功能，具体版本见[功能清单](#功能清单)。
 
 [![家有同桌八个使用场景，家庭档案、教材资源、试卷讲解、错题复习、手机联动、成长激励、专家辅导、备份换机](docs/feature-map.png)](docs/feature-map.png)
 
@@ -61,15 +61,21 @@
 
 | 家里怎么用 | 选哪个版本 |
 | --- | --- |
-| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.6.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
-| 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.6.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
-| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.6](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
+| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.7.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
+| 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.7.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
+| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.8](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
 
 > 第一次打开，资料库是空的。可以先[粘贴一道例题](#快速体验)。截图里的试卷、教材、图片和学习记录仅作演示，家庭资料和模型由使用者自备。
 
 ## 新版截图
 
-下面是 2026 年 12 月 17 日的 `main` 源码界面。电脑端使用全新资料库和模拟学习记录，手机端使用浏览器模拟手机屏幕，演示题由项目自备。
+下面是 2026 年 12 月 17 日的新版界面。电脑端使用全新资料库和模拟学习记录，手机端使用浏览器模拟手机屏幕，演示题由项目自备。
+
+### 从反复出错的知识点做一份练习包
+
+在「错题本 → 练习包编审」整理错因。每组写一道概念题、一道针对易错点的题和一道迁移题。逐题核对后可导出 12 或 15 题的专题，供学习资源中心导入。[查看编审与授权步骤](docs/resource-packs.md#练习包编审)
+
+[![有理数加法示例，编审页展示题干、提示、解析和典型错法](docs/screenshots/52-studio.png)](docs/screenshots/52-studio.png)
 
 ### 同一台电脑，两个孩子分别学
 
@@ -360,17 +366,18 @@
 | 确认孩子真会了 | 错因归类、预约复习、独立复测、学情报告 | [错题复习](#错题复习) | 已发布 |
 | 跟踪每次进步 | 成绩导入、目标线、得分率趋势、喜报、勋章、海报 | [成绩管理](#成绩管理) · [成长激励](#我还给儿子做了个积分系统) | 已发布 |
 | 找资料和练习方法 | 教材目录、知识点、互动图解、听写与背诵 | [学科资料](#学科资料) · [应用中心](#应用中心) | 已发布，部分工具需自备内容 |
-| 让助手协助批改 | 拍题、批改整卷、按错因组卷、生成家长报告 | [WorkBuddy 专家版](#workbuddy-专家版) | 专家版 1.3.6，需授权 |
-| 让几个孩子共用一台电脑 | 分档案选年级和教材，进度、错题和成绩分别记录 | [家庭档案](#同一台电脑两个孩子分别学) | `main` 源码预览 |
-| 更换教材或加资料 | 资源包下载、更新、卸载、离线导入、只读挂载与激活 | [学习资源中心](docs/resource-packs.md) | `main`，挂载用电脑端 Edge 或 Chrome |
-| 用手机学或拍题 | 一次性扫码、练习进度回传、照片预览与接收 | [手机联动](docs/resource-packs.md#手机联动) | `main` 本机版与 W 版 |
+| 让助手协助批改 | 拍题、批改整卷、按错因组卷、生成家长报告 | [WorkBuddy 专家版](#workbuddy-专家版) | 专家版 1.3.8，需授权 |
+| 从错题编写练习包 | 三类题、逐题审校、授权台账、反馈和分阶段复测 | [练习包编审](docs/resource-packs.md#练习包编审) | v2.7.0 |
+| 让几个孩子共用一台电脑 | 分档案选年级和教材，进度、错题和成绩分别记录 | [家庭档案](#同一台电脑两个孩子分别学) | v2.7.0 |
+| 更换教材或加资料 | 资源包下载、更新、卸载、离线导入、只读挂载与激活 | [学习资源中心](docs/resource-packs.md) | v2.7.0，挂载用电脑端 Edge 或 Chrome |
+| 用手机学或拍题 | 一次性扫码、练习进度回传、照片预览与接收 | [手机联动](docs/resource-packs.md#手机联动) | Windows 与 W 版 |
 | 换入口或换电脑 | 全新安装默认共用学习库，换机可校验、恢复并回退 | [数据与隐私](#数据与隐私) · [换机助手](docs/independent.txt) | `main` Windows，换机助手限独立版 |
 
-**年级与内容范围**　源码可选一年级至高三，每个年级提供一道数学体验题。完整教材、配套题库、音视频和机构账号需自备。已有学科工具仍以七年级为主。
+**年级与内容范围**　可选一年级至高三，每个年级提供一道数学体验题。完整教材、配套题库、音视频和机构账号需自备。已有学科工具仍以七年级为主。
 
 ### 已发布版的常用入口
 
-**v2.6.0 通用版**　[全局看板](#全局看板) · [试卷与试题](#试卷与试题) · [错题复习](#错题复习) · [成绩管理](#成绩管理) · [学科资料](#学科资料) · [应用中心](#应用中心) · [系统设置](#系统设置) · [WorkBuddy 专家版](#workbuddy-专家版)
+**v2.7.0 通用版**　[全局看板](#全局看板) · [试卷与试题](#试卷与试题) · [错题复习](#错题复习) · [成绩管理](#成绩管理) · [学科资料](#学科资料) · [应用中心](#应用中心) · [系统设置](#系统设置) · [WorkBuddy 专家版](#workbuddy-专家版)
 
 通用版有 **6 个栏目、23 项学科工具、20 个互动图解**。下方的功能链接可以打开实机截图。在软件里点「系统设置 → 功能清单」，就能查看自家导入了多少份卷子、多少道题，直接进入各个功能。
 
@@ -396,7 +403,7 @@
 
 ### 成绩管理
 
-从「错题复习 → 成绩管理」进入。年级筛选从一年级到高三，学科可选数学、语文、英语等 11 科。v2.6.0 中的年级用来分开记成绩，内置学习工具仍以七年级为主。
+从「错题复习 → 成绩管理」进入。年级筛选从一年级到高三，学科可选数学、语文、英语等 11 科。成绩分孩子、分年级记录，内置学习工具仍以七年级为主。
 
 - **设目标**　按年级和学科填写目标分与满分。修改目标从下次录入生效，历史记录保留当时的目标。
 - **记成绩**　可以手填、粘贴表格，或按模板导入 Excel（.xlsx）、CSV、TSV。也可以从成绩截图、试卷照片或 PDF 首页提取分数，先核对再保存。图片和扫描件需要配置 OCR。
@@ -493,9 +500,9 @@
 
 **我想试的是，把“再出几道题”说得更具体一点。** 比如“选刚才算错的那道减法，换几个数，出五道题，先别给答案”。孩子做完，咱俩再一块儿核对。
 
-[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutorWB-Expert-1.3.6.zip)
+[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Expert-1.3.8.zip)
 
-**专家版 1.3.6** 同步了 v2.6.0 的学习驾驶舱、成绩管理、道法背诵、逐句默写核对和数学单位检查。它是单独安装的 Windows x64 程序。已发布的 1.3.6 安装包默认使用独立的空资料库。当前源码对全新 Windows 安装默认共用通用版数据库，保留原有独立库和手动配对设置。Windows 通用版和 Docker 版不含 WorkBuddy 专家。WorkBuddy 对话可能经过云端，也可能消耗额度，发题前请先遮掉孩子的个人信息。
+**专家版 1.3.8** 同步本版的学习驾驶舱、资源中心和练习包编审。全新安装默认与同一 Windows 用户的通用版共用学习数据库，保留原有独立库和手动配对设置。使用专家需安装 WorkBuddy 并授权。
 
 | 家里要做的事 | WorkBuddy 版可以怎么用 |
 | --- | --- |
@@ -542,7 +549,7 @@
 
 ### Windows 安装版
 
-[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
+[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
 
 1. 下载并运行安装程序。默认安装在当前用户目录，不需要另装 Python 或 Docker。
 2. 在开始菜单打开「AI家教（开源版）」，浏览器会打开 [本机工作台](http://127.0.0.1:17933/)。按下方[快速体验](#快速体验)试一道题。
@@ -563,9 +570,9 @@ Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256
 
 ### Docker 家庭部署版
 
-[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/FamilyTutor-Docker-2.6.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0)
+[下载 Docker 安装配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Docker-2.7.0.zip) · [电脑、群晖、绿联、飞牛 NAS 安装指南](DOCKER.md) · [AMD64 / ARM64 离线镜像](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)
 
-v2.6.0 提供 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.6.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
+v2.7.0 提供 Linux AMD64 和 ARM64 容器镜像。先装好 Docker 和 Compose v2。**在运行 Docker 的电脑上试用**，下载 [compose.yaml](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/compose.yaml)，单独放在固定目录，进入该目录运行下面三行命令。
 
 ```sh
 docker compose up -d --wait
@@ -605,7 +612,7 @@ docker compose exec tutor python docker_access.py password
 | Docker | `family-data` 卷挂载到 `/data`，包含家庭密码、配置、数据库和自备资料。OCR 组件在独立卷。升级、换机、重置密码前请看[备份与恢复步骤](DOCKER.md)。 |
 | WorkBuddy | 默认保存在 `%USERPROFILE%\.family-tutor-wb`，本机端口为 `18943`。本机技能和 MCP 分开授权，用完可在连接助手中断开。不要把授权文件随备份发给他人。 |
 
-**Windows 源码预览**　同一 Windows 用户全新安装 W 版时，默认与通用版共用学习数据库。已有的独立库、自定义目录和手动配对路径保持原样。W 版自动备份仍放在自己的目录。切换程序前先保存并退出，避免两边同时修改。
+**Windows 双入口**　同一 Windows 用户全新安装 W 版时，默认与通用版共用学习数据库。已有的独立库、自定义目录和手动配对路径保持原样。W 版自动备份仍放在自己的目录。切换程序前先保存并退出，避免两边同时修改。
 
 **换电脑**　[独立版换机助手](docs/independent.txt)会校验迁移包并恢复到新库，保留旧库供回退。换机包没有加密，请妥善保管。挂载的文件夹只登记目录，原件需要另外带走并重新授权。只备份数据库时，记得另存「学习资源」和「我的资料」目录。
 

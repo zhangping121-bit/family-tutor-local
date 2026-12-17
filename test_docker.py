@@ -15,7 +15,7 @@ from docx import Document
 def shared(client, origin, key):
     headers = {'Origin': origin, 'X-Tutor': 'local'}
     assert 'family-login' in client.get('/').text
-    for path in ('/api/state', '/api/health', '/api/backup', '/api/library', '/workbench.js', '/family-ui.js', '/official'):
+    for path in ('/api/state', '/api/health', '/api/backup', '/api/library', '/workbench.js', '/family-ui.js', '/practice-studio.js', '/official'):
         assert client.get(path).status_code == 401
     assert client.post('/login', data={'password': key}).status_code == 403
     bad = client.post('/login', headers=headers, data={'password': 'wrong'})

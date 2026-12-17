@@ -77,7 +77,10 @@ async function load(first=false){
   x.lessons.forEach((l,j)=>{
    const i=page*10+j,a=make(el('lessons'),'article','')
    make(a,'b','第 '+(i+1)+' 题');make(a,'div',l.question)
+   if(l.hint){const h=make(a,'details','');make(h,'summary','看提示');make(h,'div',l.hint)}
    const d=make(a,'details','');make(d,'summary','查看解答');make(d,'div',l.answer)
+   if(l.explanation)make(d,'div',l.explanation)
+   if(l.trap)make(d,'div','典型错法 · '+l.trap)
    const b=make(a,'button','我学会了');b.dataset.index=i
    b.onclick=()=>{b.disabled=true;queued.push(i);sessionStorage.setItem('queue53',JSON.stringify(queued));b.textContent='同步中…';send()}
   })

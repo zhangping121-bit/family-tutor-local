@@ -250,7 +250,11 @@ function contextualActions(){
     const section=document.createElement('section')
     section.dataset.wbSync='46'
     section.innerHTML='<h2><time datetime="2026-12-17">2026年12月17日</time><small>WorkBuddy · 家庭档案</small></h2><ul><li><div><h3>两个入口，接着上次学</h3><p>家庭版和 W 版共用教材、成绩与手机收件箱。打开专家工具时自动带入孩子和年级，错题、记忆卡、自学进度与计划分别保存。切换孩子后，请为当前孩子重新连接专家。</p></div></li></ul>'
-    log.prepend(section)
+    const current = log.firstElementChild
+    if (current && /练习包编审/.test(current.textContent)) {
+      section.querySelector('small').textContent='WorkBuddy 1.3.8 · 家庭档案'
+      current.after(section)
+    } else log.prepend(section)
   }
   const s=typeof student24!=='undefined'&&student24.active()
   const t=document.querySelector('#sub11 [data-page="wb"]')

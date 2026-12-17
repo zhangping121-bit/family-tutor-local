@@ -3,7 +3,7 @@ from pathlib import Path
 from http.client import HTTPConnection
 import time
 WEB_FILES=tuple('app/_internal/'+name for name in ('coach.html','curriculum.html','worksheet.html','buddy-nav.js','buddy-nav.css',
-    'workbench.html','workbench.js','materials.js','family-ui.js','official.html','learning-packs.js','releases.json'))
+    'workbench.html','workbench.js','materials.js','family-ui.js','practice-studio.js','official.html','learning-packs.js','releases.json'))
 PREVIOUS=('1.3.7','1.3.6','1.3.5','1.3.4','1.3.3','1.3.2','1.3.1','1.3.0','1.2.1','1.2.0','1.1.0','1.0.0')
 def upgrade_service(base):
     for version in PREVIOUS:

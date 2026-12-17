@@ -684,7 +684,7 @@ const hub47=(()=>{
     await marks()
     const p=pack||await api('packs/file/'+m.id)
     if(!pack&&p.version!==m.version)throw Error('练习包已更新，请重新打开资源中心。')
-    dlg.innerHTML=`<div class="pad"><div class="bar"><b>${esc(m.title)}</b><button id="back50">返回资源中心</button></div>${credit({...m,publisher:p.publisher,licenseNote:p.licenseNote})}<p id="notice50" role="status"></p>${p.lessons.map((x,i)=>`<section class="line"><h3>${i+1}. ${esc(x.question)}</h3><details><summary>查看解答</summary><p class="answer">${esc(x.answer)}</p></details><button data-mark="${i}">${marked(m,i)?'已学完 ✓':'标记学完'}</button></section>`).join('')}</div>`
+    dlg.innerHTML=`<div class="pad"><div class="bar"><b>${esc(m.title)}</b><button id="back50">返回资源中心</button></div>${credit({...m,publisher:p.publisher,licenseNote:p.licenseNote})}<p id="notice50" role="status"></p>${p.lessons.map((x,i)=>`<section class="line"><h3>${i+1}. ${esc(x.question)}</h3>${x.hint?'<details><summary>看提示</summary><p>'+esc(x.hint)+'</p></details>':''}<details><summary>查看解答</summary><p class="answer">${esc(x.answer)}${x.explanation?'<br>'+esc(x.explanation):''}${x.trap?'<br>典型错法 · '+esc(x.trap):''}</p></details><button data-mark="${i}">${marked(m,i)?'已学完 ✓':'标记学完'}</button></section>`).join('')}</div>`
     el('back50').onclick=back||(()=>draw())
     dlg.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>run(async()=>{
       if(guard29.visitor)return status('临时学习不保存进度。')

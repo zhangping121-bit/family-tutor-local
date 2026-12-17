@@ -69,6 +69,10 @@ def install(app, root, data, room, port, prepare, container=None):
     else:
         config.pop('host', None)
 
+    @app.get('/practice-studio.js')
+    def practice_studio():
+        return FileResponse(root/'practice-studio.js',media_type='text/javascript')
+
     @app.get('/family-ui.js')
     def family_ui():
         return FileResponse(root/'family-ui.js',media_type='text/javascript')

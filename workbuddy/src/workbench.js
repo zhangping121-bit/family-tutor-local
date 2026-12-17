@@ -1427,7 +1427,7 @@ function errorRows() {
 function ledger() {
   screen(
     'ledger',
-    `<div class="row top"><h1>错题本</h1>${B('＋ 收录错题', 'photoWrong()', 'push hot')}<div class=ledgerTools15>${B('连续复测', 'evening.drillStart17()', 'green')}${B('导出台账', 'csvLog()')}${B('打印所选变式', 'printSet(true)')}</div>${B('按学科组卷', 'printSet()')}</div>
+    `<div class="row top"><h1>错题本</h1>${B('＋ 收录错题', 'photoWrong()', 'push hot')}${student24.active()||guard29.visitor?'':B('练习包编审','studio59.open()')}<div class=ledgerTools15>${B('连续复测', 'evening.drillStart17()', 'green')}${B('导出台账', 'csvLog()')}${B('打印所选变式', 'printSet(true)')}</div>${B('按学科组卷', 'printSet()')}</div>
  <div class=search15><select aria-label="按学科筛选错题" onchange="logSubject=this.value;ledgerBody()">${optionsSubjects(logSubject, true)}</select><input id=loginput type=search aria-label="搜索错题" class=flex value="${H(logKey)}" placeholder="知识点、卷名、题干、错因" oninput="logKey=this.value;ledgerBody()">${facetBox()}${B('重置筛选', 'resetLedger15()', 'flat')}<span id=logcount></span></div>
  <div class="viz35" id="status35"><div class=row id=filters></div><div id=ledger35></div></div><div id=logbody></div>`,
   )

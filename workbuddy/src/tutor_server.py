@@ -184,6 +184,12 @@ def progress(data:dict,request:Request=None):
    if k!=family47.LOGIN:k=p+k
    old=c.execute('select val from saved where id=?',(k,)).fetchone()
    merged=json.loads(old[0]) if old else {}
+   if k==p+'739c1d8a62dfa526e07c58ecaaacd21d482da1c0aa7740d433e3b5a6d2710e27':
+    for sid,draft in changes.items():
+     if not isinstance(draft,dict) or not re.fullmatch('desk-[a-f0-9]{32}',sid) or draft.get('id')!=sid:
+      raise HTTPException(400,'请核对编审稿编号。')
+     if draft.get('revision')!=merged.get(sid,{}).get('revision',0)+1:
+      raise HTTPException(409,'编审稿已更新，请下载当前稿件并重新打开。')
    for key,v in changes.items():
     if key.startswith('receipt38:'):continue
     if key.isdigit() and isinstance(v,dict):
