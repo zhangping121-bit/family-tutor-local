@@ -2747,6 +2747,7 @@ const evening = (() => {
     if (v === 'explain' && window.speechSynthesis && (offline || custom23.on('listen')))
       h += '<button id=fExplainVoice type=button onclick="evening.listen(true)">读讲解</button>'
 
+    if (!offline && v === 'ask' && custom23.on('memory')) h += reminder23(title[s])
     if (!offline && ['diagram', 'video'].includes(v)) h += '<section id="make23"></section>'
     if (!offline) coach29.watch36.stop(hold)
     hold.innerHTML = (a.guideOnly ? '<small>本机引导卡 · 可结合原卷和参考答案讲解</small>' : '') + h
@@ -3702,7 +3703,7 @@ const areas13 = [
       ['wishes', '成长记录与心愿', 'wishPage23', () => reward23.show()],
       ['hardware', '硬件接入', 'hardwarePage23', () => hardware23()],
       ['agents', 'AI 连接', 'agentPage23', () => agent23.show()],
-      ['memory', '记忆', 'memoPage23', () => memory23()],
+      ['memory', '学习记忆', 'memoPage23', () => memory23()],
       ['status', '功能清单', 'statusPage13', () => progress11()],
       ['updates', '更新日志', 'updatesPage', showUpdates],
     ],
@@ -6172,34 +6173,7 @@ window.addEventListener('keydown',event=>{
   if(event.isComposing||event.keyCode===229)event.stopImmediatePropagation()
 },true)
 const recorder23 = (() => {
-  let close = () => {},
-    target = null
-  const valid = (x) =>
-    x?.isConnected &&
-    !x.disabled &&
-    !x.readOnly &&
-    x.matches('textarea,input[type=text],input:not([type]),input[type=search]') &&
-    !x.closest('#imaAuth22,#speech23,#agents23,#login24,#packs50')
-  document.addEventListener('focusin', (e) => {
-    if (valid(e.target)) {
-      target = e.target
-      const dialog = target.closest('dialog')
-      if (dialog && !dialog.querySelector('.micInput23')) {
-        const b = document.createElement('button')
-        b.type = 'button'
-        b.className = 'micInput23'
-        b.textContent = '语音输入'
-        b.onclick = speech
-        dialog.append(b)
-      }
-    }
-  })
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'F2' && valid(e.target)) {
-      e.preventDefault()
-      speech()
-    }
-  })
+  let close = () => {}
   function make(id, html, modal) {
     close()
     const d = document.createElement('dialog')
@@ -6221,111 +6195,7 @@ const recorder23 = (() => {
     d.querySelector('.x23').onclick = close
     return d
   }
-  async function speech(mode) {
-    const viaInput=mode!=='record' || document.documentElement.dataset.container
-    const builtin=!document.documentElement.dataset.container
-    const field = valid(target) && target.getClientRects().length ? target : null
-    const d = make(
-      'speech23',
-      `<div class="row"><h2>语音输入</h2><button class="x23 push">关闭</button></div><p role="status">${viaInput?'切换到常用输入法（如豆包），按输入法自己的语音键。说完后核对文字再插入。':'正在打开麦克风…'}</p>
-     <textarea rows="4" placeholder="请核对识别文字，可在这里修改"></textarea><div class="row"><button class="green" id="stopSpeech23" disabled>停止并识别</button><button id="put23">${field ? '插入文字' : '复制文字'}</button><button id="redo23">重说</button></div><small>本机中文听写，每次最多 60 秒。先点击输入框，可直接插入识别结果。</small>`,
-      true,
-    )
-    const msg = d.querySelector('p'),
-      out = d.querySelector('textarea'),
-      stop = $('stopSpeech23')
-    const a = field?.selectionStart,
-      b = field?.selectionEnd
-    $('redo23').onclick = speech
-    $('put23').onclick = async () => {
-      if (!out.value.trim()) {
-        msg.textContent = '请先录一段话，或输入文字。'
-        return
-      }
-      if (!field) {
-        try {
-          await navigator.clipboard.writeText(out.value)
-          close()
-        } catch {
-          out.select()
-          msg.textContent = '按 Ctrl+C 复制。'
-        }
-        return
-      }
-      if (!valid(field)) {
-        msg.textContent = '原输入框已关闭，请先复制文字。'
-        out.select()
-        return
-      }
-      const text = out.value
-      close()
-      field.focus()
-      field.setRangeText(text, a ?? field.value.length, b ?? field.value.length, 'end')
-      field.dispatchEvent(new Event('input', { bubbles: true }))
-      field.dispatchEvent(new Event('change', { bubbles: true }))
-    }
-    const redo=$('redo23')
-    if(viaInput){
-      stop.hidden=true
-      redo.hidden=!builtin
-      redo.textContent='改用本机录音识别'
-      redo.onclick=()=>speech('record')
-      d.querySelector('small').textContent='不需要在本页开启麦克风。第三方输入法的数据处理方式由其设置决定，口述前请隐去隐私信息。'
-      out.placeholder='在此使用输入法语音或键盘输入，确认后再插入'
-      out.focus()
-      return
-    }
-    redo.onclick=()=>speech('record')
-    let s, ctx, timer, rec, src
-    const release = () => {
-      clearInterval(timer)
-      s?.getTracks().forEach((t) => t.stop())
-      rec?.disconnect()
-      src?.disconnect()
-      if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {})
-      ctx = null
-    }
-    d.release = release
-    try {
-      s = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (!d.isConnected) return release()
-      ctx = new AudioContext({ sampleRate: 16000 })
-      await ctx.resume()
-      if (!d.isConnected) return release()
-      src = ctx.createMediaStreamSource(s)
-      rec = ctx.createScriptProcessor(4096, 1, 1)
-      const chunks = []
-      rec.onaudioprocess = (e) => {
-        const v = e.inputBuffer.getChannelData(0)
-        const u = Int16Array.from(v, (x) => Math.max(-32768, Math.min(32767, Math.round(x * 32767))))
-        chunks.push(String.fromCharCode(...new Uint8Array(u.buffer)))
-      }
-      src.connect(rec)
-      rec.connect(ctx.destination)
-      stop.disabled = false
-      let seconds = 0
-      msg.textContent = '正在听，请说话。'
-      timer = setInterval(() => {
-        msg.textContent = '正在听　' + ++seconds + ' 秒'
-        if (seconds >= 60) stop.click()
-      }, 1000)
-      stop.onclick = async () => {
-        stop.disabled = true
-        release()
-        msg.textContent = '本机识别中…'
-        try {
-          const r = await api('speech', { pcm: btoa(chunks.join('')) })
-          out.value = r.text || ''
-          msg.textContent = r.error || (out.value ? '请核对文字，再插入。' : '没有听清，请重说。')
-        } catch {
-          msg.textContent = '请重新打开桌面 家有同桌，或在输入框按 Win + H。'
-        }
-      }
-    } catch {
-      release()
-      msg.textContent = '麦克风不可用，请检查设备及浏览器权限。'
-    }
-  }
+  function speech() { window.familyVoice56.start() }
   async function film() {
     const d = make(
       'recorder23',
@@ -6412,7 +6282,7 @@ const recorder23 = (() => {
     film,
     leave() {
       close()
-      target = null
+      window.familyVoice56.leave()
     },
   }
 })()
@@ -6424,7 +6294,7 @@ function hardware23() {
     `<div class="tools11"><h1>硬件接入</h1></div><section class="book23"><h2>相机与高拍仪</h2>
  <p>连接 USB 高拍仪并开启摄像头模式。在导入页选择「相机 / 高拍仪」，可切换题目和答案、转正画面、连续拍摄。只支持扫描驱动的设备请用厂商软件保存图片或 PDF 后导入。</p>
  <div class="row"><button class="green" onclick="shelf('paper')">导入试卷</button><button onclick="shelf('question')">导入试题</button><button id="devices23">刷新列表</button></div>
- <p id="devicesInfo23"></p><h2>麦克风与背诵录像</h2><p>点输入框后点击顶部麦克风，或按 F2 进行本机中文听写。英文课文和古诗文可打开摄像头录制背诵。</p>
+ <p id="devicesInfo23"></p><h2>麦克风与背诵录像</h2><p>点输入框右侧的麦克风，核对后再插入。按 F2 可用输入法口述。英文课文和古诗文可打开摄像头录制背诵。</p>
  <div class="row"><button onclick="recorder23.speech()">试用语音输入</button><button onclick="openPath13('english')">英语背诵</button><button onclick="openPath13('poems')">古诗背诵</button></div></section>`,
   )
   const info = $('devicesInfo23')
@@ -9002,7 +8872,8 @@ const pupil27 = (() => {
         err = f.querySelector('[role=alert]')
       f.onsubmit = async (e) => {
         e.preventDefault()
-        const record = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]))
+        const record = {...read(), ...Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]))}
+        if (record.grade !== r.grade) record.course47 = ''
         if (!record.name) {
           err.textContent = '请填写学生姓名。'
           return
@@ -9014,7 +8885,8 @@ const pupil27 = (() => {
           const id = ids11.pupil27
           await writes
           await api('progress', { [id]: { record } })
-          remember[id] = { record }
+          remember[id] = {...remember[id], record}
+          if (record.grade !== r.grade) window.refreshGrade53?.()
           prev[id] = structuredClone(remember[id])
           if ($('fileCard27')) $('fileCard27').outerHTML = summary()
           if ($('calendar26')) openPath13('calendar', false)
@@ -10201,7 +10073,7 @@ const portal25 = (() => {
            .map(([, v]) => `<div class="line25">${links25.anchor(v)}</div>`)
            .join('') || '<p>在学习链接里点星号加入常用。</p>'
        }</section>
-     </div></section>`,
+     </div>${familyPages57.footer()}</section>`,
     )
     guard29.mount()
     design35.mount(list)
@@ -10270,12 +10142,13 @@ const portal25 = (() => {
     d.innerHTML = account
       ? `<h2 id="account26"></h2>
       <div id="role25" role="group" aria-label="学习模式"><button id="parent25">家长辅导</button><button id="study25">自助学习</button></div>
-      <p id="roleNote26"></p><button id="studentFile27" type="button">学生档案</button>${nav('records', '学习记录')}${nav('settings', '系统设置')}`
+      <p id="roleNote26"></p><button id="studentFile27" type="button">学生档案</button>${student24.active()||guard29.visitor?'':'<button id="familySwitch57" type="button">家庭档案与切换</button>'}${nav('records', '学习记录')}${nav('settings', '系统设置')}<button type="button" data-project="invite">推荐给朋友</button><button type="button" data-project="about">关于我们</button>`
       : `<h2>最近打开 · ${tabs.length} / 10</h2>${tabs.map((k) => nav(k, paths13.get(k).entry[1])).join('')}<button id="clear25">收起其他标签</button>`
     document.body.append(d)
     if (account) {
       identity()
       $('family25').setAttribute('aria-expanded', 'true')
+      if ($('familySwitch57')) $('familySwitch57').onclick=()=>{d.close();hub47.settings()}
       $('studentFile27').onclick = () => {
         d.close()
         pupil27.open()
@@ -10366,6 +10239,7 @@ const portal25 = (() => {
       : []
     const list = m
       ? [
+          ...familyPages57.suggest(m),
           ...coach29.library34.suggest(m),
           ...skills.map((x) => [
             x.key,

@@ -373,7 +373,7 @@ body:has(#app13) .controls{top:calc(var(--bar) + 4px)}
 :root{
  --font15:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
  --ink:#1d332e;--title:#112f29;--soft:#516962;--paper:#fff;--page:#f4f7f6;
- --rule:#d9e3df;--line:#c4d3cd;--brand:#10634f;--deep:#094b3c;--tint:#e7f3ee;--light:#f2f8f5;
+ --rule:#d9e3df;--line:#c4d3cd;--brand:#245fe4;--deep:#163d97;--tint:#eaf1ff;--light:#f4f7ff;
  --caution:#93401c;--warm:#fff0e5;--focus:#187c65;
  --round:8px;--box:12px;--gutter:clamp(16px,1.75vw,28px);
 }
@@ -3006,7 +3006,7 @@ dialog.gradeDlg45::backdrop,#notice45::backdrop{background:#0c1c38a3}
 <aside id=rail13>
 <button type=button id=brand13 onclick="openPath13('dashboard')" aria-label="家有同桌首页"><svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M3 10q9 0 13 5v17Q10 27 3 27Z" fill="#d6f5e8"/><path d="M33 10q-9 0-13 5v17q5-5 13-5Z" fill="#6dd9bb"/><circle cx="18" cy="6" r="4" fill="#ffbe69"/></svg><span style="display:grid;text-align:left;line-height:1.25">家有同桌<small style="font-size:11px;font-weight:500">AI 家庭教育辅导系统</small></span></button>
 <nav id=nav aria-label="主导航"></nav>
-<button type="button" style="background:none;border:0;font-size:12px;color:inherit" onclick="document.getElementById('aboutFamilyDesk').showModal()">关于家有同桌</button><dialog id="aboutFamilyDesk" style="max-width:min(90vw,480px);border:0;padding:24px;border-radius:12px"><form method="dialog"><button style="float:right">关闭</button></form><strong>家有同桌 · FamilyDesk</strong><h2>AI 家庭教育辅导系统</h2><p>让家长辅导有方法，让孩子学习有方向。</p><p>把备课交给 AI，把时间留给孩子。</p><hr><p>毕竟，孩子是我们一辈子的事业。</p><p>张禹煊 · 家有同桌创始人</p></dialog><div class=foot13><span></span>七年级　·　本机版</div>
+<button type="button" style="background:none;border:0;font-size:12px;color:inherit" onclick="familyPages57.open('about')">关于家有同桌</button><div class=foot13><span></span>七年级　·　本机版</div>
 </aside>
 <section id=top13><button type="button" id="fold23" aria-controls="rail13" aria-label="收起侧边栏"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 5l-7 7 7 7M20 5l-7 7 7 7"/></svg></button><nav id=sub11 aria-label="栏目功能"></nav><span id=clock></span><button type="button" id="mode24" hidden>学生登录</button><button type="button" id="tune23" title="自定义页面" aria-label="自定义页面" onclick="custom23.dialog()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h5m4 0h9M3 12h12m4 0h2M3 19h3m4 0h11M9 2v6m7 1v6M7 16v6"/></svg></button><button id="mic23" type="button" aria-label="语音输入" title="语音输入 F2" onclick="recorder23.speech()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><button type=button id=search13 title="查找功能 Ctrl + K" aria-label="查找全部功能" onclick="findPages13()"><svg aria-hidden=true width=19 height=19 viewBox="0 0 24 24" stroke="currentColor" fill=none stroke-width=2><circle cx=10 cy=10 r="7"/><path d="m15 15 6 6"/></svg><span>查找功能</span><kbd>Ctrl K</kbd></button></section>
 </header>
@@ -3016,4 +3016,4 @@ dialog.gradeDlg45::backdrop,#notice45::backdrop{background:#0c1c38a3}
 if(location.protocol==='file:'){location.replace('http://127.0.0.1:18943/'+location.hash)}
 setTimeout(()=>{let p=document.getElementById('bootText13');if(p)p.textContent='正在等待 家有同桌 响应。如果长时间没有变化，请双击桌面「家有同桌」后重新加载。'},5000)
 </script><dialog id="zoom"><button onclick="this.parentElement.close()">关闭大图</button><img alt="原题放大"></dialog><div id="toast" role="status" hidden></div>
-<script src="/hub.js"></script><script src="/materials.js"></script><script src="/workbench.js"></script><script src="/learning-packs.js"></script></body></html>
+<script src="/family-ui.js"></script><script src="/hub.js"></script><script src="/materials.js"></script><script src="/workbench.js"></script><script src="/learning-packs.js"></script></body></html>

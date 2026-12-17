@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家有同桌 · FamilyDesk</title><style>
+*{box-sizing:border-box}body{background:#fbfcff;color:#112844;margin:0;font-family:"Microsoft YaHei",sans-serif}
+header,main,footer{margin:auto;width:min(90%,1100px)}header,footer{display:flex;align-items:center;gap:14px;padding:21px 0;flex-wrap:wrap}
+header b{font-size:22px;line-height:1.25}header small{color:#2455c8;font-size:13px;display:block;letter-spacing:1px}
+header a{margin-left:auto}a{color:#1551c6;text-decoration:none;font-weight:600}section{padding:50px 0;border-bottom:1px solid #e0e8f3}
+#start{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:4%}h1{font-size:clamp(28px,4.4vw,54px);margin:16px 0;line-height:1.38}
+h1 span{color:#1c57d9}p{line-height:1.85;color:#455d78;margin:10px 0 16px;max-width:40em}
+h2{font-size:28px;line-height:1.42;margin:0 0 16px}.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+h3{margin:8px 0 0;font-size:20px}i{font-style:normal;color:#3261ce;font-size:14px}button,.action{display:inline-block;cursor:pointer;font-weight:600;font-family:inherit;font-size:15px;color:white;background:#215bea;border-radius:10px;border:0;padding:12px 18px;margin-right:18px}
+svg{width:100%;height:auto}footer{font-size:14px}footer span{margin-left:auto}
+@media(max-width:700px){#start,.blocks{grid-template-columns:1fr;gap:12px}#start svg{width:100%;max-height:180px}section{padding:28px 0}header{padding-bottom:5px}p{font-size:15px}}
+</style></head><body>
+<header><b>家有同桌<small>FamilyDesk</small></b><a href="https://github.com/zhangping121-bit/family-tutor-local" target="_blank" rel="noopener noreferrer">项目与下载 ↗</a></header>
+<main><section id="start"><div><i>AI 家庭教育辅导系统</i><h1>让家长辅导有方法，<br><span>让孩子学习有方向。</span></h1>
+<p>把备课交给 AI，把时间留给孩子。导入自家的试卷，从第一句怎么问，到下一次何时复习，和孩子一起看见进步。</p>
+<button id="back" type="button">进入学习系统 →</button><a href="#methods">了解使用方法 ↓</a></div>
+<svg viewBox="0 0 450 342" aria-hidden="true"><rect width="450" height="342" rx="30" fill="#edf4ff"/><circle cx="302" cy="140" r="95" fill="#fff1d2"/><circle cx="302" cy="140" r="66" fill="#ffb336"/>
+<path fill="#a9c9fc" d="M42 114Q153 102 225 198Q297 102 408 114V219L225 287L42 219Z"/><path fill="#709ff7" d="M36 153Q117 130 225 224Q333 130 414 153V225L225 292L36 225Z"/>
+<path fill="#3268eb" d="M28 186Q112 164 225 250Q338 164 422 186V260Q330 238 225 300Q120 238 28 260Z"/><path fill="#14386f" d="M28 225Q105 199 225 275Q345 199 422 225V269Q342 243 225 308Q108 243 28 269Z"/></svg></section>
+<section id="methods"><h2>从一道题开始</h2><div class="blocks">
+<div><i>01　准备</i><h3>选好年级和教材</h3><p>为每个孩子单独建档，选好学期和常用教材。先用手头的一道例题熟悉流程。</p></div>
+<div><i>02　陪练</i><h3>先听孩子怎么想</h3><p>看原题、说思路，卡住时再给提示。记录有效的提问方法，下次讲到这门课还能用。</p></div>
+<div><i>03　复习</i><h3>隔几天再试一次</h3><p>从错题本里选出要复习的题，独立完成后再对答案。看看哪些题已经能自己讲清楚。</p></div></div></section>
+<section><h2>在你的设备上使用</h2><p>家庭电脑可用 Windows 版，家庭服务器可用 Docker 版。使用 WorkBuddy 的家庭还可以选择专家版。课程和试卷由家庭准备，AI 讲题需要另外连接模型。</p>
+<a href="https://github.com/zhangping121-bit/family-tutor-local/releases" target="_blank" rel="noopener noreferrer">查看各版本及安装说明 ↗</a></section></main>
+<footer>毕竟，孩子是我们一辈子的事业。<span>创始人　张禹煊</span></footer>
+<script>document.getElementById('back').onclick=()=>{if(window.parent===window)location.href='/';else parent.postMessage('back-to-familydesk56','*')}</script></body></html>

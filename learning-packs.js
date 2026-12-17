@@ -14,6 +14,7 @@ const hub47=(()=>{
    e.preventDefault();const f=e.target,button=f.querySelector('button');button.disabled=true;d.lastChild.textContent='正在处理，请稍候…'
    try{await fn(f.elements.pin?.value||'',f);d.close()}catch(err){d.lastChild.textContent=err.message;button.disabled=false}
   }
+  return d
  }
  async function change(data){
   await writes
@@ -22,12 +23,42 @@ const hub47=(()=>{
   location.replace(location.pathname+'#dashboard');location.reload()
  }
  function setup(action='setup'){
-  const r=action==='new'?{}:record()
-  secure(action==='new'?'添加孩子':'学习设置','保存档案',async(pin,f)=>{
-   const {name,grade,subject47,edition}=f.elements
-   await change({action,record:{name:name.value,grade:grade.value,subject47:subject47.value,edition:edition.value,course47:''},pin,consent:f.elements.consent.checked})
-  },'<label>孩子的昵称<input name="name" required maxlength="30" value="'+H(r.name||'')+'"></label><label>年级<select name="grade">'+gradeOptions45(r.grade||level())+'</select></label><label>学科<select name="subject47">'+pick(r.subject47||'数学',schoolSubjects45())+'</select></label><label>常用教材版本<input name="edition" maxlength="40" value="'+H(r.edition||'通用')+'"></label><label><input required type="checkbox" name="consent"> 我是监护人，同意在本机保存档案和学习记录。</label>')
+  if(student24.active()||guard29.visitor)return
+  const isNew=action==='new',r=isNew?{}:record()
+  const remembered=get11('prefs').packs50||{}
+  const grade=r.grade||level(), subject=r.subject47||'数学'
+  const versions=['通用','人教版','华东师大版（2024）','北师大版','外研版','统编版','苏教版','沪教版','湘教版','浙教版']
+  const opts=Array.from(new Set([...schoolSubjects45(),'信息技术','其他',subject]))
+  const container=document.documentElement.dataset.container
+  const form=`<p style="margin-top:0;color:#4c607b">按学校实际使用的教材填写，之后可随时调整。每个孩子单独记录进度。</p>
+   <label>孩子的昵称<input name="name" required maxlength="30" placeholder="昵称即可" value="${H(r.name||'')}"></label>
+   <div class="pair57"><label>年级<select name="grade">${gradeOptions45(grade)}</select></label>
+   <label>学期<select name="term">${pick(!isNew&&remembered[grade]?.term||'上学期',['上学期','下学期'])}</select></label></div>
+   <div class="pair57"><label>优先学习<select name="subject47">${pick(subject,opts)}</select></label>
+   <label>教材版本<input required list="editions57" name="edition" maxlength="40" value="${H(r.edition||'通用')}" placeholder="可直接填写出版社"><datalist id="editions57">${pick('',versions)}</datalist></label></div>
+   <label>学习目标（选填）<textarea rows="2" maxlength="300" name="goal" placeholder="例如，每周独立讲清两道错题">${H(r.goal||'')}</textarea></label>
+   <label><input required type="checkbox" name="consent"> 我是监护人，同意在${container?'家庭服务器':'本机'}保存档案和学习记录。</label>`
+  const d=secure(isNew?'添加孩子':r.name?'学习设置':'欢迎来到家有同桌','保存档案',async(pin,f)=>{
+   const {name,grade,term,subject47,edition,goal,consent}=f.elements
+   const data={name:name.value,grade:grade.value,subject47:subject47.value,edition:edition.value.trim(),goal:goal.value}
+   if(!data.edition)throw Error('请填写教材版本，或选择通用。')
+   if(data.grade!==r.grade||data.subject47!==r.subject47||data.edition!==r.edition)data.course47=''
+   await change({action,record:data,term:term.value,pin,consent:consent.checked})
+  },form)
+  const f=d.querySelector('form').elements
+  const drafts=new Map()
+  let selected=grade+'|'+subject
+  function scope(ev){
+   drafts.set(selected,f.edition.value)
+   const g=f.grade.value,s=f.subject47.value
+   selected=g+'|'+s
+   const last=isNew?{}:remembered[g]||{}
+   if(ev.target===f.grade)f.term.value=last.term||'上学期'
+   f.edition.value=drafts.get(selected)||last.versions?.[s]||'通用'
+  }
+  f.grade.onchange=scope;f.subject47.onchange=scope
  }
+
  async function settings(){
   if(student24.active()||guard29.visitor)return
   const f=await api('family47')
@@ -36,7 +67,7 @@ const hub47=(()=>{
   d.querySelector('[data-setup]').onclick=()=>setup()
   d.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>secure('确认切换孩子','切换档案',pin=>change({action:'switch',id:b.dataset.kid,pin})))
  }
- document.head.insertAdjacentHTML('beforeend','<style>.hub47{margin:auto;padding:22px;width:min(580px,94vw);max-height:90dvh;border:1px solid #e0e8f4;border-radius:18px;background:white;color:#152742}.hub47::backdrop{background:#15274266}.hub47 .top47{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.hub47 label{display:block;margin-bottom:12px}.hub47 :is(input,button,select){max-width:100%;padding:9px;border:1px solid #dbe3ef;border-radius:8px}.hub47 button{cursor:pointer}.hub47 :is(select,input:not([type=checkbox])){display:block;width:100%}.hub47 [role=alert]{color:#962c0e;overflow-wrap:anywhere}</style>')
+ document.head.insertAdjacentHTML('beforeend','<style>.hub47 .pair57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hub47 .pair57 label{min-width:0}.hub47 .pair57 :is(input,select){min-width:0;width:100%;box-sizing:border-box}.hub47 .form47 textarea{width:100%;box-sizing:border-box}.hub47 .form47 label{white-space:normal}@media(max-width:450px){.hub47 .pair57{grid-template-columns:1fr}}.hub47{margin:auto;padding:22px;width:min(580px,94vw);max-height:90dvh;border:1px solid #e0e8f4;border-radius:18px;background:white;color:#152742}.hub47::backdrop{background:#15274266}.hub47 .top47{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.hub47 label{display:block;margin-bottom:12px}.hub47 :is(input,button,select){max-width:100%;padding:9px;border:1px solid #dbe3ef;border-radius:8px}.hub47 button{cursor:pointer}.hub47 :is(select,input:not([type=checkbox])){display:block;width:100%}.hub47 [role=alert]{color:#962c0e;overflow-wrap:anywhere}</style>')
   function manage53(fn){
   if(guard29.visitor||student24.active())throw Error('请在家长模式下操作。')
   if(!pin())return fn('')
@@ -679,7 +710,7 @@ const hub47=(()=>{
     const root=document.getElementById('root')
     if(!navReady13||!familyState47||root.querySelector('[data-scope50]'))return
     const page=(location.hash||'#dashboard').slice(1).split('/')[0]
-    const setup=!pupil27.read().grade&&!student()
+    const setup=!pupil27.read().name&&!student()
     if(!['library34','subjects','dashboard',''].includes(page))return
     if(page==='dashboard'&&!setup&&innerWidth>800)return
     if(root.querySelector('button[onclick="openPacks50()"]'))return

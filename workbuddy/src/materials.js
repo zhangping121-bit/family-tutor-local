@@ -233,7 +233,7 @@ function showFiles(video) {
  <section class=paper11><div class=row><select id=mediaSub>${optionsSubjects(vidSubject || activeSubject)}</select>
  <label>添加${video ? '视频' : '文件'} <input type=file multiple id=adding accept="${video ? 'video/*' : '.mp4,.webm,.mp3,.wav,.m4a,.ogg,.png,.jpg,.jpeg,.webp,.txt,.docx,.pdf'}"></label></div>
  <p>文件复制到这台电脑。视频名称包含知识点时，可在对应讲题页打开。请自行备份“我的资料”文件夹。</p><div role=status id=mediaStatus></div></section>
- ${video ? '<div id="tabs36" data-mode="all"></div>' : ''}<div class=row><input type=search id=mediaQuery placeholder="${video ? '搜课程、学科或笔记' : '按名称或学科搜索'}" value="${H(vidSearch)}"></div><section id=mediaItems></section>`,
+ ${video ? '<div id="tabs36" data-mode="all"></div>' : ''}<div class=row>${video ? '<select aria-label="筛选视频学科" id="videoSubject57">'+optionsSubjects(vidSubject,true)+'</select>' : ''}<input type=search id=mediaQuery placeholder="${video ? '搜课程、学科或笔记' : '按名称或学科搜索'}" value="${H(vidSearch)}"></div><section id=mediaItems></section>`,
   )
   function drawFiles() {
     const result = $('mediaItems'),
@@ -246,7 +246,7 @@ function showFiles(video) {
     if (video) watch.index()
     const visible = library.filter(
       (x) =>
-        (!video || clips[x.id]) &&
+        (!video || (clips[x.id] && (!$('videoSubject57').value || $('videoSubject57').value === x.subject))) &&
         terms.every((t) => norm(x.name + ' ' + x.subject + ' ' + (video ? watch.keywords(x.id) : '')).includes(t)),
     )
     if (
@@ -271,6 +271,11 @@ function showFiles(video) {
   }
   $('mediaItems').redraw = drawFiles
   $('mediaQuery').oninput = drawFiles
+  if (video) $('videoSubject57').onchange = e => {
+    vidSubject = e.target.value
+    if (vidSubject) $('mediaSub').value = vidSubject
+    drawFiles()
+  }
   $('adding').onchange = async (e) => {
     const status = $('mediaStatus'),
       subject = $('mediaSub').value
@@ -302,23 +307,94 @@ async function removeFile(id, video) {
   await refreshLocal()
   showFiles(video)
 }
+// A recall round uses imported questions. Looking at a hint never awards a correct answer.
+function subjectCards57(subjectIndex = subjects.indexOf(activeSubject)) {
+  const subject = subjects[subjectIndex]
+  if (!subject || document.getElementById('recall57')) return
+  const cards = []
+  for (const paper of all) {
+    if (subjectOf(paper) !== subject || !fits(paper)) continue
+    for (const item of paper.items) cards.push({paper, item})
+  }
+  const d = document.createElement('dialog')
+  d.id = 'recall57'
+  d.className = 'fdLinkDialog56'
+  d.setAttribute('aria-label', subject + '知识卡')
+  d.innerHTML = '<header><h2>' + H(subject) + ' · 知识卡</h2><button type="button">关闭</button></header><section aria-live="polite"></section>'
+  const area = d.querySelector('section')
+  d.querySelector('button').onclick = () => d.close()
+  d.onclose = () => d.remove()
+  document.body.append(d)
+  d.showModal()
+  let deck = cards, again = [], at = 0
+  function draw() {
+    d.scrollTop = 0
+    if (!deck.length) {
+      area.innerHTML = '<h3>当前筛选范围还没有知识卡</h3><p>试试放宽年级、学期或考试类型。导入试题后，每道题都会有一张卡。</p>'
+      if (!student24.active() && !guard29.visitor) {
+        const add = document.createElement('button')
+        add.textContent = '导入' + subject + '试题'
+        add.onclick = () => { d.close(); activeSubject = subject; openPath13('questions') }
+        area.append(add)
+      }
+      return
+    }
+    if (at === deck.length) {
+      area.innerHTML = '<h3>这一轮看完了 ' + deck.length + ' 张卡</h3><p>' +
+        (again.length ? '再试试刚才标记的 ' + again.length + ' 张，这次先自己说出第一步。' : '合上提示，把刚才的思路讲给家人听听。') +
+        '</p><button class="green">' + (again.length ? '只练标记的卡' : '完成') + '</button>'
+      const next = area.querySelector('button')
+      next.onclick = () => {
+        if (!again.length) return d.close()
+        deck = again; again = []; at = 0; draw()
+      }
+      next.focus()
+      return
+    }
+    const {paper, item} = deck[at]
+    const a = item.ai || {}
+    const stem = item.text || item.d?.[1] || '请打开原题，对照题图回忆。'
+    area.innerHTML = `<small class="source57"><span>第 ${at+1} / ${deck.length} 张　·　第 ${H(item.n)} 题</span>
+        <span>${paper.name === stem ? '' : H(paper.name)}</span></small>
+      <progress max="${deck.length}" value="${at+1}" aria-label="本轮位置"></progress>
+      <h3 tabindex="-1">${H(stem)}</h3><p>${H(a.开场问题 || item.d?.[2] || '你准备从哪个条件入手？')}</p>
+      <details><summary>翻看思路</summary><strong>${H(labelTopic(paper,item))}</strong>
+        <p>${H(a.递进提示 || item.d?.[3] || '找出题目要求和已知条件。')}</p>
+        ${a.易错 ? '<p>留心　' + H(a.易错) + '</p>' : ''}</details>
+      <div class="row"><button data-original>回到原题</button><button data-repeat>再练一次</button>
+        <button class="green" data-next>${at+1 === deck.length ? '结束本轮' : '下一张'}</button></div>
+      <small>本轮只做回忆练习，不计入答题成绩。</small>`
+    area.querySelector('h3').focus({preventScroll:true})
+    area.querySelector('[data-original]').onclick = () => {
+      const i = all.findIndex(o => o.id === paper.id)
+      if (i < 0 || !all[i].items.some(x => x.n === item.n)) {
+        d.close(); tip('原题已变动，请重新打开知识卡。'); return
+      }
+      d.close(); activeSubject = subject; openSubjectQ(i, item.n, -1)
+    }
+    area.querySelector('[data-repeat]').onclick = () => { again.push(deck[at++]); draw() }
+    area.querySelector('[data-next]').onclick = () => { at++; draw() }
+  }
+  draw()
+}
+
 function subjectsPage() {
   const stats = []
   const grid = subjects.map((s,i)=>{
     const books=all.filter(o=>subjectOf(o)===s&&fits(o))
     const cards=books.flatMap(o=>o.items)
-    const topics=new Set(cards.map(x=>x.ai?.知识点||x.topic).filter(Boolean))
+    const topicNames=new Set(cards.flatMap(x => x.ts.map(t => topics[t]?.[0] || '待核对')))
     const videos=new Set(Object.entries(clips).filter(([id,c])=>c.subject===s).map(([id,c])=>c.id||id))
-    const counts=[topics.size,cards.length,videos.size]
+    const counts=[topicNames.size,cards.length,videos.size]
     stats.push([s,...counts,books.length])
     const buttons=['知识点','知识卡','视频'].map((label,n)=>{
-      const cmd=n===2?"videos11('"+s+"')":"activeSubject='"+s+"';indexKnowledge()"
+      const cmd=n===2?"videos11('"+s+"')":n===1?"subjectCards57("+i+")":"activeSubject='"+s+"';indexKnowledge()"
       return '<button type="button" onclick="'+cmd+'"><strong>'+counts[n]+'</strong>'+label+'</button>'
     }).join('')
     return '<div class="paper11"><section><b>'+B(s+' ›','subjectPage14('+i+')','subjectName14')+'</b>'+
       B('试卷 '+books.length,"deskSubject14('"+s+"')")+'</section><div class="nums11">'+buttons+'</div></div>'
   }).join('')
-  ui11('subjectsPage','<div class="tools11"><h1>${profileGrade45()}学科</h1><button onclick="openPacks50()">学习资源中心</button>'+B('＋ 导入试卷',"openPath13('papers')",'main11')+
+  ui11('subjectsPage','<div class="tools11"><h1>'+H(profileGrade45())+'学科</h1><button onclick="openPacks50()">学习资源中心</button>'+B('＋ 导入试卷',"openPath13('papers')",'main11')+
     '</div><p class="mut11">点击数字查看内容。同一视频跨版本只计一次。试卷可按学期和考试类型筛选。</p>'+
     facetBox()+'<div class="count11">'+grid+'</div>'+design35.resources(stats))
 }
@@ -328,7 +404,7 @@ function subjectPage14(i) {
   ui11(
     'subjectDesk' + i,
     `<div class=tools11><h1>${s}</h1>${B('＋ 导入试卷', "shelf('paper')", 'green')}</div>
- <div class=row>${B('我的试卷', 'deskSubject14(activeSubject)')}${B('知识点与知识卡', 'indexKnowledge()')}${B('本学科错题', 'logSubject=activeSubject;ledger()')}${B('自备资料', 'own13()')}</div>
+ <div class=row>${B('我的试卷', 'deskSubject14(activeSubject)')}${B('知识点', 'indexKnowledge()')}${B('知识卡', 'subjectCards57()')}${B('本学科错题', 'logSubject=activeSubject;ledger()')}${B('自备资料', 'own13()')}</div>
  <div class=grid>${links.map(([k, t, , , desc]) => `<article><h2>${B(t, "openPath13('" + k + "')", 'flat')}</h2><small>${desc}</small></article>`).join('')}</div>`,
   )
   window.showLinks53?.($('root'),s)
@@ -751,10 +827,61 @@ const agent23 = {
   },
 }
 function memory23() {
-  ui11(
-    'memoPage23',
-    `<h1>记忆</h1><article><p>学习记录、错题和个人笔记只保存在本机。查看学习证据，管理自己的复习卡。</p><div class=row>${B('记忆训练', "openPath13('mem29')")}${B('学习记录', "openPath13('records')")}${B('学习复盘', "openPath13('review')")}</div></article>`,
-  )
+  const editable = !student24.active() && !guard29.visitor
+  const saved = Object.entries(get11('memo23')).filter(([, v]) => v?.text).reverse()
+  const subjects = [...new Set(['全部学科', ...schoolSubjects45(),'信息技术','其他'])]
+  const editor = `<form id="memForm23">
+    <select aria-label="记忆学科">` + subjects.map(s => `<option>${H(s)}</option>`).join('') + `</select>
+    <textarea required rows="3" maxlength="250" aria-label="讲题提醒" placeholder="例如，先让孩子说一遍已知条件"></textarea>
+    <div class="row"><button type="submit" class="green">保存记忆</button><button type="button" data-cancel hidden>取消编辑</button></div>
+  </form>`
+  ui11('memoPage23', `<div class="tools11"><h1>学习记忆</h1></div>
+    ${editable ? `<section class="book23"><p>写下孩子容易卡住的地方或喜欢的讲法。讲题时，「先问」会显示当前孩子对应学科的提醒。</p>
+    ${editor}<div id="memoryList57"></div></section>` : ''}
+    <article><div class="row">${B('记忆训练', "openPath13('mem29')")}${B('学习记录', "openPath13('records')")}${B('学习复盘', "openPath13('review')")}</div></article>`)
+  if (!editable) return
+  const f = $('memForm23'), list = $('memoryList57'), sub = f.querySelector('select'), text = f.querySelector('textarea')
+  const submit = f.querySelector('[type=submit]'), cancel = f.querySelector('[data-cancel]')
+  let editing = null, page = 0
+  function render() {
+    list.innerHTML = saved.slice(page*8,page*8+8).map(([key,v]) => `<div class="row wish23">
+      <b>${H(v.s)}</b><span style="flex:1;min-width:100px;white-space:pre-wrap;overflow-wrap:anywhere">${H(v.text)}</span>
+      <button type="button" data-edit="${H(key)}">编辑</button><button type="button" data-remove="${H(key)}">删除</button>
+    </div>`).join('')
+    pages45(list,saved.length,page,8,n=>{page=n;render()})
+  }
+  render()
+  cancel.onclick=()=>{editing=null;f.reset();cancel.hidden=true;submit.textContent='保存记忆'}
+  list.onclick=event=>{
+    const b = event.target.closest('button[data-remove],button[data-edit]')
+    if (!b || student24.active() || guard29.visitor) return
+    if (b.dataset.remove) {
+      if (confirm('删除这条讲题提醒？')) {
+        put11('memo23',b.dataset.remove,null)
+        if (editing===b.dataset.remove) cancel.click()
+        saved.splice(saved.findIndex(([id])=>id===b.dataset.remove),1)
+        page=Math.min(page,Math.max(0,Math.ceil(saved.length/8)-1));render()
+      }
+      return
+    }
+    if (text.value.trim() && editing!==b.dataset.edit && !confirm('切换到这条提醒？当前草稿将被替换。')) return
+    editing=b.dataset.edit
+    const value=get11('memo23')[editing]
+    sub.value=value.s;text.value=value.text;submit.textContent='保存修改';cancel.hidden=false;text.focus()
+  }
+  f.onsubmit=e=>{
+    e.preventDefault()
+    if (!text.value.trim()) {text.focus();return}
+    if (student24.active() || guard29.visitor) return
+    put11('memo23',editing||crypto.randomUUID(),{s:sub.value,text:text.value.trim()})
+    memory23()
+  }
+}
+function reminder23(subject) {
+  if (student24.active() || guard29.visitor) return ''
+  const match=Object.values(get11('memo23')).filter(m=>m?.text && (m.s==='全部学科'||m.s===subject))
+  if (!match.length) return ''
+  return `<details class="memory23"><summary>讲题提醒 · ${match.length} 条</summary>${match.reverse().map(m=>'<p>'+H(m.text)+'</p>').join('')}</details>`
 }
 
 async function showUpdates() {

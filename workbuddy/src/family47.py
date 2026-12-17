@@ -65,7 +65,23 @@ def install(core):
      k=uuid.uuid4().hex;r['ids']=[*r['ids'],k];r['active']=k
     k=r['active'];old=pupil(c,k)
     record={**old,**{a:b.strip() for a,b in record.items() if a in ('name','grade','edition','subject47','goal','course47')},'consent47':int(time.time())}
-    put(c,prefix(k)+PUPIL,{'record':record})
+    key=prefix(k)+PUPIL
+    profile=read(c,key)
+    profile['record']=record
+    put(c,key,profile)
+    # Store the learning scope atomically with setup, not in a later browser write.
+    if 'subject47' in data['record'] or 'term' in data or 'edition' in data['record']:
+     subject=record.get('subject47','数学')
+     version=record.get('edition') or '通用'
+     term=data.get('term')
+     if (not subject or subject in ('__proto__','prototype','constructor') or len(subject)>60 or
+         len(version)>60 or (term is not None and term not in ('上学期','下学期'))):
+      raise HTTPException(400,'请核对学期、学科和教材版本。')
+     prefs=read(c,prefix(k)+PACKS)
+     scope47=prefs.setdefault('packs50',{}).setdefault(record['grade'],{})
+     scope47.update(subject=subject,term=term or scope47.get('term') or '上学期')
+     scope47.setdefault('versions',{})[subject]=version
+     put(c,prefix(k)+PACKS,prefs)
    else:raise HTTPException(400,'请选择档案操作。')
    put(c,REG,r);return family(c)
  @app.get('/api/packs/marks')

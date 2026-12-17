@@ -69,6 +69,14 @@ def install(app, root, data, room, port, prepare, container=None):
     else:
         config.pop('host', None)
 
+    @app.get('/family-ui.js')
+    def family_ui():
+        return FileResponse(root/'family-ui.js',media_type='text/javascript')
+
+    @app.get('/official')
+    def official():
+        return FileResponse(root/'official.html',media_type='text/html')
+
     @app.get('/workbench.js')
     def script():
         return FileResponse(root/'workbench.js',media_type='text/javascript')
@@ -177,8 +185,8 @@ def install(app, root, data, room, port, prepare, container=None):
     def speech(body:dict):
         if container:
             return {'error':'容器版不提供 Windows 中文听写，请使用设备输入法。'}
-        from extensions import recognize
         try:
+            from speech_windows import recognize
             return recognize(body)
         except Exception:
             return {'error':'请检查 Windows 中文语音识别组件，或在输入框按 Win + H。'}

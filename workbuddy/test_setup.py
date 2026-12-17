@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory() as t:
  for _ in range(2):assert install(home,home,True)
  assert len(json.loads((wb/'mcp.json').read_text('utf8'))['mcpServers'])==2
  assert json.loads((wb/'experts/custom/demo/experts.json').read_text('utf8'))==['other','family-tutor-wb']
- for dst in [wb/'plugins/marketplaces/my-experts/plugins/family-tutor-wb',wb/'plugins/cache/my-experts/family-tutor-wb/1.3.6']:
+ for dst in [wb/'plugins/marketplaces/my-experts/plugins/family-tutor-wb',wb/'plugins/cache/my-experts/family-tutor-wb/1.3.7']:
   config=json.loads((dst/'mcp.json').read_text('utf8'))['mcpServers']['family_tutor_wb']
   assert Path(config['command']).exists()
   assert len(list((dst/'skills').glob('*/SKILL.md')))==12

@@ -85,3 +85,7 @@
 !docs/feature-map.png
 !workbuddy/test_shared_library.py
 !docs/screenshots/README.md
+!family-ui.js
+!official.html
+!speech_windows.py
+!test_family_ui.py

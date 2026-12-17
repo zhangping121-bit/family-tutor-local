@@ -29,8 +29,13 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         page.locator('#nav [aria-label="学科资料"]').first.wait_for()
         page.wait_for_timeout(700)
         page.locator('.count11 .paper11').first.wait_for()
-        assert page.locator('.count11 .paper11').count()==8
-        assert page.locator('.nums11 button').count()==24
+        assert page.locator('#root h1').first.inner_text() == '七年级学科'
+        subjects = '数学 英语 语文 生物 地理 历史 道法 科学 物理 化学 政治'.split()
+        labels = page.locator('.count11 .subjectName14').all_text_contents()
+        assert [name.strip().removesuffix('›').strip() for name in labels] == subjects, labels
+        for card in page.locator('.count11 .paper11').all():
+            actions = card.locator('.nums11 button').all_text_contents()
+            assert [text.lstrip('0123456789').strip() for text in actions] == ['知识点','知识卡','视频'], actions
         assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--brand').trim()")=='#245fe4'
         page.screenshot(path='qa/empty-subjects.png')
         page.set_viewport_size({'width':390,'height':844})

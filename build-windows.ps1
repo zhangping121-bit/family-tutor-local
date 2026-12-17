@@ -1,7 +1,7 @@
 param([string]$Python='python',[string]$Iscc='ISCC.exe',[switch]$PortableOnly)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$files='classroom.html','hub.css','hub.js','study.js','review.js','review.css','releases.json','workbench.html','workbench.js','materials.js','learning-packs.js','phone53.html'
+$files='classroom.html','hub.css','hub.js','study.js','review.js','review.css','releases.json','workbench.html','workbench.js','family-ui.js','official.html','materials.js','learning-packs.js','phone53.html'
 $arguments=@('--clean','--noconfirm','--onedir','--windowed','--icon','NONE','--name','FamilyTutor','--collect-submodules','uvicorn','--collect-submodules','winrt')
 foreach($file in $files){$arguments+='--add-data'; $arguments+=($file+';.')}
 foreach($module in 'numpy','onnxruntime','pymupdf4llm','pymupdf.layout','rapidocr','docker_access','llama_cpp','pytest','playwright'){$arguments+='--exclude-module';$arguments+=$module}

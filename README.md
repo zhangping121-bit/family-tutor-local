@@ -14,6 +14,8 @@
 > **当前下载**　[Windows 和 Docker v2.6.0、WorkBuddy 1.3.6](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.6.0)。
 >
 > **新版预览**　多孩子档案、教材资源匹配、同一 Wi-Fi 手机练习与拍题传回可从 [`main` 源码](#开发者说明)体验，尚未打进上述安装包。
+>
+> **家庭使用预览**　首次建档可选学期、教材并写下目标。在「学科资料」点知识卡可遮住提示回忆，点视频可按科找资料。「学习记忆」能给家长保留讲题提醒。点头像 → 推荐给朋友，可保存推荐卡或复制公开链接。Windows 中文听写和 F2 输入法口述都需先核对再插入。
 
 [![家有同桌学习概览，查看今日计划、错题订正、学习趋势和学科分布](docs/screenshots/01-overview.png)](docs/screenshots/01-overview.png)
 
