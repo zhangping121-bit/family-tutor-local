@@ -1,8 +1,10 @@
 # 家有同桌 · FamilyDesk 更新日志
 
-[项目首页](README.md) · [功能思维导图](docs/feature-map.png) · [截图目录](docs/screenshots/README.md) · [已发布的安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/latest)
+[项目首页](README.md) · [功能思维导图](docs/feature-map.png) · [截图目录](docs/screenshots/README.md) · [全部发布版本](https://github.com/zhangping121-bit/family-tutor-local/releases)
 
 ## 2026-12-17 · WorkBuddy 专家版 1.3.9
+
+[下载 Windows 安装包和专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/workbuddy-v1.3.9) · [安装与连接](workbuddy/README.md#安装与连接)
 
 - 专家版同步以下三组更新，涵盖[七个栏目](docs/navigation.md)、[数学知识地图](docs/math7.md)、启发辅导和练习包编审。
 - 更新 Windows 工作台、连接程序与 12 项技能，安装程序能识别 1.3.8 的连接配置。升级前请先保存进度和备份，退出旧工作台与 WorkBuddy。

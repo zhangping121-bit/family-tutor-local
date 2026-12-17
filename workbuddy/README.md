@@ -1,14 +1,14 @@
 # 家有同桌 · FamilyDesk · WorkBuddy 专家版
 
-**主分支进展**　新版工作台已同步通用版的[七个栏目](../docs/navigation.md)、导题草稿和[数学知识地图](../docs/math7.md)。从错题查完薄弱点，可以回原题复测。家长可在「应用中心 → WorkBuddy」找到专家工具。下方下载链接对应已发布的版本。
+从错题查完薄弱点，可以回原题复测。工作台按[七个栏目](../docs/navigation.md)组织功能，支持导题草稿和[数学知识地图](../docs/math7.md)。家长可在「应用中心 → WorkBuddy」找到专家工具。
 
-**WorkBuddy 专家版 1.3.8**　对应家有同桌 v2.7.0。
+**[WorkBuddy 专家版 1.3.9](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/workbuddy-v1.3.9)**　Windows 64 位电脑请先下载完整安装包。仅在安装后找不到专家时，再导入备用配置包。
 
-[完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Expert-1.3.8.zip) · [回到项目首页](../README.md)
+[完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip) · [回到项目首页](../README.md)
 
 **家长先选题，再让助手帮忙。** 比如，把孩子原先的算法和正确答案放在一起，先问他是在哪一步算错了。等他自己改完，再请助手换几个数，出两道同类题，先把答案收起来。
 
-这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。本次同步 v2.7.0 的学习驾驶舱与成绩管理，保留独立安装和本机授权。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
+这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。家长可在工作台查看学习驾驶舱和成绩，按需授权专家。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
 
 ## 2026-12-17 家庭学习与资源中心
 
@@ -39,13 +39,13 @@
 
 ## 安装与连接
 
-1. 打开 WorkBuddy 并登录。在家长电脑上运行 `FamilyTutorWB-Setup.exe`。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。旧版独立资料库保留原有路径。
+1. 先登录一次 WorkBuddy。备份学习资料并退出旧工作台和 WorkBuddy，再在家长电脑上运行 `FamilyTutorWB-Setup.exe`。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。旧版独立资料库保留原有路径。
 
-2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.8.zip。此包只含专家配置和技能，需要先安装电脑程序。
+2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.9.zip。此包只含专家配置和技能，需要先安装电脑程序。
 
 3. 打开桌面「家有同桌 WorkBuddy」，点「应用中心 → WorkBuddy → 连接助手」，在「本机技能 · 家有同桌」下点「授权本页」。保持该页面打开。本机授权允许当前 Windows 账户下能运行家教命令的程序访问资料，只在可信电脑上使用。MCP 客户端需单独授权，用完点「断开」。
 
-4. 先发一句“用 tutor-connect 检查连接，读取学习概览”。新安装时试卷数为零是正常的。可以试试“帮我出两道一元一次方程练习，先不给答案”。保存前先核对题目、原答、参考答案和错因。客观题支持部分数字、分数和选项，主观题、手写、公式和题图请家长复核。
+4. 先发一句“用 tutor-connect 检查连接，读取学习概览”。如果还没导入试卷，试卷数为零是正常的。可以试试“帮我出两道一元一次方程练习，先不给答案”。保存前先核对题目、原答、参考答案和错因。客观题支持部分数字、分数和选项，主观题、手写、公式和题图请家长复核。
 
 5. 在工作台可以拍题、整卷批改、组卷、开课、制作记忆卡、安排计划、检索自备资料和打印家长报告。课程、模型、试卷、图片和视频由家庭自备。计划保存在本机。请另存数据库备份及自己的媒体文件。
 

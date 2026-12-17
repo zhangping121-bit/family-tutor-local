@@ -9,13 +9,13 @@
 
 **把备课交给 AI，把时间留给孩子。** 试卷和学习记录保存在自家的电脑或服务器上。分题、通用引导和错题复练可以直接用，针对题目的 AI 备课与追问需要[自行连接模型](#需要自己准备什么)。
 
-<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Docker-2.7.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Docker-2.7.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
 
-> **当前下载**　[Windows 和 Docker v2.7.0、WorkBuddy 1.3.8](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)。
+> **当前下载**　[WorkBuddy 专家版 1.3.9](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/workbuddy-v1.3.9) · [Windows 通用版和 Docker v2.7.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)。
 >
-> **主分支进展**　通用版和 WorkBuddy 版已同步[新版导航](docs/navigation.md)、导题草稿、[数学知识地图](docs/math7.md)与原题复测。上方下载链接仍提供已发布的安装包。选择版本前可先看[更新日志](CHANGELOG.md)。
+> **WorkBuddy 1.3.9 更新**　从[新版导航](docs/navigation.md)找到启发辅导和各科资料。导入试题时按孩子暂存文字，数学错题可以先查[知识地图](docs/math7.md)，再回原题复测。通用版源码已同步这些改动，Windows 通用版和 Docker 安装包仍为 v2.7.0。
 >
-> **已发布版功能**　按孩子选择年级和教材，手机扫码练习、拍题传回。家长可以从[错题本编写练习包](docs/resource-packs.md#练习包编审)，先试做和核对使用范围，再导出。
+> **家庭学习**　按孩子选择年级和教材，手机扫码练习、拍题传回。家长可以从[错题本编写练习包](docs/resource-packs.md#练习包编审)，先试做和核对使用范围，再导出。
 >
 > **家庭使用预览**　首次建档可选学期、教材并写下目标。在「学科资料」点知识卡可遮住提示回忆，点视频可按科找资料。「学习记忆」能给家长保留讲题提醒。点头像 → 推荐给朋友，可保存推荐卡或复制公开链接。Windows 中文听写和 F2 输入法口述都需先核对再插入。
 
@@ -65,7 +65,7 @@
 | --- | --- |
 | 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.7.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
 | 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.7.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
-| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.8](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
+| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.9](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
 
 > 第一次打开，资料库是空的。可以先[粘贴一道例题](#快速体验)。截图里的试卷、教材、图片和学习记录仅作演示，家庭资料和模型由使用者自备。
 
@@ -370,7 +370,7 @@
 | 确认孩子真会了 | 错因归类、预约复习、独立复测、学情报告 | [错题复习](#错题复习) | 已发布 |
 | 跟踪每次进步 | 成绩导入、目标线、得分率趋势、喜报、勋章、海报 | [成绩管理](#成绩管理) · [成长激励](#我还给儿子做了个积分系统) | 已发布 |
 | 找资料和练习方法 | 教材目录、知识点、互动图解、听写与背诵 | [学科资料](#学科资料) · [应用中心](#应用中心) | 已发布，部分工具需自备内容 |
-| 让助手协助批改 | 拍题、批改整卷、按错因组卷、生成家长报告 | [WorkBuddy 专家版](#workbuddy-专家版) | 专家版 1.3.8，需授权 |
+| 让助手协助批改 | 拍题、批改整卷、按错因组卷、生成家长报告 | [WorkBuddy 专家版](#workbuddy-专家版) | 专家版 1.3.9，需授权 |
 | 从错题编写练习包 | 三类题、逐题审校、授权台账、反馈和分阶段复测 | [练习包编审](docs/resource-packs.md#练习包编审) | v2.7.0 |
 | 让几个孩子共用一台电脑 | 分档案选年级和教材，进度、错题和成绩分别记录 | [家庭档案](#同一台电脑两个孩子分别学) | v2.7.0 |
 | 更换教材或加资料 | 资源包下载、更新、卸载、离线导入、只读挂载与激活 | [学习资源中心](docs/resource-packs.md) | v2.7.0，挂载用电脑端 Edge 或 Chrome |
@@ -504,9 +504,9 @@
 
 **我想试的是，把“再出几道题”说得更具体一点。** 比如“选刚才算错的那道减法，换几个数，出五道题，先别给答案”。孩子做完，咱俩再一块儿核对。
 
-[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Expert-1.3.8.zip)
+[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip)
 
-**专家版 1.3.8** 同步本版的学习驾驶舱、资源中心和练习包编审。全新安装默认与同一 Windows 用户的通用版共用学习数据库，保留原有独立库和手动配对设置。使用专家需安装 WorkBuddy 并授权。
+**专家版 1.3.9** 请先运行安装包。重开 WorkBuddy 后，如果「我的专家」里没有家有同桌，再导入专家配置 ZIP。全新安装默认与同一 Windows 用户的通用版共用学习数据库，保留原有独立库和手动配对设置。使用专家需安装 WorkBuddy 并授权。
 
 | 家里要做的事 | WorkBuddy 版可以怎么用 |
 | --- | --- |
