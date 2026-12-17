@@ -73,6 +73,14 @@ def install(app, root, data, room, port, prepare, container=None):
     def practice_studio():
         return FileResponse(root/'practice-studio.js',media_type='text/javascript')
 
+    @app.get('/math7-core.js')
+    def math7_core():
+        return FileResponse(root/'math7-core.js',media_type='text/javascript')
+
+    @app.get('/math7.js')
+    def math7():
+        return FileResponse(root/'math7.js',media_type='text/javascript')
+
     @app.get('/family-ui.js')
     def family_ui():
         return FileResponse(root/'family-ui.js',media_type='text/javascript')

@@ -351,13 +351,13 @@
     .fdLinkDialog56 .inviteBody56{padding:16px 12px}.fdLinkDialog56 .actions56{gap:6px}.fdLinkDialog56 .actions56>*{padding:7px 9px!important}
     .fdLinkDialog56 .qr56{width:164px;height:164px}.fdLinkDialog56 h3{font-size:19px}}
   #invite56.fdLinkDialog56,#official56.fdLinkDialog56{padding:0!important;border-radius:18px!important;box-sizing:border-box;max-height:94dvh!important}
-  #invite56.fdLinkDialog56{width:min(500px,96vw)!important;max-width:96vw!important}
+
   #invite56 .inviteBody56{padding:18px 23px;text-align:center}
   #invite56 img.qr56{display:block!important;width:185px!important;height:185px!important;min-width:0!important;max-width:100%!important;max-height:none!important;margin:0 auto!important;object-fit:contain!important;image-rendering:pixelated;border:0!important;padding:0!important;transform:none!important}
   #invite56 a.qrLink56{display:inline-block;max-width:100%;line-height:1.4;text-decoration:none;color:#2452a8!important;font-weight:600;font-size:14px;background:none!important;border:none!important;min-height:0!important;padding:0!important;margin:0 auto 10px}
   #invite56 .actions56{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   #invite56 .actions56>*{flex:1 0 auto;box-sizing:border-box;justify-content:center;display:flex;align-items:center;white-space:nowrap;font-size:14px!important;padding:7px 10px!important}
-  #invite56 .actions56 .primary56{background:#215bea!important;color:white!important;border-color:#215bea!important}
+  #invite56 .actions56 .primary56{background:var(--info-active)!important;color:white!important;border-color:var(--info-active)!important}
   #invite56 .copy56{font-size:14px!important;line-height:1.7}
   #invite56 [role=status]{color:#4c607c;font-size:13px}
   #invite56 h3{font-size:clamp(16px,4.9vw,21px)!important;color:#112947}
@@ -370,17 +370,62 @@
     #official56 header svg{display:none}
     #official56 header button{white-space:nowrap}
   }
+
+  html:has(.fdInfo64[open]){overflow:hidden;scrollbar-gutter:stable}
+  body dialog.fdInfo64:is(#info45,#info57){--info-ink:var(--ink,#112940);--info-active:var(--brand,#176652);--info-line:var(--rule,#e0e8ed);
+    padding:0;border:0;margin:auto;max-width:none;width:min(1120px,94vw);max-height:none;height:min(880px,91dvh);background:white;
+    color:var(--info-ink);border-radius:18px;box-shadow:0 18px 65px #071e3736;line-height:1.8;overflow:hidden;overscroll-behavior:contain}
+  body dialog.fdInfo64[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+  body dialog.fdInfo64::backdrop{background:#071e3866}
+  dialog.fdInfo64 .brand64{display:flex;align-items:center;gap:8px;padding:12px 24px;font-size:19px;line-height:1.3}
+  dialog.fdInfo64 .brand64 span{font-size:13px;letter-spacing:.3px;color:#627489}
+  dialog.fdInfo64 .brand64 button{margin-left:auto;width:38px;height:38px;padding:0;border:0;font-size:23px;color:inherit;background:transparent;box-shadow:none}
+  dialog.fdInfo64 .brand64 button:hover{background:var(--light,#f3f6f8)}
+  dialog.fdInfo64 .tabs64{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 clamp(12px,4vw,58px);border-bottom:1px solid var(--info-line)}
+  dialog.fdInfo64 .tabs64 button{font-size:15px;line-height:1.4;white-space:nowrap;min-width:0;padding:11px 0;min-height:42px;margin:0;color:#536676;
+    background:transparent;border:0;border-radius:0;box-shadow:none;position:relative;font-weight:500}
+  dialog.fdInfo64 .tabs64 button:is([aria-selected=true],:hover){color:var(--info-active);font-weight:700}
+  dialog.fdInfo64 .tabs64 button[aria-selected=true]::after{content:'';position:absolute;height:3px;background:currentColor;border-radius:4px;bottom:0;left:calc(50% - 1.7em);width:3.4em}
+  dialog.fdInfo64 :is(button,[role=tabpanel]):focus-visible{outline:2px solid var(--info-active);outline-offset:-3px}
+  dialog.fdInfo64 [role=tabpanel]{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;overflow-wrap:anywhere}
+  dialog.fdInfo64 [role=tabpanel][hidden]{display:none!important}
+  dialog.fdInfo64 .copy64,#info45.fdInfo64 .copy45{margin:0 auto;padding:30px clamp(16px,5vw,60px) 50px;max-width:900px;border:0;background:none;box-shadow:none}
+  dialog.fdInfo64 .copy64 h1{font-size:clamp(23px,2.6vw,30px);line-height:1.35;margin:0 0 14px}
+  dialog.fdInfo64 .copy64 h2{font-size:clamp(18px,2vw,21px);margin:24px 0 8px}
+  dialog.fdInfo64 .copy64 p{font-size:16px;line-height:1.9;color:#3d5368;margin:10px 0}
+  dialog.fdInfo64 .copy64 a{color:var(--info-active);text-underline-offset:3px}
+  .fdInfo64 #invite56{width:min(560px,100%);max-width:none;max-height:none;height:auto;border:none;margin:10px auto;background:transparent;box-shadow:none}
+  .fdInfo64 #invite56 .primary56{background:var(--info-active);border-color:var(--info-active)}
+  .fdInfo64 #invite56 .copy56{background:var(--light,#f3f6fb)}
+  .fdInfo64 #panel64-site{scrollbar-gutter:auto;overflow:hidden}
+  .fdInfo64 #official56{display:flex;flex-direction:column;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden}
+  .fdInfo64 #official56 p[role=status]{padding:28px;text-align:center}
+  .fdInfo64 #official56 iframe{display:block;width:100%;height:100%;border:0}
+  @media(max-width:700px){
+    body dialog.fdInfo64:is(#info45,#info57){width:100vw;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    dialog.fdInfo64 .brand64{padding:6px 12px;font-size:17px}
+    dialog.fdInfo64 .tabs64{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 4px}
+    dialog.fdInfo64 .tabs64 button{font-size:14px;padding:7px 0;min-height:40px}
+    dialog.fdInfo64 .copy64,#info45.fdInfo64 .copy45{padding:22px 16px 38px}
+    dialog.fdInfo64 [role=tabpanel]{scrollbar-gutter:auto}
+    .fdInfo64 #invite56 .inviteBody56{padding:14px}
+    .fdInfo64 #invite56 h3{font-size:18px}
+  }
+
+/* Shared pages also appear within the independent edition's themed shell. */
+body dialog.fdInfo64:is(#info45,#info57) .tabs64 button,
+body dialog.fdInfo64:is(#info45,#info57) .brand64 button{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;color:var(--soft,#536676)!important;min-width:0;line-height:1.4!important}
+body dialog.fdInfo64:is(#info45,#info57) .tabs64 button{font-size:clamp(14px,1.4vw,15px)!important;padding:7px 0!important;font-weight:500!important}
+body dialog.fdInfo64:is(#info45,#info57) .tabs64 button:is([aria-selected=true],:hover){color:var(--brand,#176652)!important;font-weight:700!important;background:var(--light,#f1f6f7)!important;border-radius:8px 8px 0 0!important}
+body dialog.fdInfo64:is(#info45,#info57) .brand64 button{font-size:24px!important;padding:0!important}
+body dialog.fdInfo64:is(#info45,#info57) .copy64,body dialog#info45.fdInfo64 .copy45{padding:clamp(18px,3vw,32px) clamp(18px,4vw,46px) 56px!important;margin:0 auto!important;max-width:900px;width:100%;box-sizing:border-box}
+body dialog.fdInfo64:is(#info45,#info57) .copy64 h1{font-size:clamp(23px,2.6vw,30px)!important;margin:0 0 14px!important}
+body dialog.fdInfo64:is(#info45,#info57) .copy64 h2{font-size:clamp(18px,2vw,21px)!important;margin:22px 0 8px!important}
+body dialog.fdInfo64:is(#info45,#info57) .copy64 p{line-height:1.9!important;font-size:16px!important;margin:10px 0!important}
+@media(max-width:700px){body dialog.fdInfo64:is(#info45,#info57){border-radius:0!important}}
+
   `
   document.head.append(style)
-  function dialog(id,title) {
-    const d=document.createElement('dialog')
-    d.className='fdLinkDialog56';d.id=id;d.setAttribute('aria-label',title)
-    d.innerHTML='<header>'+logo+'<h2>'+title+'</h2><button type="button">关闭</button></header>'
-    d.querySelector('button').onclick=()=>d.close()
-    d.onclose=()=>d.remove()
-    document.body.append(d)
-    return d
-  }
   async function saveCard(img) {
     await img.decode()
     const canvas=document.createElement('canvas')
@@ -426,9 +471,7 @@
     const a=document.createElement('a')
     a.download='家有同桌-推荐卡.png';a.href=canvas.toDataURL('image/png');a.click()
   }
-  function invite() {
-    if(document.getElementById('invite56'))return
-    const d=dialog('invite56','推荐给朋友')
+  function fillInvite(d){
     const title='家有同桌 FamilyDesk'
     const copy='推荐你试试「家有同桌」，一套免费开源的家庭辅导系统。导入孩子的试卷，跟着提示一步步讲题，隔几天再练错题。想用 AI 备课，也可以自己接入模型。'
     const full=copy+'\n项目介绍与下载地址\n'+project
@@ -464,31 +507,26 @@
       send.onclick=async()=>{try{await navigator.share({title,text:copy,url:project})}catch(e){if(e.name!=='AbortError')msg.textContent='请改用复制推荐语。'}}
       d.querySelector('.actions56').append(send)
     }
-    d.showModal()
   }
-  async function site() {
-    if(document.getElementById('official56'))return
-    const d=dialog('official56','官方网站')
-    const share=document.createElement('button')
-    share.type='button';share.dataset.share='';share.textContent='推荐给朋友';share.onclick=invite
-    d.querySelector('header button').before(share)
+  async function fillSite(d,host){
     const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='正在打开家有同桌官网…'
-    d.append(msg);d.showModal()
+    d.append(msg)
     const frame=document.createElement('iframe')
     frame.title='家有同桌官方网站'
     frame.sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox'
     frame.referrerPolicy='no-referrer'
     const receiver=e=>{
-      if(e.source===frame.contentWindow&&e.data==='back-to-familydesk56')d.close()
+      if(e.source===frame.contentWindow&&e.data==='back-to-familydesk56')host.close()
     }
     window.addEventListener('message',receiver)
-    d.addEventListener('close',()=>window.removeEventListener('message',receiver),{once:true})
+    host.addEventListener('close',()=>window.removeEventListener('message',receiver),{once:true})
     try{
       const resp=await fetch('/official')
       if(!resp.ok)throw Error()
       const page=await resp.text()
-      if(!d.open)return
-      frame.srcdoc=page
+      if(!host.open)return
+      const bridge='<script>addEventListener("keydown",e=>{if(e.key==="Escape")parent.postMessage("back-to-familydesk56","*")})</'+'script>'
+      frame.srcdoc=page.replace(/<head[^>]*>/i,tag=>tag+bridge)
       d.append(frame)
       msg.hidden=true
     }catch{
@@ -498,7 +536,61 @@
       msg.append(link)
     }
   }
-  window.fdLinks56={site,invite}
+  const labels={about:'关于我们',site:'官方网站',privacy:'隐私政策',terms:'使用条款',invite:'推荐给朋友',help:'联系与反馈'}
+  function open(key='about'){
+    if(!Object.hasOwn(labels,key))return
+    const id='info57'
+    let host=document.getElementById(id)
+    if(!host){
+      host=document.createElement('dialog')
+      host.id=id
+      host.className='fdInfo64'
+      host.setAttribute('aria-label','家有同桌 · 产品与帮助')
+      host.innerHTML=`<div class="brand64">${logo}<strong>家有同桌</strong><span>FamilyDesk</span><button type="button" data-exit45 data-exit aria-label="关闭" title="关闭 (Esc)">×</button></div>
+        <div class="tabs64" role="tablist" aria-label="产品与帮助">${Object.entries(labels).map(([k,title])=>`<button type="button" role="tab" data-doc45="${k}" data-project="${k}" id="tab64-${k}" aria-controls="panel64-${k}">${title}</button>`).join('')}</div>
+        ${Object.keys(labels).map(k=>`<div role="tabpanel" tabindex="0" id="panel64-${k}" aria-labelledby="tab64-${k}" hidden></div>`).join('')}`
+      document.body.append(host)
+      const tabs=Array.from(host.querySelectorAll('[role=tab]'))
+      host.onclick=e=>{
+        const tab=e.target.closest('[role=tab]')
+        if(tab)open(tab.dataset.project)
+        if(e.target.closest('[data-exit]'))host.close()
+      }
+      host.onkeydown=e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||!tabs.includes(e.target))return
+        const i=tabs.indexOf(e.target),n=tabs.length
+        const next={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key]
+        if(next===undefined)return
+        e.preventDefault()
+        open(tabs[next].dataset.project)
+      }
+      host.addEventListener('close',()=>{if(!host.open)host.remove()})
+    }
+    const tab=host.querySelector('#tab64-'+key)
+    for(const item of host.querySelectorAll('[role=tab]')){
+      const selected=item===tab
+      item.tabIndex=selected?0:-1
+      item.setAttribute('aria-selected',String(selected))
+      if(selected)item.setAttribute('aria-current','page')
+      else item.removeAttribute('aria-current')
+      host.querySelector('#'+item.getAttribute('aria-controls')).hidden=!selected
+    }
+    if(!host.open)host.showModal()
+    tab.focus({preventScroll:true})
+    const panel=host.querySelector('#panel64-'+key)
+    if(panel.childElementCount)return
+    if(key==='invite'){
+      panel.innerHTML='<div id="invite56" class="fdLinkDialog56"></div>'
+      fillInvite(panel.firstElementChild)
+    }else if(key==='site'){
+      panel.innerHTML='<div id="official56"></div>'
+      fillSite(panel.firstElementChild,host)
+    }else{
+      panel.innerHTML=window.familyPages57.render(key)
+    }
+  }
+  const site=()=>open('site'),invite=()=>open('invite')
+  window.fdLinks56={site,invite,open,labels}
 })()
 
 // Project and help pages only reference public information.
@@ -508,25 +600,14 @@
   privacy:['隐私政策','家庭资料由你管理','请监护人陪同使用，用昵称就可以建档。孩子的档案、练习、错题和成绩保存在运行本系统的电脑或家庭服务器。共用的试卷和学习资源可由不同档案使用。浏览器还会保存偏好和待同步的记录。','麦克风和相机由你主动开启。本机版可通过 Windows 中文听写处理录音。使用系统输入法时，请查看所用输入法的隐私设置。','配对手机时，选定练习和照片会通过家庭局域网传输。使用外接模型、知识库或第三方服务前，请先核对发送的内容和服务商设置。','推荐卡和推荐语仅使用公开介绍和 GitHub 链接。打开外部网页后，由相应网站处理访问请求。','在家庭档案中更正资料，在记录页面管理学习记录。清理设备前先确认已备份，另行保管或删除导出的文件。'],
   terms:['使用条款','陪孩子一起学习','本项目供家庭学习与辅导使用。请监护人协助孩子设置账号、选择资源和使用联网功能。','请只导入自己有权使用的资料，分享前检查截图和文档中是否含有个人信息。','切题、文字识别和 AI 讲解可能有误，请对照原卷、教材或老师的要求核对。学习统计仅供家庭参考。','源代码授权以项目随附的 LICENSE 文件为准。外部服务的账号、费用和使用条件由相应服务商提供。']
  }
- function open(key){
-  if(key==='site'||key==='invite')return window.fdLinks56[key]()
-  const [title,heading,...paras]=pages[key]
-  let d=document.getElementById('info57')
-  if(!d){
-   d=document.createElement('dialog');d.id='info57';d.className='fdLinkDialog56'
-   document.body.append(d);d.onclose=()=>d.remove()
-   d.onclick=e=>{
-    const action=e.target.closest('button')?.dataset.project
-    if(action)open(action)
-    if(e.target.hasAttribute('data-exit'))d.close()
-   }
-  }
-  d.setAttribute('aria-label',title)
-  d.innerHTML=`<header><h2>${title}</h2><button type="button" data-exit>关闭</button></header><section style="padding:20px"><h3>${heading}</h3>${paras.map(p=>'<p style="margin:12px 0">'+p+'</p>').join('')}<a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangping121-bit/family-tutor-local">GitHub 项目与反馈 ↗</a></section>${footer(key)}`
-  if(!d.open)d.showModal()
-  d.scrollTop=0
+ pages.help=['联系与反馈','登录遇到问题？','请先核对所选身份和登录码。需要协助时，请联系这台设备的家长或管理员。','反馈问题时，请说明使用的版本和操作步骤。公开提交前，请隐去孩子的姓名、学校、成绩和登录信息。']
+ function open(key){return window.fdLinks56.open(key)}
+ function render(key){
+   const [title,heading,...paras]=pages[key]
+   const feedback=key==='help'?'<a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangping121-bit/family-tutor-local/issues">前往 GitHub 反馈问题 ↗</a>':''
+   return `<article class="copy64"><h1>${title}</h1><h2>${heading}</h2>${paras.map(text=>'<p>'+text+'</p>').join('')}${feedback}</article>`
  }
- const entries=[['about','关于我们'],['site','官方网站'],['privacy','隐私政策'],['terms','使用条款'],['invite','推荐给朋友']]
+ const entries=Object.entries(window.fdLinks56.labels)
  function footer(active=''){
   return '<footer class="project57">'+entries.map(([key,title])=>`<button type="button" data-project="${key}" ${key===active?'aria-current="page"':''}>${title}</button>`).join('')+'</footer>'
  }
@@ -558,7 +639,7 @@
   @media(max-width:480px){#recall57 section{padding:14px}#recall57 .row button{padding:7px;font-size:14px}}
   #pop25{max-height:calc(100dvh - 65px);overflow:auto}`
  document.head.append(style)
- window.familyPages57={open,footer,suggest(m){
+ window.familyPages57={open,footer,render,suggest(m){
   return entries.filter(([k,t])=>(t+({invite:'发给朋友 分享 发送 推荐卡 二维码 介绍给好友',site:'官网 主页 下载 安装',about:'项目简介 家有同桌 familydesk'}[k]||'')).includes(m)).map(([k,t])=>['links',t,k==='invite'?'复制推荐语或保存带二维码的推荐卡':'家有同桌 · FamilyDesk',()=>open(k)])
  }}
 })()

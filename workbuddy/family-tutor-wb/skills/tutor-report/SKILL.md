@@ -7,7 +7,7 @@ description: 家长助手、学情报告、证据和短期建议
 ## 本机调用约定
 本机任务首选本技能的 TutorBridge.exe 命令直接查询。已授权 MCP 时也可使用 family_tutor_wb 的同名工具。MCP 没出现或单独未授权不代表本机授权失败。不能以连接器列表判断是否连上，不重复要求家长授权。仅在用户允许本地工具的环境运行。Windows PowerShell 命令如下
 ~~~powershell
-$bridge=Join-Path $env:LOCALAPPDATA 'Programs\FamilyTutorWB\1.3.8\app\TutorBridge.exe'
+$bridge=Join-Path $env:LOCALAPPDATA 'Programs\FamilyTutorWB\1.3.9\app\TutorBridge.exe'
 [Console]::OutputEncoding=$OutputEncoding=[Text.UTF8Encoding]::new($false)
 & $bridge --call study_summary
 ~~~

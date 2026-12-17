@@ -144,7 +144,7 @@ window.StudyHub = (() => {
       function tile(t,pinned) {
         const card=el('div','hubTile')
         const launch=button(t.title,()=>{close();t.open()})
-        launch.className='hubLaunch'
+        launch.className='hubLaunch';launch.dataset.tool=t.key
         const glyph=el('span','hubIcon '+(t.color||'blue'))
         glyph.innerHTML=icon(t.icon)
         const label=el('span','hubLabel')

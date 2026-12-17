@@ -55,9 +55,12 @@ def exercise(p, url, output):
     for key in ('privacy','terms','site'):p.click('#info57 [data-project='+key+']')
     frame=p.frame_locator('#official56 iframe')
     frame.locator('h1').wait_for()
-    p.click('#official56 [data-share]')
+    p.click('#info57 [data-project=invite]')
     p.locator('#invite56').wait_for()
-    p.keyboard.press('Escape')
+    assert p.locator('dialog[open]').count()==1
+    p.click('#info57 [data-project=help]')
+    p.click('#info57 [data-project=site]')
+    assert p.locator('#info57 [aria-selected=true]').inner_text()=='官方网站'
     frame.locator('#back').click()
     p.locator('#official56').wait_for(state='hidden')
     p.keyboard.press('Escape')
@@ -88,6 +91,7 @@ def exercise(p, url, output):
     p.fill('#pupil27 [name=school]','示例学校');p.click('#pupil27 [type=submit]')
     p.wait_for_selector('#pupil27 [data-edit]');p.keyboard.press('Escape')
     p.evaluate("openPath13('dashboard')")
+    p.click('#nav [aria-label="学科资料"]')
     p.click('#openPacks50')
     assert [p.input_value('#'+x) for x in ('grade50','ed50')]==['九年级','外研版']
     p.click('#exit50')
@@ -98,6 +102,7 @@ def exercise(p, url, output):
     d.locator('[name=consent]').check()
     with p.expect_navigation():d.locator('form button.green').click()
     ready('小树')
+    p.click('#nav [aria-label="学科资料"]')
     p.click('#openPacks50')
     assert p.input_value('#ed50')=='学校自编'
     p.click('#exit50')

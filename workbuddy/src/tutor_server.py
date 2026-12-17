@@ -92,6 +92,8 @@ import learning_packs
 import family47, phone53
 parent53=family47.install(sys.modules[__name__])
 learning_packs.install(app,DB.parent,parent53)
+import coach60
+coach60.install(sys.modules[__name__])
 if not globals().get('container'):phone53.install(sys.modules[__name__],parent53)
 study.install(app, con)
 @app.get('/review.js')
@@ -106,7 +108,7 @@ def hub_js():return FileResponse(ROOT/'hub.js',media_type='text/javascript')
 def updates():return {'version':VERSION,'releases':RELEASES}
 @app.get('/api/health')
 def health():
- return native_ui.health(sys.modules[__name__],{**native_ui.status(sys.modules[__name__]),'app':'family-tutor-local','expert':'1.3.8','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or native_ui.MODEL or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576})
+ return native_ui.health(sys.modules[__name__],{**native_ui.status(sys.modules[__name__]),'app':'family-tutor-local','expert':'1.3.9','version':VERSION,'ready':True,'teaching':29,'attempts':38,'model':local_model['name'] or native_ui.MODEL or ('GGUF' if model else ''),'worker':worker_status if worker_thread and worker_thread.is_alive() else 'off','drive':DATA.drive,'freeMB':shutil.disk_usage(DATA).free//1048576,'libraryMB':(DB.stat().st_size+1048575)//1048576})
 
 def require_space(size):
  if min(shutil.disk_usage(DATA).free,shutil.disk_usage(DB.parent).free) < size:
@@ -190,27 +192,7 @@ def progress(data:dict,request:Request=None):
       raise HTTPException(400,'请核对编审稿编号。')
      if draft.get('revision')!=merged.get(sid,{}).get('revision',0)+1:
       raise HTTPException(409,'编审稿已更新，请下载当前稿件并重新打开。')
-   for key,v in changes.items():
-    if key.startswith('receipt38:'):continue
-    if key.isdigit() and isinstance(v,dict):
-     v={k:x for k,x in v.items() if k not in ('review','wbMark','wbOverride')}
-     old_state=merged.get(key,{})
-     r=old_state.get('review',{})
-     if v.get('retest38') and not v.get('answerShown38') and not v.get('openHint29'):
-      if r:r['level']=0
-     elif old_state.get('answerShown38') and r.get('level'):
-      v['answerShown38']=True
-      v['openHint29']=r['level']
-     if r and not v.get('removed') and 'test' in v and v['test']!=merged[key].get('test'):
-      for field in ('test','wrong','collected','removed','requires29','support29','due'):v.pop(field,None)
-    if key.isdigit() and isinstance(v,dict):
-     prev=merged.get(key,{})
-     v={n:x for n,x in v.items() if n not in ('wbMark','review','wbOverride')}
-     if v.get('wrong') is True and not prev.get('wrong') and prev.get('review',{}).get('status') in ('removed','corrected'):
-      r=prev['review']
-      r.update(status='pending',streak=0,retold=False,level=0,rev=r.get('rev',0)+1,due=date.today().isoformat())
-     merged[key]={**prev,**v}
-    else:merged[key]=v
+   family47.merge_progress(merged,changes,date.today().isoformat())
    c.execute('insert or replace into saved values(?,?)',(k,j(merged)))
  return True
 def commit_attempt38(book,num,kind,request,client=None):

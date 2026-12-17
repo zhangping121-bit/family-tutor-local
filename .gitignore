@@ -86,6 +86,11 @@
 !workbuddy/test_shared_library.py
 !docs/screenshots/README.md
 !family-ui.js
+!math7-core.js
+!math7.js
+!test_math7.py
+!test_math7.cjs
+!docs/math7.md
 !practice-studio.js
 !official.html
 !speech_windows.py
@@ -94,3 +99,12 @@
 !test_phone_ui.py
 
 !test_studio.py
+
+!coach60.py
+!coach60.js
+!test_coach60.py
+!test_navigation.py
+!test_progress_consistency.py
+!test_reentry_ui.py
+!docs/navigation.md
+!workbuddy/check_shared.py

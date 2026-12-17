@@ -17,7 +17,7 @@ const studio59 = (() => {
     return {...blank(),...copy(d,Object.keys(meta)),groups:d.groups.map(g=>{
       if(!Array.isArray(g?.items)||g.items.length!==3)throw Error('每组应包含三道题。')
       return {...emptyGroup(),...copy(g,['knowledge','cause','basis']),items:g.items.map(x=>({
-        source:'自编',...copy(x,[...Object.keys(fields),'author','source','origin','batch','feedback']),fee:'未核实'
+        source:'待确认',...copy(x,[...Object.keys(fields),'author','source','origin','batch','feedback']),fee:'未核实'
       }))}
     })}
   }
@@ -86,15 +86,55 @@ const studio59 = (() => {
     dlg.id='studio59'
     document.body.append(dlg)
     const find=id=>dlg.querySelector('#'+id)
-    const canLeave=()=>!busy&&(!dirty||confirm('有未保存的修改，确认放弃吗？'))
+    const draftKey='tutor:studio61:'+learner
+    let recovered='',buffered=false,lastWrite=0
+    function forget(){
+      clearTimeout(lastWrite)
+      try{sessionStorage.removeItem(draftKey)}catch{}
+      buffered=false;recovered=''
+    }
+    function cache(){
+      clearTimeout(lastWrite)
+      if(!dirty||learner!==learner47||!allowed())return
+      try{
+        sessionStorage.setItem(draftKey,JSON.stringify({pack,i,j,at:Date.now()}))
+        buffered=true
+      }catch{buffered=false}
+      if(dlg.open)status()
+    }
+    // Keep this tab's incomplete edits separate from the family's saved drafts.
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null')
+      if(saved&&Date.now()-saved.at<86400000){
+        const d=saved.pack
+        if(!/^desk-[0-9a-f]{32}$/.test(d.id)||!Number.isSafeInteger(d.revision)||!d.groups[saved.i]?.items[saved.j])throw Error()
+        const checkedCopy=imported(d)
+        if((store[d.id]?.revision??0)===d.revision){
+          pack=d;recovered='已找回本页未保存的修改。请核对后保存。'
+        }else{
+          pack=checkedCopy
+          pack.title=((pack.title||'未命名专题').slice(0,90)+'（恢复副本）')
+          recovered='另一个窗口已保存新版。已将本页修改恢复为独立副本，请重新核对权限。'
+        }
+        dirty=true;i=saved.i;j=saved.j;cache()
+      }else if(saved)forget()
+    }catch{forget()}
+    const canLeave=()=>{
+      if(busy||dirty&&!confirm('有未保存的修改，确认放弃吗？'))return false
+      forget();return true
+    }
+    const flush=()=>{if(dirty)cache()}
+    window.addEventListener('pagehide',flush)
     dlg.oncancel=e=>{if(!canLeave())e.preventDefault()}
-    dlg.onclose=()=>dlg.remove()
+    dlg.onclose=()=>{window.removeEventListener('pagehide',flush);clearTimeout(lastWrite);dlg.remove()}
     const note=t=>{find('s59note').textContent=t}
     const pick=(value,label)=>'<option value="'+escape(value)+'">'+escape(label)+'</option>'
     function form(area,obj,k,label,choices) {
       const value=obj[k]||''
+      if(k==='grade')choices=['一','二','三','四','五','六','七','八','九'].map(n=>n+'年级').concat(['高一','高二','高三'])
+      if(choices&&!choices.includes(value))choices=[value,...choices]
       const attrs=' data-area="'+area+'" data-k="'+k+'"'
-      const field=choices?'<select'+attrs+'>'+choices.map(c=>'<option'+(c===value?' selected':'')+'>'+c+'</option>').join('')+'</select>':
+      const field=choices?'<select'+attrs+'>'+choices.map(c=>'<option'+(c===value?' selected':'')+'>'+escape(c)+'</option>').join('')+'</select>':
         fields[k]||k==='feedback'?'<textarea rows="2" maxlength="4000"'+attrs+'>'+escape(value)+'</textarea>':
         '<input maxlength="'+(area==='p'?100:300)+'"'+attrs+' value="'+escape(value)+'">'
       return '<label>'+label+field+'</label>'
@@ -105,14 +145,24 @@ const studio59 = (() => {
     function status(){
       const list=ordered(pack),g=pack.groups[i]
       const passed=list.filter(r=>!block(pack,r.g,r.x))
-      find('s59stat').textContent='逐题通过 '+passed.length+' / '+list.length+'　'+(dirty?'有修改待保存':pack.revision?'草稿已保存':'新稿')
+      find('s59bar').max=list.length;find('s59bar').value=passed.length
+      find('s59next').disabled=passed.length===list.length
+      dlg.querySelectorAll('[data-idx]').forEach((el,n)=>{
+        el.querySelector('span').textContent=(n+1)+'　'+(pack.groups[n].knowledge||'新错因')
+        el.querySelector('small').textContent=passed.filter(r=>r.i===n).length+'/3'
+      })
+      find('s59pick').options[0].textContent=pack.title||'未命名专题'
+      find('s59stat').textContent='逐题通过 '+passed.length+' / '+list.length+'　'+(dirty?(buffered?'本页暂存，待保存':'有修改待保存'):pack.revision?'草稿已保存':'新稿')
       find('s59out').disabled=!!reason(pack)
       find('s59why').textContent=reason(pack)||'请最后核对公开字段。只下载文件，不会自动发送。'
-      find('s59one').textContent=block(pack,g,g.items[j])||'本题已通过'
+      const issue=block(pack,g,g.items[j])
+      find('s59one').textContent=issue||'本题已通过'
+      find('s59one').classList.toggle('todo61',!!issue)
       find('s59list').textContent=passed.length?'可发布题号　'+passed.map(r=>r.no).join('、'):'尚无通过全部核对的题目'
     }
     function draw(){
       const g=pack.groups[i],x=g.items[j]
+      const showMeta=!pack.title||!pack.channel||!pack.subject||find('s59meta')?.open&&find('s59pick')?.value===pack.id
       dlg.innerHTML=`<style>
 #studio59{box-sizing:border-box;width:min(1100px,96vw);height:min(890px,94dvh);max-width:96vw;max-height:94dvh;padding:0;border:1px solid #dce4f0;border-radius:16px;background:#fff;color:#15294b;font:14px/1.6 "Microsoft YaHei",sans-serif}
 #studio59::backdrop{background:#12243c72}
@@ -136,15 +186,49 @@ const studio59 = (() => {
 #studio59 details{padding:9px 0;border-top:1px solid #e1e7ed}
 #studio59 summary{cursor:pointer;font-weight:bold}
 @media(max-width:720px){#studio59 .s59body,#studio59 .pair59{display:block}#studio59 header,#studio59 footer{position:static;padding:12px}#studio59 article{padding:15px}}
+#studio59 .group59{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#studio59 .group59 small{flex:none;color:inherit}
+#studio59 .group59 span{white-space:normal}
+#studio59 button.sel59{background:#225de4!important;color:white!important;border-color:#225de4!important}
+#studio59 button:not(.sel59):enabled:hover{background:#eff5ff;border-color:#a4c0fb;color:#1c50bb}
+#studio59 #s59one.todo61{color:#925213}
+#studio59 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+#studio59 header>div{display:block;min-width:160px}
+#studio59 article{background:#fff;border:0;border-radius:0;box-shadow:none;margin:0}
+#studio59 progress::-webkit-progress-bar{background:#e3ebf8;border-radius:6px}
+#studio59 progress::-webkit-progress-value{background:#14826c;border-radius:6px}
+#studio59 progress{width:100%;accent-color:#158477;display:block;height:7px;margin-top:3px;border:none}
+#studio59 header h2{font-size:20px}
+#studio59 .s59body{min-height:calc(100% - 135px)}
+#studio59 aside{min-width:0}
+#studio59 nav{scroll-margin-top:95px}
+#studio59 #s59meta{margin-top:12px}
+#studio59 footer{box-shadow:0 -3px 14px #12326008}
+#studio59 small:empty{display:none}
+@media(max-width:720px){
+ #studio59{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:none;border-radius:0}
+ #studio59 header{position:sticky;gap:6px;padding:10px 12px}
+ #studio59 header h2{font-size:17px}
+ #studio59 header small{font-size:12px}
+ #studio59 footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ #studio59 #s59save{margin-left:auto}
+ #studio59 aside{padding:12px 15px}
+ #studio59 nav{gap:5px;scroll-margin-top:130px}
+ #studio59 [data-tab]{flex:1 0 28%;padding:8px 3px}
+ #studio59 .group59{min-height:38px}
+ #studio59 #s59one{width:100%}
+ #studio59 #s59list{max-height:70px;overflow:auto}
+ #studio59 button{padding:8px 10px}
+}
 </style>
-<header><h2>练习包编审</h2><small id="s59stat" style="margin-right:auto"></small>
+<header><h2>练习包编审</h2><div style="margin-right:auto"><small id="s59stat"></small><progress id="s59bar" aria-label="通过核对的题数"></progress></div>
 <button id="s59import">导入编审稿</button><input type="file" accept=".json" hidden id="s59file">
-<button id="s59new">新专题</button><button id="s59close">关闭</button></header>
-<div class="s59body"><aside><h3>我的专题</h3>
+<button id="s59new">新专题</button><button id="s59save" class="sel59">保存草稿</button><button id="s59close">关闭</button></header>
+<small style="padding:10px 20px;color:#154e99;background:#eff5ff" role="status">${escape(recovered)}</small><div class="s59body"><aside><h3>我的专题</h3>
 <select aria-label="选择专题" id="s59pick">${[pack,...recent().filter(a=>a.id!==pack.id)].map(a=>pick(a.id,a.title||'未命名专题')).join('')}</select>
-${Object.entries(meta).map(([k,v])=>form('p',pack,k,v,k==='term'?['上学期','下学期','全年']:null)).join('')}
-<h3 style="margin-top:18px">错因分组</h3>
-${pack.groups.map((a,n)=>`<button class="group59 ${n===i?'sel59':''}" data-idx="${n}">${n+1}　${escape(a.knowledge||'新错因')}</button>`).join('')}
+<details id="s59meta" ${showMeta?'open':''}><summary>专题资料与公开渠道</summary>${Object.entries(meta).map(([k,v])=>form('p',pack,k,v,k==='term'?['上学期','下学期','全年']:null)).join('')}
+</details><h3 style="margin-top:14px">错因分组</h3>
+${pack.groups.map((a,n)=>`<button class="group59 ${n===i?'sel59':''}" data-idx="${n}"><span></span><small></small></button>`).join('')}
 <button id="s59add" ${pack.groups.length>=5?'disabled':''}>＋ 添加一组</button>
 <p><small>先测 2 题，再按错因练，最后换情境复测。每个专题编写 4 或 5 组。</small></p>
 <small id="s59list"></small></aside><article>
@@ -153,17 +237,28 @@ ${pack.groups.map((a,n)=>`<button class="group59 ${n===i?'sel59':''}" data-idx="
 <small>只提取知识点。依据孩子的讲述核对错因，别写姓名、原卷或作答。</small>
 <div class="pair59">${form('g',g,'knowledge','知识点')}${form('g',g,'basis','错因依据',['待确认','已核实','拓展练习'])}</div>
 ${form('g',g,'cause','一般性错因')}
-<nav style="margin:14px 0">${types.map((t,n)=>`<button data-tab="${n}" class="${j===n?'sel59':''}">G${i+1}-${n+1}　${t}</button>`).join('')}<small id="s59one"></small></nav>
+<nav style="margin:14px 0">${types.map((t,n)=>`<button data-tab="${n}" class="${j===n?'sel59':''}">G${i+1}-${n+1}　${t}</button>`).join('')}<button id="s59next">下一道待核</button><small id="s59one" aria-live="polite"></small></nav>
 ${form('x',x,'question','独立编写题干')}<div class="pair59">${Object.entries(fields).slice(1).map(([k,v])=>form('x',x,k,v)).join('')}</div>
 <details open><summary>编审和授权</summary><div class="pair59">
 ${form('x',x,'author','编写人或起草工具')}${form('x',x,'reviewer','人工审校人')}
-${form('x',x,'source','来源类型',['自编','AI 辅助自编','外购','授权'])}${form('x',x,'origin','来源说明或编写记录')}
+${form('x',x,'source','来源类型',['待确认','自编','AI 辅助自编','外购','授权'])}${form('x',x,'origin','来源说明或编写记录')}
 ${form('x',x,'batch','授权批次（外购、授权必填）')}${form('x',x,'fee','允许收费',['未核实','允许','不允许'])}</div>
 ${tick('exportable','授权范围允许组卷导出',x)}${tick('rights','已核实本题可在上述渠道免费公开，满足署名等条件',x)}${tick('review','我已独立试做，题意清楚、答案和解析一致，已核对脱敏',x)}
 <small>修改内容或授权后须重新核对。编审信息仅见于内部稿件和台账。</small></details>
 <details><summary>反馈与编审履历</summary>${x.exported?tick('published','已在上述渠道发布 v'+x.exported,x):''}${form('x',x,'feedback','读者卡在哪里，下次怎么改（内部）')}<small>${escape((x.audit||[]).join(' / '))}</small></details>
-</article></div><footer><div style="flex:1 1 240px"><small id="s59why"></small><small id="s59note" role="status"></small></div><button id="s59csv">内部台账</button><button id="s59draft">下载编审稿</button><button id="s59save" class="sel59">保存草稿</button><button id="s59out">导出公开包</button></footer>`
+</article></div><footer><div style="flex:1 1 240px"><small id="s59why"></small><small id="s59note" role="status"></small></div><button id="s59csv">内部台账</button><button id="s59draft">下载编审稿</button><button id="s59out">导出公开包</button></footer>`
       status()
+      if(dirty)cache()
+      find('s59next').onclick=()=>{
+        const items=ordered(pack).sort((a,b)=>a.i-b.i||a.j-b.j)
+        const pos=i*3+j+1
+        const row=items.slice(pos).concat(items.slice(0,pos)).find(r=>block(pack,r.g,r.x))
+        if(!row)return
+        i=row.i;j=row.j;draw()
+        const el=dlg.querySelector('[data-tab="'+j+'"]')
+        el.focus({preventScroll:true})
+        el.closest('nav').scrollIntoView({block:'start'})
+      }
       find('s59close').onclick=()=>{if(canLeave())dlg.close()}
       find('s59add').onclick=()=>{i=pack.groups.push(emptyGroup())-1;j=0;dirty=true;draw()}
       find('s59new').onclick=()=>{if(canLeave())switchTo(blank(),true)}
@@ -218,7 +313,8 @@ ${tick('exportable','授权范围允许组卷导出',x)}${tick('rights','已核�
         obj[k]=v
       }
       dlg.querySelectorAll('input[type=checkbox][data-k]').forEach(b=>b.checked=!!x[b.dataset.k])
-      dirty=true;note('');status()
+      dirty=true;note('');buffered=false;status()
+      clearTimeout(lastWrite);lastWrite=setTimeout(cache,200)
     }
     async function save(publish){
       if(busy)return
@@ -240,7 +336,7 @@ ${tick('exportable','授权范围允许组卷导出',x)}${tick('rights','已核�
         if(!allowed()||learner!==learner47)throw Error('请重新核对当前档案。')
         await api('progress',{[key]:{[p.id]:p}})
         store[p.id]=p
-        pack=structuredClone(p);dirty=false;draw()
+        pack=structuredClone(p);dirty=false;forget();draw()
         if(out)download(p.id+'-v'+p.version+'.json',JSON.stringify(out,null,2))
         note(out?'已生成 v'+p.version+'，请在本机核对文件。':'已保存到当前档案。')
       }catch(err){note(err.message)}

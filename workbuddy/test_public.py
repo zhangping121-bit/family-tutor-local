@@ -16,7 +16,8 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         for i in range(60):
             try:
                 c=HTTPConnection('127.0.0.1',port,timeout=1);c.request('GET','/api/health')
-                assert not json.load(c.getresponse()).get('personal')
+                health=json.load(c.getresponse())
+                assert not health.get('personal') and health['expert']=='1.3.9'
                 break
             except OSError:time.sleep(.2)
             finally:c.close()
@@ -28,15 +29,16 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         page.goto(origin+'/coach#subjects')
         page.locator('#nav [aria-label="学科资料"]').first.wait_for()
         page.wait_for_timeout(700)
-        page.locator('.count11 .paper11').first.wait_for()
+        cards=page.get_by_role('group',name='各科资源，同一视频跨版本只计一次').locator('article')
+        cards.first.wait_for()
         assert page.locator('#root h1').first.inner_text() == '七年级学科'
         subjects = '数学 英语 语文 生物 地理 历史 道法 科学 物理 化学 政治 信息技术 其他'.split()
-        labels = page.locator('.count11 .subjectName14').all_text_contents()
+        labels = cards.locator('h2 button').all_text_contents()
         assert [name.strip().removesuffix('›').strip() for name in labels] == subjects, labels
-        for card in page.locator('.count11 .paper11').all():
-            actions = card.locator('.nums11 button').all_text_contents()
+        for card in cards.all():
+            actions = card.locator('button.flex').all_text_contents()
             assert [text.lstrip('0123456789').strip() for text in actions] == ['知识点','知识卡','视频'], actions
-        assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--brand').trim()")=='#245fe4'
+        assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--brand').trim()")=='#10634f'
         page.screenshot(path='qa/empty-subjects.png')
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth<=393')
@@ -68,6 +70,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         page.locator('#dash25 .unit46').first.wait_for()
         assert page.locator('#dash25 .unit46').count()==3
         page.evaluate("openPath13('scores')")
+        page.locator('details.more64:has(#import45) > summary').click()
         page.click('#import45')
         page.fill('#importScore23 textarea','2026-11-20,数学,78,100\n2026-12-15,数学,96,120')
         page.once('dialog',lambda dialog:dialog.accept())

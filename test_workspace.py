@@ -114,9 +114,11 @@ def check_scores26(page, client):
     page.locator('.unit46').nth(1).click()
     page.wait_for_function("current13==='errors'")
     page.evaluate("openPath13('scores')")
+    page.locator('details.more64:has(#goal45) > summary').click()
     page.click('#goal45')
     page.fill('#targetBox45 [name=t0]','80')
     page.click('#targetBox45 form button')
+    page.locator('details.more64:has(#import45) > summary').click()
     page.click('#import45')
     page.set_input_files('#scoreFile32',{'name':'sample.xlsx', 'mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer':xlsx.getvalue()})
     page.wait_for_function("document.querySelector('#importScore23 textarea').value.includes('数学')")
@@ -206,8 +208,8 @@ def exercise(page, client):
         !mathCheck43("0.02m²","200平方厘米") && !!mathCheck43("1/0","3") &&
         !mathCheck43("先设未知数", "3度")''')
     visit("settings")
-    assert page.locator('#sub11 .group43').count() == 4
-    assert page.locator('#settingsPicker43 option').count() == 12
+    assert page.locator('#sub11 .group43').all_text_contents() == ['家庭与学习','服务与设备','关于系统']
+    assert page.locator('#settingsPicker43 option').count() == 9
     assert page.locator('#settingsPicker43').is_hidden() and page.locator('#sub11 .group43').first.is_visible()
     page.set_viewport_size(dict(width=390,height=850))
     assert page.locator('#sub11 [data-page=settings]').is_hidden()

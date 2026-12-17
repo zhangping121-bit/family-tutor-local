@@ -255,23 +255,18 @@ def run(url,ctx):
         for width in (375,360,320):
             p.set_viewport_size(dict(width=width,height=788))
             nav=p.locator('#sub11')
-            link=nav.locator('[data-page=links]')
-            hint=p.locator('#scrollHint47')
-            # A two-digit task count can push the last tab outside this viewport.
-            nav.locator('[data-page=todo]').evaluate("b=>b.textContent='学习待办  99+'")
-            p.wait_for_timeout(130)
-            def right_visible():
-                return link.evaluate("el=>el.getBoundingClientRect().right<=el.parentElement.getBoundingClientRect().right+1")
-            if not right_visible():
-                expect(hint).to_be_visible()
-                hint.click()
-                expect(hint).to_have_text('‹ 滑动')
-                assert right_visible()
-                hint.click()
-                expect(hint).to_have_text('滑动 ›')
+
+            picker=nav.locator('#jump64')
+            expect(picker).to_be_visible()
+            assert picker.locator('option[value=links]').count()==1
+            picker.select_option('links')
+            expect(nav.locator('#jump64')).to_have_value('links')
+            nav.locator('#jump64').select_option('dashboard')
+            expect(nav.locator('#jump64')).to_have_value('dashboard')
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         p.set_viewport_size(dict(width=1280,height=800))
-        expect(hint).to_be_hidden()
+        expect(p.locator('#scrollHint47')).to_be_hidden()
+        expect(p.locator('#sub11 [data-page=links]')).to_be_visible()
         p.close()
         print('PASS dashboard')
 

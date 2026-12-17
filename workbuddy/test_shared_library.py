@@ -7,7 +7,9 @@ from tempfile import TemporaryDirectory
 
 
 def run():
+    from check_shared import check
     buddy = Path(__file__).resolve().parent
+    check(buddy.parent)
     with TemporaryDirectory() as directory:
         home = Path(directory)
         expert = home / '.family-tutor-wb'

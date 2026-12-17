@@ -218,7 +218,7 @@ function nextQ() {
 
 function teach(n, m = 0) {
   if (!evening.enter(book, n, ['ask', 'hint', 'diagram', 'practice', 'check', 'video', 'explain'][m]))
-    tip('请先核对题干。')
+    original65(book,n)
 }
 function run(n) {
   teach(n)
@@ -227,10 +227,57 @@ function resumeQ(n) {
   teach(n)
 }
 
+// Only derive a first step from a single, fully matched linear equation.
+function equation65(raw) {
+  const text=String(raw||'').normalize('NFKC').replace(/[−–]/g,'-').trim()
+    .replace(/^(?:第\s*\d+\s*题|\d+\s*[、:])\s*/,'')
+    .replace(/^(?:请)?解(?:下列)?方程\s*[:.]?\s*/,'').replace(/[。；;,.]$/,'').trim()
+  const m=/^([+-]?)\s*((?:\d+(?:\.\d+)?)?)\s*([xX])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\s*\d+(?:\.\d+)?)$/.exec(text)
+  if(!m||!Number(m[2]||1)||!Number(m[5]))return
+  const [,sign,coef,x,op,num,right]=m,term=sign+coef+x
+  const inverse=op==='-'?'加上':'减去'
+  return [
+    '看 '+text+'。要把 '+term+' 单独留在左边，怎样消去「'+op+num+'」？',
+    '等式两边同时'+inverse+' '+num+'。右边的 '+right+' 应该怎么变？',
+    '写出变形后的等式，再想怎样让 '+x+' 的系数变成 1。~把求得的值代回 '+text+'，看左右两边是否相等。'
+  ]
+}
+function opening65(q,lines){
+  const hint=equation65(q.text)
+  if(hint){
+    lines[0]='一元一次方程'
+    lines[2]=hint[0];lines[4]=hint[1];lines[5]=hint[2]
+    lines[3]='等式两边做同样的运算，才能保持相等。'
+    lines[12]='把结果代回原方程，左右两边是否相等？'
+  }
+  return lines
+}
+function filterForOriginal65(o,n){
+  book=o;activeSubject=subjectOf(o);filter=0;topic=-1
+  list()
+  requestAnimationFrame(()=>document.getElementById('item'+n)?.scrollIntoView({block:'center'}))
+}
+function original65(o,n){
+  book=o;volume='';activeSubject=subjectOf(o);filter=0;topic=-1
+  if(evening.enter(o,n,'ask')){evening.new38();return}
+  const x=o.items.find(item=>item.n===n)
+  if(!x?.text?.trim())return filterForOriginal65(o,n)
+  if(typeof classPage==='function')return run(n,7)
+  const dlg=document.createElement('dialog')
+  dlg.className='original65'
+  dlg.innerHTML=`<h2>第 ${n} 题 · 独立复测</h2><p>${H(x.text)}</p>
+    <small>完整讲解还在准备中。请先独立作答，再对照原卷核对。小测不会替原题打勾。</small>
+    <div class="row"><button type="button">返回</button><button class="green" type="button">查看原题</button></div>`
+  dlg.querySelector('button').onclick=()=>dlg.close()
+  dlg.querySelector('.green').onclick=()=>{dlg.close();filterForOriginal65(o,n)}
+  dlg.onclose=()=>dlg.remove()
+  document.body.append(dlg);dlg.showModal()
+}
+
 function guided(q) {
   let t = topics[q.ts[0]],
     text = q.text || '请查看原卷框选部分'
-  return [
+  return opening65(q,[
     t?.[0] || '观察原题',
     text,
     t?.[2] || '这道题给了哪些条件？要找什么？',
@@ -244,7 +291,7 @@ function guided(q) {
     '去掉一个条件，还能得到唯一的答案吗？',
     '尝试找出两个符合剩余条件、结果却不同的例子。',
     '能否独立解释用到了哪个条件？',
-  ]
+  ])
 }
 function assign(q) {
   q.ts = topics.slice(0, initialTopics).flatMap((t, j) => (t[1].test(q.text) && !(j === 8 && q.text.includes('折痕')) ? [j] : []))
@@ -901,6 +948,7 @@ function selection(i, fs, replace = false) {
   $('zone' + i).classList.toggle('has15', !!selected[i].length)
   clearFiles17($('files' + i))
   previewFiles17(i)
+  $('loader')?.sync65?.()
 }
 function file14(i, j, move) {
   let a = selected[i].slice(),
@@ -930,7 +978,8 @@ async function makeDoc14(text, label) {
 }
 async function submit14() {
   if (loading) return tip('正在处理上一份资料，请稍候。')
-  const btn = $('commit14'),
+  if($('commit14')?.disabled)return
+  const btn=$('commit14'),
     err = $('loader'),
     stem = $('stem14')?.value.trim(),
     ans = $('ans14')?.value.trim()
@@ -985,8 +1034,7 @@ async function upload(payload = selected) {
       for (let x of imported.items) {
         let it = (histFor(imported)[x.n] ??= {})
         if (!it.wrong) {
-          it.wrong = true
-          it.removed = false
+          collectForReview(it)
           it.collected = Date.now()
           events.unshift([imported.id, x.n, 'mistake', Date.now()])
           api('event', { book: imported.id, n: x.n, kind: 'mistake' })
@@ -1384,9 +1432,8 @@ function photoWrong() {
 }
 function addWrong(o, x, kind) {
   let a = (histFor(o)[x.n] ??= {})
-  a.wrong = true
+  collectForReview(a)
   a.collected = a.collected || Date.now()
-  a.removed = false
   if (kind) track('mistake', x, o)
 }
 function errorRows() {
@@ -1427,7 +1474,10 @@ function errorRows() {
 function ledger() {
   screen(
     'ledger',
-    `<div class="row top"><h1>错题本</h1>${B('＋ 收录错题', 'photoWrong()', 'push hot')}${student24.active()||guard29.visitor?'':B('练习包编审','studio59.open()')}<div class=ledgerTools15>${B('连续复测', 'evening.drillStart17()', 'green')}${B('导出台账', 'csvLog()')}${B('打印所选变式', 'printSet(true)')}</div>${B('按学科组卷', 'printSet()')}</div>
+    `<div class="row top"><h1>错题本</h1><div class="actions64">
+   <div class="ledgerTools15">${B('连续复测','evening.drillStart17()','green')}</div>${B('＋ 收录错题','photoWrong()')}
+   ${more64('更多',(student24.active()||guard29.visitor?'':B('练习包编审','studio59.open()'))+B('按学科组卷','printSet()')+B('导出台账','csvLog()','selection64')+B('打印所选变式','printSet(true)','selection64'))}
+   </div></div>
  <div class=search15><select aria-label="按学科筛选错题" onchange="logSubject=this.value;ledgerBody()">${optionsSubjects(logSubject, true)}</select><input id=loginput type=search aria-label="搜索错题" class=flex value="${H(logKey)}" placeholder="知识点、卷名、题干、错因" oninput="logKey=this.value;ledgerBody()">${facetBox()}${B('重置筛选', 'resetLedger15()', 'flat')}<span id=logcount></span></div>
  <div class="viz35" id="status35"><div class=row id=filters></div><div id=ledger35></div></div><div id=logbody></div>`,
   )
@@ -1452,7 +1502,7 @@ function ledgerBody() {
   let z = (logSelection = a.filter((v) => logFilter === '全部' || v.status === logFilter))
   $('ledger35').innerHTML = design35.ledger(a, logFilter)
   $('logcount').innerText = z.length + ' 道 · ' + new Set(z.map((t) => t.i)).size + ' 份卷子'
-  document.querySelectorAll('.ledgerTools15 button').forEach((b) => (b.disabled = !z.length))
+  document.querySelectorAll('.ledgerTools15 button,.selection64').forEach((b) => (b.disabled = !z.length))
   const drill = $('root').querySelector('.ledgerTools15 .green'),
     ready17 = z.filter((v) => v.o.built || v.x.ai).length
   drill.disabled = !ready17
@@ -1490,7 +1540,7 @@ function logOpen(j, s) {
   book = o
   topic = -1
   filter = 0
-  if(s===7){if(evening.enter(o,x.n,'ask'))evening.new38();return}
+  if(s===7)return original65(o,x.n)
   run(x.n, s)
 }
 function csvLog() {
@@ -2016,7 +2066,7 @@ const deskSync48=(()=>{
      const expanded=dash.querySelector('.health35')?.open
      const y=scrollY
      try{portal25.dashboard();pending15()}finally{paint=false}
-     if(expanded)requestAnimationFrame(()=>{const panel=$('dash25')?.querySelector('.health35');if(panel)panel.open=true})
+     if(expanded&&$('pre29'))$('pre29').dataset.keepOpen='1'
      if(y)scrollTo(0,y)
     }
    }
@@ -3538,6 +3588,7 @@ const opt11 = () => ({
   review: true,
   ...get11('prefs'),
 })
+const workBuddyEdition = document.documentElement.dataset.familyEdition === 'wb'
 function appearance25(p) {
   const palettes = [
     ['松林绿', '#10634f', '#094b3c', '#e7f3ee', '#f2f8f5'],
@@ -3546,6 +3597,7 @@ function appearance25(p) {
     ['山水墨', '#374958', '#233642', '#e6ecf2', '#f5f7f9'],
     ['中国红', '#aa3436', '#7c2428', '#ffeded', '#fff7f7'],
     ['极简紫', '#7141a2', '#522b82', '#f0e9fa', '#f9f6fd'],
+    ['晴空蓝', '#245fe4', '#1745b8', '#eaf1ff', '#f4f7ff'],
   ]
   const set = palettes[p.theme] || palettes[0]
   ;['brand', 'deep', 'tint', 'light', 'focus'].forEach((k, i) =>
@@ -3711,9 +3763,106 @@ const areas13 = [
     ],
   ],
 ]
+// Classify routes once, before building the navigation, search and history indexes.
+{
+  const byKey=new Map(areas13.flatMap(area=>area[3].map(entry=>[entry[0],entry])))
+  const take=keys=>keys.map(k=>byKey.get(k)).filter(Boolean)
+  const planning=['calendar','board']
+  const growth=['scores','exams47','sprint47','analysis29','records','weekly47','review','wishes']
+  const relocated=new Set([...planning,...growth])
+  for(const section of areas13)section[3]=section[3].filter(([k])=>!relocated.has(k))
+  const home=areas13.find(section=>section[3][0][0]==='dashboard')
+  home[3].splice(3,0,...take(planning))
+  const apps=areas13.findIndex(section=>section[3][0][0]==='apps')
+  areas13.splice(apps,0,['成绩与成长','成长','M4 3v17h17M8 16v-4m5 4V9m5 7V5M7 8l5-4 3 1 5-3',take(growth)])
+}
+const tools64=[
+  {key:'coach60',title:'启发辅导',desc:'从一道题开始，跟着提问理清思路',tags:'引导 提示 陪练 讲题',icon:'book',color:'teal',open:()=>window.openCoach60()},
+  {key:'math7',title:'数学知识地图',desc:'七年级数学，按薄弱点练习',tags:'数学 七上 知识图谱',icon:'triangle',color:'violet',open:()=>window.familyMath7.open()}
+]
+function shortcuts65(term){
+  if(!term)return []
+  const parent=!student24.active()&&!guard29.visitor
+  const items=[
+    ['questions','上传作业','导入试题 · 贴文字、照片、PDF 或 Word',()=>openPath13('questions'),'交作业 上传题目 作业上传'],
+    ['questions','手机拍照传回','导入试题 · 手机联动',()=>{openPath13('questions');const b=$('photo53');if(b)b.click();else hub47.phone()},'手机传图 手机拍题 扫码传图'],
+    ['settings','切换孩子','家庭档案与切换',()=>paths13.has('family47')?openPath13('family47'):hub47.settings(),'切换学生 更换孩子 添加孩子 多孩子'],
+    ['apps','WorkBuddy 智能专家','W 版 · 专家工作台',()=>openPath13('wb'),'专家 智能专家'],
+    ['analysis29','家长报告','W 版 · WorkBuddy 家长报告',()=>openPath13('wb-report'),'家长周报']
+  ]
+  return items.filter(([key,title,desc,action,tags],i)=>{
+    if(i>0&&!parent)return false
+    if(i===1&&document.documentElement.dataset.container)return false
+    if(i>=3&&!paths13.has(i===3?'wb':'wb-report'))return false
+    return (title+' '+tags).toLowerCase().includes(term.toLowerCase())
+  }).map(row=>row.slice(0,4))
+}
+
+function suggest64(term){
+  const shortcuts=shortcuts65(term)
+  if(shortcuts.length)return shortcuts
+  return [...tools64,{title:'学习资源中心',desc:'学科资料 · 教材、资源包与挂载',tags:'下载 安装 激活 更新',open:()=>window.openPacks50()}]
+    .filter(t=>(t.title+' '+t.tags).includes(term)).map(t=>['apps',t.title,t.desc,t.open])
+}
+function addResource64(sub){
+  const anchor=sub.querySelector('[data-page=papers34]')
+  if(!anchor)return
+  const link=document.createElement('button')
+  link.id='openPacks50'
+  link.type='button'
+  link.textContent='学习资源中心'
+  link.setAttribute('aria-haspopup','dialog')
+  link.onclick=()=>window.openPacks50()
+  anchor.after(link)
+}
+function more64(label,body){
+  return '<details class="more64"><summary>'+label+'</summary><div>'+body+'</div></details>'
+}
+document.addEventListener('click',e=>{
+  for(const menu of document.querySelectorAll('.more64[open]')){
+    if(!menu.contains(e.target)||e.target.closest('button'))menu.open=false
+  }
+})
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
+  const menu=document.querySelector('.more64[open]')
+  if(menu){e.preventDefault();menu.open=false;menu.querySelector('summary').focus()}
+})
+// The compact selector uses the same routes and permission checks as the tab row.
+function compact64(){
+  const sub=document.getElementById('sub11')
+  if(!sub||sub.querySelector('[data-page=settings]'))return
+  let select=sub.querySelector('#jump64')
+  if(!select){
+    const label=document.createElement('label')
+    label.className='picker64'
+    const name=document.createElement('span')
+    name.textContent=areas13[group13][0]
+    select=document.createElement('select')
+    select.id='jump64'
+    select.setAttribute('aria-label','切换'+name.textContent+'栏目')
+    select.onchange=()=>{
+      const k=select.value
+      const dest=Array.from(sub.querySelectorAll('button')).find(b=>(b.dataset.page||b.id)===k)
+      select.value=sub.querySelector('button.active')?.dataset.page||''
+      if(dest&&!dest.hidden)dest.click()
+    }
+    label.append(name,select)
+    sub.append(label)
+  }
+  const options=Array.from(sub.querySelectorAll('button[data-page],#openPacks50'))
+    .filter(b=>!b.hidden&&!(b.dataset.page==='wb'&&student24.active()))
+    .map(b=>[b.dataset.page||b.id,b.textContent+(b.dataset.n?' · '+b.dataset.n:'')])
+  const key=JSON.stringify(options)
+  if(select.dataset.items!==key){
+    select.replaceChildren(...options.map(([value,title])=>new Option(title,value)))
+    select.dataset.items=key
+  }
+  select.value=sub.querySelector('button.active')?.dataset.page||''
+}
+
 const groups43=[
  ['家庭与学习',['settings','lessonSettings','memory']],
- ['日程与成长',['calendar','board','wishes']],
  ['服务与设备',['modelSettings','agents','hardware','checkSettings']],
  ['关于系统',['status','updates']]
 ]
@@ -3802,6 +3951,7 @@ function nav11(name) {
     sub.innerHTML = areas13[g][3]
       .map(([k, t]) => `<button type=button data-page="${k}" onclick="openPath13('${k}')">${t}</button>`)
       .join('')
+    addResource64(sub)
     sub.scrollLeft = scroll13.get(g) || 0
     group13 = g
   }
@@ -4058,6 +4208,7 @@ function paperTools23(items, p, key, ink, redraw) {
 // still provide the authoritative grade history, not inferred check-ins.
 ids11.visits23 = 'dcb2e44396e77c14463553ac562cbbdd1d673272180817ddd8d260fafb0cb3ce'
 ids11.motion23 = '7a2ea48b08c449fa8951be6a20ab195a407aa93f1358896431c5abcbe3472856'
+const interruptsStreak = kind => ['retry', 'hint', 'mistake', 'unclear', 'removed'].includes(kind)
 const log23 = (() => {
   const grade = {
     ok: '独立答对',
@@ -4122,7 +4273,7 @@ const log23 = (() => {
       firstMode: mode,
     }
     const first = !old && !streak().days.has(today())
-    const retryAt = old?.retryAt || (['retry', 'hint', 'mistake'].includes(kind) ? now : 0)
+    const retryAt = old?.retryAt || (interruptsStreak(kind) ? now : 0)
     const corrected = old?.corrected || (retryAt && kind === 'ok' ? now : 0)
     put11('visits23', field, {
       ...row,
@@ -5868,7 +6019,7 @@ const review23 = (() => {
      `<p>${!rows.length ? '选一份试卷，先讲一道题。' : seen.size > graded.size ? '还有 ' + (seen.size - graded.size) + ' 题没有记录掌握情况。' + student24.cue('下次让孩子独立做一遍，再标结果。', '下次独立做一遍，再标结果。') : '挑两道已答对的题，隔天试着做变式。'}</p>`
    }
    <div class="row"><button id="memoSave23" class="green">保存复盘笔记</button><button onclick="openPath13('tonight')">进入讲题</button><small id="memoStatus23" role="status"></small></div>
-   <textarea id="memo23" rows="3" maxlength="1000" placeholder="这段时间进步在哪里？下一阶段想解决哪一道题？"></textarea></section>`,
+   <label class="field65" for="memo23">本次复盘</label><textarea id="memo23" rows="3" maxlength="1000" placeholder="这段时间进步在哪里？下一阶段想解决哪一道题？"></textarea></section>`,
     )
     report23.review({ title: custom ? '我的学习报告' : period + '学习报告', a, b, days, ok, total: seen.size })
     const saved = get11('recap23')
@@ -6032,10 +6183,9 @@ const tasks23 = (() => {
        .join('')}</div>`
     ui11(
       'boardPage23',
-      `<div class="tools11"><h1>任务看板</h1><button data-view="月">打开日历</button><button id="newTask23" class="green">＋ 新建任务</button></div><div class="book23"><form class="row" id="queryTasks23"><input type="search" placeholder="搜索任务" value="${H(query)}"><button>查找</button></form>${body}</div>`,
+      `<div class="tools11"><h1>任务看板</h1><button id="newTask23" class="green">＋ 新建任务</button></div><div class="book23"><form class="row" id="queryTasks23"><label class="field65" for="taskSearch65">搜索任务</label><input type="search" id="taskSearch65" placeholder="任务名称或关键词" value="${H(query)}"><button>查找</button></form>${body}</div>`,
     )
     const on = (s, fn) => document.querySelectorAll('#lesson11 ' + s).forEach((b) => (b.onclick = () => fn(b)))
-    on('[data-view]', () => openPath13('calendar'))
     on('#newTask23', () => edit())
     on('[data-edit]', (b) => edit(b.dataset.edit))
     $('queryTasks23').onsubmit = (e) => {
@@ -7227,8 +7377,11 @@ const report23 = (() => {
  function show(){
    if(!$('grades45'))year45=''
    ui11('scoresPage23',`<div id="grades45">
-    <div class="tools11"><h1>成绩管理</h1><div class="row"><button id="goal45">各科目标</button><button id="peek45">${gains45().length?'查看喜报':'预览喜报'}</button>
-    <button id="import45">表格导入</button><button id="read45">截图 / 扫卷</button><button id="add45" class="green">＋ 录入成绩</button></div></div>
+    <div class="tools11"><h1>成绩管理</h1><div class="actions64">
+     <button id="add45" class="green">＋ 录入成绩</button>
+     ${more64('导入成绩','<button id="import45">表格导入</button><button id="read45">截图 / 扫卷</button>')}
+     ${more64('更多',`<button id="goal45">各科目标</button><button id="peek45">${gains45().length?'查看喜报':'预览喜报'}</button>`)}
+     </div></div>
     <div class="row"><select aria-label="成绩年级" id="year45">${gradeOptions45(choose45())}</select><select aria-label="筛选学科" id="showSubject23"><option value="">全部学科</option>${opts(schoolSubjects45(),filter)}</select>
      <select id="time45" aria-label="成绩日期范围">${[0,30,90,180,365].map(n=>`<option value="${n}" ${n===scope45?'selected':''}>${n?'近 '+n+' 天':'全部时间'}</option>`).join('')}</select>
      <button type="button" id="trail45">盘点来时路　↗</button><small id="measure45"></small></div>
@@ -8029,7 +8182,7 @@ function bookRow14(o, i) {
         : '本机引导卡'
   const title = `${m.term} · ${m.kind}${m.week ? ' · 第 ' + m.week + ' 周' : ''}`
   return `<div class=paperRow14><span class=subjectTag14>${H(m.subject)}</span>
- <div class=text14><button class=title14 onclick="choose(${i})">${H(o.name)}</button>
+ <div class=text14><button class=title14 onclick="choose(${i})">${o.built?"示例卷 · ":""}${H(o.name)}</button>
  <small>${H(title)} · ${total} 道题 · <span style="white-space:nowrap">${state}</span></small>${todo.length ? B('核对 ' + todo.length + ' 道题 →', 'proofOpen17(' + i + ')', 'flat review17') : ''}</div>
  <div class=meter14 title="进入讲题即计入已学，重复学习只算一次。已标记讲完 ${done} 题"><small>已学 ${studied} / ${total}</small><progress aria-label="学习进度" value="${studied}" max="${total || 1}"></progress></div>
  <div class=action14>${total ? B(studied === total ? '回顾试卷' : studied ? '接着讲' : hasLast ? '继续讲题' : '开始讲题', `${studied === total ? 'choose' : studied || hasLast ? 'resumeOld' : 'next17'}(${i})`, 'go14') : ''}${B(total ? '题目列表' : '看原卷', `choose(${i})`)}${B('改名', 'rename23(' + i + ')', 'rename23')}<button class=etc14 title="试卷信息、原卷与资料" aria-label="${H(o.name)}的更多操作" onclick="editBook14(${i})">•••</button></div></div>`
@@ -8082,11 +8235,11 @@ function paintDesk14() {
 }
 function desk14(recent, last, pending) {
   const f = deskFilter14,
-    n = all.reduce((sum, o) => sum + o.items.length, 0)
+    n = all.filter(o=>!o.built).reduce((sum, o) => sum + o.items.length, 0)
   return `<section class="home11 desk14">
- <div class=head14><div><h1>我的试卷</h1><small>${all.length} 份试卷与练习　·　${n} 道题</small></div>
+ <div class=head14><div><h1>我的试卷</h1><small>${all.filter(o=>!o.built).length} 份试卷与练习　·　${n} 道题${all.some(o=>o.built)?'　·　示例卷另列':''}</small></div>
  <div>${B('＋ 导入试题', "shelf('question')", 'secondary14')}${B('＋ 导入试卷', "shelf('paper')", 'prime14')}</div></div>
- <div class="row checkrow23">${log23.home()}${review23.home()}</div><div class=continue14>${recent ? `<button onclick="resumeOld(${last})"><span>上次讲到</span><b>${H(recent.name)}</b><strong>第 ${histFor(recent).last} 题　继续 →</strong></button>` : `<button onclick="shelf('paper')"><span>支持照片、PDF、Word，可同时添加配套答案</span><strong>选择文件 →</strong></button>`}
+ <div class="row checkrow23">${log23.home()}${review23.home()}</div><div class=continue14>${recent ? `<button onclick="resumeOld(${last})"><span>上次讲到</span><b>${recent.built?"示例卷 · ":""}${H(recent.name)}</b><strong>第 ${histFor(recent).last} 题　继续 →</strong></button>` : `<button onclick="shelf('paper')"><span>支持照片、PDF、Word，可同时添加配套答案</span><strong>选择文件 →</strong></button>`}
  <button onclick="allMistakes()"><span>错题待复练</span><strong>${pending.length} 道 →</strong></button></div>
  <div class=filter14><input type=search id=searchDesk14 aria-label="搜索试卷、题干或知识点" placeholder="搜索试卷、题干或知识点" value="${H(f.q)}" oninput="deskFilter14.q=this.value;paintDesk14()">
  <select aria-label="按学科筛选" onchange="deskFilter14.subject=this.value;paintDesk14()">${optionsSubjects(f.subject, true)}</select>
@@ -8111,6 +8264,85 @@ const pos15 = new Map()
 function importKey15(mode, subject) {
   return mode + '-' + subject
 }
+// Keep only text and field choices, never file data. The tab owns each draft.
+const importPrefix65='tutor:question65:'
+function clearDrafts65(){
+  try{for(const k of Object.keys(sessionStorage))if(k.startsWith(importPrefix65))sessionStorage.removeItem(k)}catch{}
+  imports15.clear()
+}
+function endDraft65(el){
+  if(!el?.draftKey65)return
+  try{
+    const before=sessionStorage.getItem(el.draftKey65)
+    if(before===el.draftValue65)sessionStorage.removeItem(el.draftKey65)
+  }catch{}
+  el.draftKey65=null
+}
+function revive65(el,mode){
+  if(mode==='paper'||!$('stem14'))return
+  const typed=el.closest('.import14').querySelector('.typed14')
+  const notice=document.createElement('small')
+  notice.className='draftNotice65'
+  notice.textContent='文字草稿仅在此标签页暂存，关闭前请保存。刷新后需重新选文件。'
+  // Keep the single submit action next to text on narrow screens.
+  const form=el.closest('.import14'),footer=form.querySelector('.foot14')
+  const slot=document.createComment('submit')
+  footer.before(slot)
+  const sync=()=>{
+    const textOnly=!selected.some(files=>files.length)&&!$('stored')?.value
+    const target=matchMedia('(max-width:680px)').matches&&textOnly?typed:slot
+    if(target.nextSibling!==footer)target.after(footer,el,notice)
+    const link=footer.querySelector('label:has(#linkKeys48)')
+    if(link&&link.parentElement===footer&&target===typed)slot.before(link)
+    else if(target!==typed&&!link){const other=form.querySelector('label:has(#linkKeys48)');if(other)$('commit14').before(other)}
+  }
+  sync()
+  const size=new ResizeObserver(()=>{if(el.isConnected)sync();else size.disconnect()})
+  size.observe(form)
+  form.addEventListener('change',()=>queueMicrotask(()=>{if(el.isConnected)sync()}))
+  el.sync65=sync
+  if(!learner47||guard29.visitor||guard29.blocked){
+    notice.textContent='当前模式不暂存文字，刷新前请保存。';return
+  }
+  const kid=learner47
+  const prefix=importPrefix65+encodeURIComponent(kid)+':'+(student24.active()?'student':'parent')+':'+mode+':'
+  const warn=()=>notice.textContent='当前浏览器无法暂存文字。离开或刷新前请先保存。'
+  try{
+    const candidates=[]
+    for(const k of Object.keys(sessionStorage)){
+      if(!k.startsWith(prefix))continue
+      const data=sessionStorage.getItem(k)
+      let d
+      try{d=JSON.parse(data)}catch{continue}
+      if(!d||d.mode!==mode||typeof d.stem!=='string'||typeof d.answer!=='string'||!(d.answer||d.stem))continue
+      if(!d.meta||!['subject','grade','term','kind','week'].every(field=>typeof d.meta[field]==='string'&&$(field+'new')))continue
+      const meta=Object.fromEntries(['subject','grade','term','kind','week'].map(field=>[field,d.meta[field]]))
+      if(!['subject','grade','term','kind'].every(f=>Array.from($(f+'new').options).some(o=>o.value===meta[f])))continue
+      candidates.push({meta,k,data,d})
+    }
+    candidates.sort((a,b)=>a.d.at-b.d.at)
+    for(const {meta,k,data,d} of candidates){
+      const id=importKey15(mode,meta.subject)
+      if(!imports15.has(id))imports15.set(id,{mode,meta,files:[[],[]],stem:d.stem,answer:d.answer,stored:'',wrong:!!d.wrong,tabKey:k,tabValue:data})
+    }
+  }catch{warn()}
+  const store=()=>{
+    if(!el.isConnected||importForm15?.el!==el||importForm15.saved||kid!==learner47||guard29.visitor||guard29.blocked)return
+    const stem=$('stem14').value,answer=$('ans14').value,meta=readMeta('new')
+    if(!stem&&!answer){endDraft65(el);return}
+    try{
+      const k=prefix+meta.subject
+      const data=JSON.stringify({mode,meta,stem,answer,wrong:$('collect').checked,at:Date.now()})
+      sessionStorage.setItem(k,data)
+      if(k!==el.draftKey65)endDraft65(el)
+      el.draftKey65=k;el.draftValue65=data
+    }catch{warn()}
+  }
+  form.addEventListener('input',store)
+  form.addEventListener('change',store)
+  el.store65=store
+}
+
 function keep15() {
   const f = importForm15
   if (!f || !f.el.isConnected || f.saved) return
@@ -8133,7 +8365,8 @@ function keep15() {
     })
   }
 }
-function clearImport15() {
+function clearImport15(){
+  endDraft65(importForm15?.el)
   if (importForm15.restored) imports15.delete(importForm15.restored)
   importForm15.restored = null
   for (let k of ['stem14', 'ans14', 'stored']) if ($(k)) $(k).value = ''
@@ -8148,8 +8381,8 @@ function loadImport15() {
     d = imports15.get(key)
   if (!d) return
   if (d.meta.subject !== $('subjectnew').value) keep15()
-  f.restored = key
-  const { meta, files, stem, answer, stored, wrong } = d
+  f.restored=key
+  const {meta,files,stem,answer,stored,wrong}=d
   for (const [k, v] of Object.entries(meta)) $(k + 'new').value = v
   $('weekrownew').hidden = meta.kind !== '周测'
   activeSubject = meta.subject
@@ -8160,9 +8393,10 @@ function loadImport15() {
     $('ans14').value = answer
   }
   if (stored && [...$('stored').options].some((o) => o.value === stored)) $('stored').value = stored
-  $('collect').checked = wrong
-  $('draft15').hidden = false
-  $('draft15').innerHTML = '<span>已恢复本页未提交的内容</span>' + B('清空草稿', 'clearImport15()', 'flat')
+  $('collect').checked=wrong
+  f.el.store65?.()
+  $('draft15').hidden=false
+  $('draft15').innerHTML = '<span>已恢复未提交的草稿，请核对学科和题号</span>' + B('清空草稿', 'clearImport15()', 'flat')
 }
 let draftId15 = 0
 function bindImport15() {
@@ -8171,8 +8405,9 @@ function bindImport15() {
     id = ++draftId15
   el.dataset.draft = id
   importForm15 = { el, mode, id, saved: false }
-  el.setAttribute('aria-live', 'polite')
-  const key = importKey15(mode, activeSubject)
+  el.setAttribute('aria-live','polite')
+  revive65(el,mode)
+  const key=importKey15(mode,activeSubject)
   const choice = imports15.has(key) ? key : [...imports15.keys()].reverse().find((k) => imports15.get(k).mode === mode)
   if (choice) {
     importForm15.choice = choice
@@ -8207,7 +8442,8 @@ function busy15(el, value) {
     }
   }
 }
-function doneImport15(el) {
+function doneImport15(el){
+  endDraft65(el)
   if (importForm15?.el === el) {
     importForm15.saved = true
     if (importForm15.restored) imports15.delete(importForm15.restored)
@@ -8233,7 +8469,7 @@ function updateOverflow47(t){
  if(!hint)return
  const space=hint.offsetWidth?hint.offsetWidth+parseFloat(getComputedStyle(t.parentElement).columnGap||0):0
  // Compare with the width *without* the hint. Otherwise the hint can trigger its own overflow.
- const overflow=t.clientWidth>0&&matchMedia('(max-width:960px)').matches&&!t.querySelector('[data-page=settings]')&&t.scrollWidth>t.clientWidth+space+1
+ const overflow=t.clientWidth>0&&!t.querySelector('[data-page=settings]')&&t.scrollWidth>t.clientWidth+space+1
  hint.hidden=!overflow
  if(!overflow)return
  const back=t.classList.contains('end15')
@@ -8838,7 +9074,7 @@ const homeHub = (() => {
       open: () => openPath13(key),
     }
   })
-  const hub = StudyHub.create('family-tutor.home', [...learning20.cards, ...entries], [...learning20.keys])
+  const hub = StudyHub.create('family-tutor.home', [...tools64, ...learning20.cards, ...entries], [...learning20.keys])
   $('top13').append(hub.bell)
   api('updates').then((d) => hub.setReleases(d.releases))
   return hub
@@ -8849,7 +9085,7 @@ function showAppCenter() {
   wrapper.className = 'new11'
   wrapper.id = 'lesson11'
   wrapper.innerHTML =
-    '<div class="tools11"><h1>应用中心</h1><button type="button" onclick="openPath13(&quot;skills&quot;)">技能库</button></div>'
+    '<div class="tools11"><h1>应用中心</h1></div>'
   wrapper.append(host)
   homeHub.mount(host)
   screen('appCenter', '')
@@ -10056,7 +10292,7 @@ const portal25 = (() => {
           : all.length
             ? '点开最近的试卷，选一道题一起讲。'
             : '从一份试卷开始，也可以只问一道题。'
-    const total = all.reduce((n, o) => n + o.items.length, 0),
+    const total = all.filter(o=>!o.built).reduce((n, o) => n + o.items.length, 0),
       recent = all.findIndex((o) => o.id === remember[hash15]?.recent && remember[o.id]?.last)
     const hour = new Date().getHours(),
       hi = hour < 6 ? '夜深了' : hour < 12 ? '上午好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好'
@@ -10075,13 +10311,15 @@ const portal25 = (() => {
       'overview25',
       `<section class="page25" id="dash25">
 
-     <div class="title25"><div><h1>学习概览</h1><p>${hi}<span id="hello25"></span>　·　${design35.dateLabel()}${medals37.home()}</p>
+     <div class="title25"><div><h1>学习概览</h1><p>${hi}<span id="hello25"></span><span class="date64">　·　${design35.dateLabel()}</span>${medals37.home()}</p>
        <p>${feedback}</p>${review23.home()}</div>
        <div class="row">${nav('papers', '＋ 导入试卷', 'green')}${nav('questions', '导入试题')}${recent >= 0 ? `<button onclick="resumeOld(${recent})">继续讲题</button>` : nav('tonight', '进入讲题')}</div>
      </div>
-     <div id="pre29"></div>
-     <div class="metrics25">${metric('papers', all.length, '我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日看过', days.length ? '已标结果 ' + days.filter((r) => ['ok', 'retry', 'hint', 'mistake'].includes(r.kind)).length + ' 题' : '今天还没有看题')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚勋章' : '独立复述可获徽章')}</div>
-     ${coach29.home(learning46)}
+     ${coach29.home(learning46)||'<div class="intro29"><div><b>从一道题开始</b><span>先试一道题，想想第一步怎么做。</span></div><div class="row">'+nav('study','开始今天的学习','green')+'</div></div>'}
+     ${window.familyMath7?.panel()||''}
+     <div id="pre29" ></div>
+     <div class="metrics25">${metric('papers',all.filter(o=>!o.built).length,'我的试卷', '共 ' + total + ' 道题', 'today')}${metric('errors', errors.length, '待复练', '打开错题本')}${metric('records', days.length, '今日看过原题', days.length ? '已标结果 ' + days.filter((r) => ['ok', 'retry', 'hint', 'mistake'].includes(r.kind)).length + ' 题' : '今日暂无原题记录')}${metric('wishes', reward23.account().balance, '可用证据星', badge23.stats().days ? '已解锁 ' + badge23.stats().data.filter((x) => x.at).length + ' 枚勋章' : '独立复述可获徽章')}</div>
+
      ${cockpit46.overview(tasks46,review46,learning46)}
     <div class="appNav34">${nav('library34', '教材库')}${nav('topics34', '考点动画')}${nav('papers34', '试题讲解')}${nav('videos', '本机视频')}</div>
     ${design35.activity()}
@@ -10091,7 +10329,7 @@ const portal25 = (() => {
            .slice(0, 4)
            .map(
              ({ o, i }) =>
-               `<button class="line25" onclick="choose(${i})"><b>${H(o.name)}</b><small>${H(subjectOf(o))} · 已学 ${studyCount26(o)} / ${o.items.length} 题</small><progress aria-label="试卷学习覆盖" value="${studyCount26(o)}" max="${o.items.length || 1}"></progress></button>`,
+               `<button class="line25" onclick="choose(${i})"><b>${o.built?"示例卷 · ":""}${H(o.name)}</b><small>${H(subjectOf(o))} · 已学 ${studyCount26(o)} / ${o.items.length} 题</small><progress aria-label="试卷学习覆盖" value="${studyCount26(o)}" max="${o.items.length || 1}"></progress></button>`,
            )
            .join('') || nav('papers', '导入第一份试卷')
        }</section>
@@ -10190,7 +10428,7 @@ const portal25 = (() => {
     top.insertAdjacentHTML('afterbegin', '<b id="settingsTitle26">系统设置</b>')
     top.insertAdjacentHTML(
       'beforeend',
-      '<div id="recent25"></div><button id="tabs25" aria-label="最近打开的页面"></button>',
+      '<button id="tabs25" aria-label="最近打开的页面"></button>',
     )
     $('tabs25').onclick = () => menu(false)
     identity()
@@ -10202,7 +10440,7 @@ const portal25 = (() => {
       ? `<h2 id="account26"></h2>
       <div id="role25" role="group" aria-label="学习模式"><button id="parent25">家长辅导</button><button id="study25">自助学习</button></div>
       <p id="roleNote26"></p><button id="studentFile27" type="button">学生档案</button>${student24.active()||guard29.visitor?'':'<button id="familySwitch57" type="button">家庭档案与切换</button>'}${nav('records', '学习记录')}${nav('settings', '系统设置')}<button type="button" data-project="invite">推荐给朋友</button><button type="button" data-project="about">关于我们</button>`
-      : `<h2>最近打开 · ${tabs.length} / 10</h2>${tabs.map((k) => nav(k, paths13.get(k).entry[1])).join('')}<button id="clear25">收起其他标签</button>`
+      : `<h2>最近打开</h2>${tabs.slice().reverse().map(k=>`<div class="recent64">${nav(k,paths13.get(k).entry[1])}${k==='dashboard'?'':`<button type="button" aria-label="从最近打开移除${paths13.get(k).entry[1]}" data-close25="${k}">×</button>`}</div>`).join('')}<button id="clear25">清空最近记录</button>`
     document.body.append(d)
     if (account) {
       identity()
@@ -10227,6 +10465,13 @@ const portal25 = (() => {
         student24.open()
       }
     }
+    d.querySelectorAll('[data-close25]').forEach(btn=>btn.onclick=ev=>{
+      ev.stopPropagation()
+      tabs=tabs.filter(k=>k!==btn.dataset.close25)
+      const row=btn.closest('.recent64'),next=row.nextElementSibling||row.previousElementSibling
+      row.remove()
+      next?.querySelector('button')?.focus()
+    })
     if ($('clear25'))
       $('clear25').onclick = () => {
         tabs = ['dashboard']
@@ -10242,37 +10487,20 @@ const portal25 = (() => {
     d.showModal()
   }
   function recent(key) {
-    if (!$('recent25')) return
+    if (!$('tabs25')) return
     settings25.navigation(key)
     if (group13 !== paths13.get('settings').g && !tabs.includes(key)) {
       if (tabs.length === 10) tabs.splice(1, 1)
       tabs.push(key)
     }
-    $('recent25').innerHTML = tabs
-      .filter((k) => k !== key && paths13.get(k).g !== group13)
-      .reverse()
-      .slice(0, 3)
-      .map(
-        (k) =>
-          `<span>${nav(k, paths13.get(k).entry[1])}${k === 'dashboard' ? '' : `<button data-close25="${k}" aria-label="关闭${paths13.get(k).entry[1]}标签">×</button>`}</span>`,
-      )
-      .join('')
-    $('recent25')
-      .querySelectorAll('[data-close25]')
-      .forEach(
-        (b) =>
-          (b.onclick = () => {
-            tabs = tabs.filter((k) => k !== b.dataset.close25)
-            recent(key)
-          }),
-      )
-    $('tabs25').textContent = tabs.length + ' / 10 ⌄'
+    $('tabs25').innerHTML='最近<span>打开</span>'
     const count = $('sub11').querySelector('[data-page=todo]')
     if (count) {
       const n = todo25.items().length
       count.dataset.n = n || ''
       count.title = n + ' 项学习待办'
     }
+    compact64()
   }
   function suggest(input, m, links) {
     const out = $('navResults13'),
@@ -10299,7 +10527,7 @@ const portal25 = (() => {
     const list = m
       ? [
           ...familyPages57.suggest(m),
-          ...coach29.library34.suggest(m),
+          ...suggest64(m),...coach29.library34.suggest(m),
           ...skills.map((x) => [
             x.key,
             x.name,
@@ -10321,7 +10549,7 @@ const portal25 = (() => {
       ? `<section><b>${m ? '相关考点、课程与工具' : '快捷动作'}</b>${list.map(([k, t, desc], i) => action(k, t, desc, i)).join('')}</section>`
       : ''
     out.innerHTML =
-      (m ? links + extra : extra + links) || '<p>没有找到。试试「讲题」「打卡」「出版社」或「没听懂」。</p>'
+      (m&&!shortcuts65(m).length?links+extra:extra+links) || '<p>没有找到。试试「讲题」「打卡」「出版社」或「没听懂」。</p>'
     out.querySelectorAll('.cmd25').forEach(
       (b) =>
         (b.onclick = () => {
@@ -10469,7 +10697,7 @@ const todo25 = (() => {
     ui11(
       'todoPage25',
       `<section class="page25"><div class="title25"><h1>学习待办</h1><div class="row">
-     ${portal25.nav('board', '任务看板')}<button class="green" onclick="tasks23.details()">＋ 新建任务</button></div></div>
+     <button class="green" onclick="tasks23.details()">＋ 新建任务</button></div></div>
      <div class="title25"><p>${visible.length} 项待办 · ${n} 项紧急</p><button id="hidden25" aria-pressed="${hidden}">${hidden ? '返回待办' : '已忽略 · ' + items(true).length}</button></div>
      ${!rows.length ? '<p class="muted25">' + (hidden ? '还没有忽略的提醒。' : '手头的待办都处理好了，休息一下吧。') + '</p>' : ''}
      ${Array.from(new Set(rows.map((x) => x.group)))
@@ -10657,7 +10885,7 @@ const settings25 = (() => {
     account.lastElementChild.append(backup)
     account.insertAdjacentHTML(
       'beforeend',
-      '<section class="paper11"><h2>程序与数据</h2><div class="row"><a href="/simple" target="_blank" rel="noopener">旧版积分与心愿</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">检查更新</a><button id="quitApp">退出程序</button></div><small>应用内备份含试卷、文字材料和进度。媒体副本请另行复制“我的资料”文件夹。</small></section>',
+      '<section class="paper11"><h2>程序与数据</h2><div class="row">' + (workBuddyEdition ? '<a href="#wishes">成长记录与心愿</a>' : '<a href="/simple" target="_blank" rel="noopener">旧版积分与心愿</a>') + '<a target="_blank" rel="noopener noreferrer" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">检查更新</a><button id="quitApp">退出程序</button></div><small>应用内备份含试卷、文字材料和进度。媒体副本请另行复制“我的资料”文件夹。</small></section>',
     )
     const hosted = document.documentElement.dataset.container
     if (hosted) $('quitApp').textContent = '退出家庭登录'
@@ -10797,6 +11025,7 @@ const guard29 = (() => {
     const detail=rows.filter(row=>!row[1]).map(([name,,msg])=>'<p>'+H(name)+'　'+H(msg)+'</p>').join('')
     node.innerHTML='<details class="health35"><summary><b>今日状态</b>'+items+'<span class="expand35">详情</span></summary>'+
       (detail||'<p>各项服务已就绪。</p>')+'<button class="flat" type="button">环境自检</button></details>'
+    if(node.dataset.keepOpen)node.querySelector('details').open=true
     node.querySelector('button').onclick=()=>openPath13('checkSettings')
   }
   function modal(id, html) {
@@ -10817,8 +11046,8 @@ const guard29 = (() => {
     if ($('consent29')) return
     const d = modal(
       'consent29',
-      `<h2>学习记录怎么保存</h2>
-   <p>本次学习可以不留档。选择临时学习，分步作答和记忆卡只在当前页面使用，刷新即清除，不写入星星、错题本或日历。</p>
+      `<h2>这次作答怎么保存</h2><p>已有的孩子档案、试卷和成绩会保留。这里选择的是今日学习、记忆卡和数学小测等练习记录的保存方式。</p>
+   <p>选「仅本次学习」，本次作答只在当前页面使用，刷新即清除，不写入成长记录、错题本或日历。</p>
    <p>监护人同意后，${document.documentElement.dataset.container ? '家庭服务器' : '本机'}保存学习者代号、题目、回答、提示级别、核对结果、复习安排和体验选项，以及视频进度、收藏、笔记和动画浏览记录，供家长和学生复查。课程库备份也包含这些记录。</p>
    <p>请勿填写姓名、学校、住址、具体成绩或排名。只记录体验类型和希望家长注意的事项。原有档案、讲题与其他功能仍按原方式保存。</p>
    <div class="row"><button data-temp>仅本次学习</button>${student24.active() ? '' : `<button data-save class="green">我是监护人，同意本机留档</button>${saved() ? '<button data-off>撤回以后留档</button>' : ''}`}<button data-close>取消</button></div>`,
@@ -10986,17 +11215,30 @@ function reasonText29(el, j) {
     save()
   }
 }
+function collectForReview(state) {
+  const prior = state.review
+  if (prior && (state.removed || ['corrected', 'removed'].includes(prior.status))) {
+    // Show the new round before the asynchronous save. The server owns the revision.
+    state.review = { ...prior, status: 'pending', streak: 0, retold: false, level: 0, due: null }
+    state.due = 0
+  }
+  state.removed = false
+  state.wrong = true
+}
 function computeMastery(book, num) {
   const st = remember[book]?.[num] || {}
   const recent = events.filter((e) => e[0] === book && e[1] === num && e[2] !== 'done').slice(0, WINDOW29)
   let ok = 0,
     told = false
   for (const [, , kind] of recent) {
-    if (['retry', 'hint', 'mistake'].includes(kind)) break
+    if (interruptsStreak(kind)) break
     if (kind === 'retell') told = true
     if (kind === 'ok') ok++
   }
   const proof=st.review
+  if (!st.wrong && (st.removed || proof?.status === 'removed')) {
+    return {ok:0,told:false,legacy:false,pass:false,status:'手动移出（未达标）'}
+  }
   if(proof&&['corrected','pending'].includes(proof.status)){
     ok=proof.streak||0;told=!!proof.retold
     const pass=proof.status==='corrected'&&ok>=MIN_INDEPENDENT29&&told
@@ -11021,8 +11263,7 @@ function event29(o, x, kind, level = 0) {
     a.requires29 = true
     if (['hint', 'retry', 'mistake'].includes(kind)) {
       a.collected = a.collected || row[3]
-      a.removed = false
-      a.wrong = true
+      collectForReview(a)
     }
     if (
       (a.collected ||
@@ -14301,10 +14542,8 @@ const coach29 = (() => {
     tab = page
     ui11(
       page + 'Page29',
-      `<div id="coach29"><div class="tools11"><h1>${pages[page]}</h1><nav>${Object.entries(pages)
-        .map(([k, t]) => btn('route', t, k, k === page))
-        .join('')}</nav></div>
-   <div class="row"><small>${guard29.saved() ? '本机留档 · 学习者 L01' : guard29.visitor ? '仅本次学习 · 刷新即清除' : '尚未选择留档方式'}</small>${btn('privacy', '记录与隐私')}</div><div id="note29" role="status">${esc(lastNotice)}</div>${content}</div>`,
+      `<div id="coach29"><div class="tools11"><h1>${pages[page]}</h1></div>
+   <div class="row"><small>${guard29.saved() ? '本次作答 · 本机留档' : guard29.visitor ? '仅本次学习 · 刷新即清除' : '本次作答 · 待选择保存方式'}</small>${btn('privacy', '记录与隐私')}</div><div id="note29" role="status">${esc(lastNotice)}</div>${content}</div>`,
     )
     lastNotice = ''
     const el = $('coach29')
@@ -15062,9 +15301,9 @@ const coach29 = (() => {
     const subjectList = [...new Set(graded.map((x) => x.subject))]
     const recent = log23.rows().filter((x) => x.date >= from && x.date <= day() && (!topic || x.subject === topic))
     const activity = `<h2>原答与依据 · ${rows.length} 条</h2>${rows.map(evidence).join('') || '<p>这个时段没有分步作答。试试「今日学习」，或选择其他日期范围。</p>'}`
-    return `<div class="row">${detail ? btn('allReport', '返回全部报告') : subjectSelect(topic) + [1, 7, 28, 30].map((n) => btn('period', n === 1 ? '今日' : '近 ' + n + ' 天', n, n === timeFilter)).join('')}
-     ${detail ? '' : btn('week31', '自然周复盘', 0) + btn('subject33', '分科回顾')}${btn('export', '下载报告')}${btn('route', '周月复盘', 'review')}${btn('route', '成长记录与心愿', 'wishes')}</div>
-   <div id="reportBody29">${design35.report(graded, independent)}<section class="prime29"><small>${detail ? '本课' : from + ' 至 ' + day()} · ${parent() ? '家长版' : '学生版'}</small>
+    return `<div class="row report64">${detail ? btn('allReport', '返回全部报告') : subjectSelect(topic) + [1, 7, 28, 30].map((n) => btn('period', n === 1 ? '今日' : '近 ' + n + ' 天', n, n === timeFilter)).join('')}
+     ${more64('报告工具',(detail?'':btn('week31','自然周复盘',0)+btn('subject33','分科回顾'))+btn('export','下载报告'))}</div>
+   <div id="reportBody29">${!detail&&(!topic||topic==='数学')?window.familyMath7?.panel(from,day())||'':''}${design35.report(graded, independent)}<section class="prime29"><small>${detail ? '本课' : from + ' 至 ' + day()} · ${parent() ? '家长版' : '学生版'}</small>
    <h2>${parent() ? '本次辅导重点' : '我这次做到了什么'}</h2>
    <p>共练 ${unique.size} 项，检测和复测中独立完成 ${tests.filter(independent).length} / ${tests.length} 次。复述单列 ${graded.filter((x) => x.type === 'tell').length} 次。</p>
    ${gain.length ? `<p>${esc(feedback(d.index.get(gain[0].id) || { title: gain[0].title }, gain[0]))}</p>${btn('poster', '分享进步海报', posterKey37(gain[0]))}` : '<p>可以先从一次不看提示的复述开始。</p>'}

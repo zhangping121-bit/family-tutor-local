@@ -379,24 +379,25 @@ function subjectCards57(subjectIndex = subjects.indexOf(activeSubject)) {
 }
 
 function subjectsPage() {
-  const stats = []
-  const grid = subjects.map((s,i)=>{
-    const books=all.filter(o=>subjectOf(o)===s&&fits(o))
-    const cards=books.flatMap(o=>o.items)
-    const topicNames=new Set(cards.flatMap(x => x.ts.map(t => topics[t]?.[0] || '待核对')))
-    const videos=new Set(Object.entries(clips).filter(([id,c])=>c.subject===s).map(([id,c])=>c.id||id))
-    const counts=[topicNames.size,cards.length,videos.size]
-    stats.push([s,...counts,books.length])
-    const buttons=['知识点','知识卡','视频'].map((label,n)=>{
-      const cmd=n===2?"videos11('"+s+"')":n===1?"subjectCards57("+i+")":"activeSubject='"+s+"';indexKnowledge()"
-      return '<button type="button" onclick="'+cmd+'"><strong>'+counts[n]+'</strong>'+label+'</button>'
-    }).join('')
-    return '<div class="paper11"><section><b>'+B(s+' ›','subjectPage14('+i+')','subjectName14')+'</b>'+
-      B('试卷 '+books.length,"deskSubject14('"+s+"')")+'</section><div class="nums11">'+buttons+'</div></div>'
-  }).join('')
-  ui11('subjectsPage','<div class="tools11"><h1>'+H(profileGrade45())+'学科</h1><button onclick="openPacks50()">学习资源中心</button>'+B('＋ 导入试卷',"openPath13('papers')",'main11')+
-    '</div><p class="mut11">点击数字查看内容。同一视频跨版本只计一次。试卷可按学期和考试类型筛选。</p>'+
-    facetBox()+'<div class="count11">'+grid+'</div>'+design35.resources(stats))
+  const stats35 = []
+  ui11(
+    'subjectsPage',
+    `<div class="tools11 subjectTools65"><h1>${H(profileGrade45())}学科</h1>${B('导入试卷', "openPath13('papers')", 'green')}</div>
+ ${facetBox()}<div class=grid role="group" aria-label="各科资源，同一视频跨版本只计一次">${subjects
+   .map((s, i) => {
+     const books = all.filter((o) => subjectOf(o) === s && fits(o)),
+       items = books.flatMap((o) => o.items)
+     const counts = [
+       new Set(items.flatMap(x => x.ts.map(t => topics[t]?.[0] || '待核对'))).size,
+       items.length,
+       new Set(Object.entries(clips).filter(([, c]) => c.subject === s).map(([id, c]) => c.id || id)).size,
+     ]
+     stats35.push([s, ...counts, books.length])
+     return `<article><div class=row><h2>${B(s + ' ›', 'subjectPage14(' + i + ')', 'flat')}</h2>${B('试卷 ' + books.length, "deskSubject14('" + s + "')", 'push')}</div>
+   <div class=row>${['知识点', '知识卡', '视频'].map((n, j) => B('<strong>' + counts[j] + '</strong><br>' + n, j === 2 ? "videos11('" + s + "')" : j === 1 ? "subjectCards57(" + i + ")" : "activeSubject='" + s + "';indexKnowledge()", 'flex')).join('')}</div></article>`
+   })
+   .join('')}</div>${design35.resources(stats35)}`,
+  )
 }
 function subjectPage14(i) {
   const s = (activeSubject = subjects[i])
@@ -902,7 +903,7 @@ function progress11() {
   ui11(
     'statusPage13',
     `<h1>功能与资料清单</h1><p>共 ${areas13.length} 个栏目、${allApps.length} 项学科工具。本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
- <p>学习驾驶舱可查看今日计划、错题订正和学习覆盖。成绩管理支持按年级与学科设目标、导入表格和查看进步。数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。在应用中心打开 WorkBuddy，按需授权本机技能和 MCP。</p>
+ <p>学习驾驶舱可查看今日计划、错题订正和学习覆盖。成绩管理支持按年级与学科设目标、导入表格和查看进步。数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。${workBuddyEdition ? '在应用中心打开 WorkBuddy，按需授权本机技能和 MCP。' : '自动备份状态见「账号与显示」。'}</p>
  ${areas13.map(([title, , , children]) => `<h2>${title}</h2><div class=row>${children.map(([k, t]) => B(t, "openPath13('" + k + "')")).join('')}</div>`).join('')}
  <h2>学科工具 · ${allApps.length} 项</h2>${allApps.map(([k, title, desc]) => `<div class=row>${B(title, "openPath13('" + k + "')")}<span>${desc}</span><small>${records(k).length} 份自备文本</small></div>`).join('')}`,
   )

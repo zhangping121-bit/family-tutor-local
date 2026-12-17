@@ -13,13 +13,33 @@ article>div,details div{white-space:pre-wrap;overflow-wrap:anywhere}summary{colo
 progress{width:100%;accent-color:#19856d;height:10px}#preview{max-width:100%;max-height:50vh;display:block;margin:16px auto}
 .alt,label+label{background:#ecf1ff;color:#2051bb}#status{color:#176950}#status.bad{color:#a33518}#learn b{color:#597195;font-size:13px}
 [hidden]{display:none!important}
+article{box-shadow:0 2px 6px #172f5205}
+article .q61{font-size:17px;font-weight:600;margin:8px 0 14px}
+article>b{font-size:13px;color:#516889;display:block}
+article details{border-top:1px solid #e8edf5}
+article .why61{font-size:15px;color:#4b6281}
+article .trap61{background:#fff6e8;color:#8d5209;border-radius:8px;padding:10px}
+article[data-state=done]{border-color:#badfd6}
+article[data-state=review]{border-color:#f1d4a4}
+article .row{justify-content:flex-start}
+article .row button{font-size:15px;flex:1 1 100px}
+article .row button[aria-pressed=true]{color:#0b7159;background:#e4f6ef}
+article .row [data-review][aria-pressed=true]{color:#985802;background:#fff0d6}
+button:focus-visible,summary:focus-visible{outline:3px solid #709fff}
+#page61{font-size:14px;color:#526582}
+#only61{font-size:14px;background:#f1f5fc;color:#214cad;border:1px solid #ccdafa;min-height:38px}
+#only61[aria-pressed=true]{color:white;background:#225de4}
+#bar{margin:10px 0}
+#learn #sync{font-size:14px;background:none;color:#225de4;padding:2px}
+#learn #count{font-size:16px}
+#status{overflow-wrap:anywhere}
 </style>
 <main><header><span><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><circle cx="14" cy="5" r="3.4" fill="#f79b2a"/><path fill="#225de4" d="M1 8Q7 8 12.5 12V28Q7 24 1 24Z"/><path fill="#749afa" d="M27 8Q21 8 15.5 12V28Q21 24 27 24Z"/></svg>家有同桌</span><small>手机联动</small></header>
 <h1 id="title">正在连接电脑…</h1>
 <nav hidden id="nav"><button id="studyTab">做练习</button><button id="imageTab">拍照传回</button></nav>
 <p id="status" role="status"></p>
 <div id="learn" hidden><div class="row"><strong id="count"></strong><button class="alt" id="sync">刷新进度</button></div><progress id="bar"></progress>
-<div id="lessons"></div><div class="row"><button id="prev" class="alt">上一页</button><button id="next">下一页</button></div></div>
+<div class="row"><button id="only61" aria-pressed="false">只练待复习</button><small id="page61"></small></div><div id="lessons"></div><div class="row"><button id="prev" class="alt">上一页</button><button id="next">下一页</button></div></div>
 <section id="camera" hidden><strong>把题目传到电脑</strong><p>尽量拍全题干和配图，避开姓名与个人信息。选好照片后再确认发送。</p>
 <div class="row"><label>拍照<input hidden id="capture" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden id="album" type="file" accept="image/*"></label></div>
 <img hidden id="preview" alt="待发送照片"><button id="upload" hidden>确认传到电脑</button>
@@ -27,7 +47,9 @@ progress{width:100%;accent-color:#19856d;height:10px}#preview{max-width:100%;max
 <button hidden id="retry">重新连接</button><p>请保持电脑开机并连接同一个 Wi-Fi。连接结束后，未接收的照片会自动清除。</p></main>
 <script>
 const el=id=>document.getElementById(id),last=location.hash.slice(1)
-let ticket=last,token=sessionStorage.getItem('fd53'),page=0,total=0,queued=[],image
+let ticket=last,token=(()=>{try{return sessionStorage.getItem('fd53')}catch{return ''}})(),page=0,total=0,queued=[],image
+let reviewing=false,lastState={done:[],review:[]},loadId=0,loading=false
+const persist61=()=>{try{sessionStorage.setItem('queue53',JSON.stringify(queued))}catch{say('浏览器暂存不可用，请保持本页打开。',true)}}
 history.replaceState(null,'','/')
 function say(text,bad=false){el('status').textContent=text;el('status').className=bad?'bad':''}
 async function ask(path,body){
@@ -40,54 +62,123 @@ function tab(learn){
  el('learn').hidden=!learn;el('camera').hidden=learn
  el('studyTab').className=learn?'on':'';el('imageTab').className=!learn?'on':''
 }
-function progress(done){
- el('bar').max=total||1;el('bar').value=done.length
- el('count').textContent='已学完 '+done.length+' / '+total
+function progress(state){
+ lastState=state
+ const done=new Set(state.done),review=new Set(state.review||[])
+ el('bar').max=total||1;el('bar').value=done.size
+ el('count').textContent='已学完 '+done.size+' / '+total
+ el('only61').textContent=reviewing?'返回全部':'只练待复习 · '+review.size
+ el('only61').setAttribute('aria-pressed',reviewing)
+ el('only61').hidden=!reviewing&&!review.size
  document.querySelectorAll('[data-index]').forEach(b=>{
-  const i=+b.dataset.index,ok=done.includes(i),pending=queued.includes(i)
-  b.disabled=ok||pending;b.textContent=ok?'已学完 ✓':pending?'等待同步':'我学会了'
+   const i=+b.dataset.index,c=b.nextElementSibling
+   const pending=queued.some(entry=>entry.i===i)
+   const ok=done.has(i),retry=review.has(i)
+   const legacy=!Array.isArray(state.review)
+   b.disabled=pending||legacy&&ok
+   c.disabled=pending;c.hidden=legacy
+   b.closest('article').dataset.state=ok?'done':retry?'review':''
+   b.setAttribute('aria-pressed',ok);c.setAttribute('aria-pressed',retry)
+   b.textContent=pending?'等待同步':ok?'已学完 ✓':'我学会了'
+   c.textContent=retry?'待复习 ✓':'再练一次'
  })
 }
-let sending=false
+let sending=false,revision61=0
+function mark(i,result){
+ if(queued.some(row=>row.i===i))return
+ queued.push({i,result});persist61();progress(lastState);send()
+}
+function end61(){
+ token='';ticket='';queued=[]
+ try{sessionStorage.removeItem('fd53');sessionStorage.removeItem('queue53')}catch{}
+ el('lessons').replaceChildren();el('nav').hidden=el('learn').hidden=el('retry').hidden=true
+ el('title').textContent='请重新扫码'
+}
 async function send(){
- if(sending)return
+ if(sending||!token||!queued.length)return
  sending=true
  try{
   while(queued.length){
-   const x=await ask('done?i='+queued[0]);queued.shift()
-   sessionStorage.setItem('queue53',JSON.stringify(queued));progress(x.done)
-   say(x.done.length===total?'全部学完了！进度已回到电脑。':'已同步到电脑，继续加油。')
+   const item=queued[0]
+   if(!Array.isArray(lastState.review)&&item.result!=='done'){
+     say('电脑上的家教服务需要重启后才能同步复习标记。',true)
+     return
+   }
+   const x=await ask('done?i='+item.i+'&result='+item.result)
+   revision61++
+   queued.shift();persist61();progress(x)
+   say(item.result==='review'?'已加入待复习，电脑上也能接着练。':item.result==='clear'?'已取消标记。':x.done.length===total?'全部学完了！进度已回到电脑。':'已同步到电脑，继续加油。')
   }
- }catch(e){say(e.code?e.message:'连接中断，进度留在本页，恢复后自动重试。',true)}
- finally{sending=false}
+  el('retry').hidden=true
+  if(reviewing&&!loading)await load(false,0,true)
+ }catch(e){
+  if(e.code===403||e.code===409){end61();say(e.message,true);return}
+  say(e.code?e.message:'连接中断，进度留在本页，恢复后自动重试。',true)
+  el('retry').hidden=false
+ }finally{sending=false}
 }
 function make(parent,tag,text){const x=document.createElement(tag);x.textContent=text;parent.append(x);return x}
-async function load(first=false){
+async function load(first=false,target=page,quiet=false){
+ if(loading)return
+ loading=true
+ const id=++loadId
+ for(const k of ['prev','next','only61','sync','retry'])el(k).disabled=true
  try{
   if(ticket){
    const x=await ask('join');ticket='';token=x.token
-   sessionStorage.setItem('fd53',token);sessionStorage.removeItem('queue53')
+    queued=[];try{sessionStorage.removeItem('queue53');sessionStorage.setItem('fd53',token)}catch{}
   }
   if(!token)throw Error('请使用电脑上的二维码打开此页。')
-  const x=await ask('study?page='+page)
-  total=x.total;el('title').textContent=x.title;el('nav').hidden=!total;el('retry').hidden=true
-  if(first){tab(total>0);queued=JSON.parse(sessionStorage.getItem('queue53')||'[]')}
-  say('已连接电脑 · '+(total?'学完一题，点一下「我学会了」。':'请在电脑上确认收到的照片。'))
-  el('lessons').replaceChildren()
+  if(first){
+    try{
+      const raw=JSON.parse(sessionStorage.getItem('queue53')||'[]')
+      queued=raw.map(v=>typeof v==='number'?{i:v,result:'done'}:v)
+        .filter(v=>Number.isInteger(v?.i)&&['done','review','clear'].includes(v.result))
+    }catch{queued=[]}
+  }
+  const rev=revision61
+  const x=await ask('study?page='+target+(reviewing?'&review=true':''))
+  if(id!==loadId)return
+  page=target;total=x.total;el('title').textContent=x.title;el('nav').hidden=!total;el('retry').hidden=true
+  if(first)tab(total>0)
+  if(!quiet)say('已连接电脑 · '+(total?'先自己试一试，再看提示和解答。':'请在电脑上确认收到的照片。'))
+  const box=el('lessons')
+  box.replaceChildren()
   x.lessons.forEach((l,j)=>{
-   const i=page*10+j,a=make(el('lessons'),'article','')
-   make(a,'b','第 '+(i+1)+' 题');make(a,'div',l.question)
+   const i=x.indices?.[j]??page*10+j,a=make(box,'article','')
+   make(a,'b','第 '+(i+1)+' 题'+(l.phase?'　·　'+l.phase:''))
+   make(a,'div',l.question).className='q61'
    if(l.hint){const h=make(a,'details','');make(h,'summary','看提示');make(h,'div',l.hint)}
    const d=make(a,'details','');make(d,'summary','查看解答');make(d,'div',l.answer)
-   if(l.explanation)make(d,'div',l.explanation)
-   if(l.trap)make(d,'div','典型错法 · '+l.trap)
-   const b=make(a,'button','我学会了');b.dataset.index=i
-   b.onclick=()=>{b.disabled=true;queued.push(i);sessionStorage.setItem('queue53',JSON.stringify(queued));b.textContent='同步中…';send()}
+   if(l.explanation)make(d,'div',l.explanation).className='why61'
+   if(l.trap)make(d,'div','典型错法 · '+l.trap).className='trap61'
+   const row=make(a,'div','');row.className='row'
+   const b=make(row,'button','我学会了'),c=make(row,'button','再练一次')
+   b.dataset.index=i;c.dataset.review=i;c.className='alt'
+   b.onclick=()=>mark(i,b.getAttribute('aria-pressed')==='true'?'clear':'done')
+   c.onclick=()=>mark(i,c.getAttribute('aria-pressed')==='true'?'clear':'review')
   })
-  progress(x.done);el('prev').hidden=!page;el('next').hidden=(page+1)*10>=total;send()
- }catch(e){say(e.code||!token?e.message:'暂时连不上电脑，请检查 Wi-Fi。',true);el('retry').hidden=false;if(first)el('title').textContent='连接未完成'}
+  const size=reviewing?(x.review||[]).length:total
+  if(reviewing&&!x.lessons.length)make(box,'p',size?'本页已练完，请返回上一页。':'待复习的题已经练完了。')
+  el('page61').textContent=size?'第 '+(page+1)+' / '+Math.ceil(size/10)+' 页':''
+  progress(rev===revision61?x:lastState)
+  el('prev').hidden=!page;el('next').hidden=(page+1)*10>=size
+  if(!quiet&&target>=0&&!first)scrollTo(0,0)
+  send()
+ }catch(e){
+   reviewing=el('only61').getAttribute('aria-pressed')==='true'
+   say(e.code||!token?e.message:'暂时连不上电脑，请检查 Wi-Fi。',true)
+   el('retry').hidden=false
+   if(first)el('title').textContent='连接未完成'
+   if(e.code===403||e.code===409)end61()
+ }finally{
+   loading=false
+   for(const k of ['prev','next','only61','sync','retry'])el(k).disabled=false
+ }
 }
-el('prev').onclick=()=>{page--;load();scrollTo(0,0)};el('next').onclick=()=>{page++;load();scrollTo(0,0)}
+el('prev').onclick=()=>load(false,Math.max(0,page-1))
+el('next').onclick=()=>load(false,page+1)
+el('only61').onclick=()=>{if(!loading){reviewing=!reviewing;load(false,0)}}
 el('sync').onclick=()=>load();el('retry').onclick=()=>load(true)
 el('studyTab').onclick=()=>{tab(true);load()};el('imageTab').onclick=()=>tab(false)
 el('capture').onchange=el('album').onchange=async event=>{

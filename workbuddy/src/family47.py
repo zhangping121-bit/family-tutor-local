@@ -17,6 +17,39 @@ def read(c,key):
  row=c.execute('select val from saved where id=?',(key,)).fetchone()
  return json.loads(row[0]) if row else {}
 def put(c,key,v):c.execute('insert or replace into saved values(?,?)',(key,js(v)))
+def merge_progress(merged, changes, today):
+ """Apply a progress patch. Only the study workflow owns evidence and receipts."""
+ for key,value in changes.items():
+  if key.startswith('receipt38:'):
+   continue
+  old=merged.get(key)
+  if key.isdigit() and isinstance(old,dict) and old.get('review') and not isinstance(value,dict):
+   raise HTTPException(422,'题目进度格式不正确，请刷新后重试。')
+  if not key.isdigit() or not isinstance(value,dict):
+   merged[key]=value
+   continue
+
+  old=old if isinstance(old,dict) else {}
+  patch={name:item for name,item in value.items() if name not in ('review','wbMark','wbOverride')}
+  review=old.get('review') or {}
+  if review:
+   if patch.get('retest38') and not patch.get('answerShown38') and not patch.get('openHint29'):
+    review['level']=0
+   elif old.get('answerShown38') and review.get('level'):
+    patch.update(answerShown38=True,openHint29=review['level'])
+   if not patch.get('removed') and 'test' in patch and patch['test']!=old.get('test'):
+    for name in ('test','wrong','collected','removed','requires29','support29','due'):
+     patch.pop(name,None)
+   # A new mistake invalidates prior mastery once, even if the request is retried.
+   if patch.get('wrong') is True:
+    patch['removed']=False
+    if review.get('status') in ('removed','corrected'):
+     review.update(status='pending',streak=0,retold=False,level=0,rev=review.get('rev',0)+1,due=today)
+     patch.setdefault('due',0)
+   elif patch.get('removed') is True and patch.get('wrong') is False and review.get('status')=='pending':
+    review.update(status='removed',due=None,level=0,rev=review.get('rev',0)+1)
+  merged[key]={**old,**patch}
+
 def registry(c):return read(c,REG) or DEFAULT.copy()
 def prefix(k):return '' if k=='main' else '@'+k+':'
 def scope(c,k):

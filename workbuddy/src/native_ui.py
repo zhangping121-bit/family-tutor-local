@@ -159,6 +159,11 @@ def page(core):
     if ROOT:html=asset('assets40/shell.html').decode('utf-8-sig')
     else:html=(core.ROOT/'workbench.html').read_text('utf8')
     if '/learning-packs.js' not in html:html=html.replace('</body>','<script src="/learning-packs.js"></script></body>')
+    # A linked library can supply an older verified shell. Load the packaged
+    # map there too, without touching the library's files or asset hashes.
+    for script in ('math7-core.js','math7.js'):
+        if f'/{script}' not in html:
+            html=html.replace('</body>',f'<script src="/{script}"></script></body>')
     mode='原版共用' if SHARED else '独立副本' if ROOT else '本机版'
     if ROOT:html=html.replace('http://127.0.0.1:17923/',core.ORIGIN+'/')
     html=html.replace('<body>','<link rel="stylesheet" href="/buddy-nav.css"><body>',1)

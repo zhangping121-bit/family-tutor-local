@@ -1,5 +1,7 @@
 # 家有同桌 · FamilyDesk · WorkBuddy 专家版
 
+**主分支进展**　新版工作台已同步通用版的[七个栏目](../docs/navigation.md)、导题草稿和[数学知识地图](../docs/math7.md)。从错题查完薄弱点，可以回原题复测。家长可在「应用中心 → WorkBuddy」找到专家工具。下方下载链接对应已发布的版本。
+
 **WorkBuddy 专家版 1.3.8**　对应家有同桌 v2.7.0。
 
 [完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutorWB-Expert-1.3.8.zip) · [回到项目首页](../README.md)
@@ -16,7 +18,13 @@
 
 [![专家版拍题批改示例，已选择七年级并手工核对一道升温题](../docs/screenshots/51-wb.png)](../docs/screenshots/51-wb.png)
 
-## 1.3.8 更新
+## 1.3.9 更新
+
+- 统一栏目和返回入口。到「学科资料」管理学习资源，到「成绩与成长」看学情，到「应用中心」找启发辅导和 WorkBuddy。
+- 导入试题时按孩子暂存本标签页的文字。数学错题可先查基础，再回到原题复测，知识地图小测单独统计。
+- 更新本机连接程序与 12 项技能的调用路径。升级前先保存学习进度，退出旧工作台与 WorkBuddy。升级后重新打开两个程序，在新会话中核对授权。
+
+## 1.3.8 历史更新
 
 修复切换孩子后离线答题丢失、成绩冲突提示被遮挡、改年级后导题范围错误和口述笔记未保存。
 
@@ -78,4 +86,4 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py verify.py src/dist/FamilyTutor --artifacts qa
 ```
 
-`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.8.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。
+`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.9.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。

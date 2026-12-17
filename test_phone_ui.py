@@ -29,6 +29,7 @@ def run(url,ctx):
     desktop('family47',dict(action='setup',record=dict(name='测试甲',grade='七年级'),consent=True))
     pack=dict(id='demo58',grade='七年级',subject='数学',term='下学期',edition='通用',title='手机练习',
               version=1,lessons=[dict(question=f'{i}+1',answer=str(i+1)) for i in range(12)])
+    pack['lessons'][10].update(hint='从十向后数一格',explanation='十后面是十一',trap='多走一步',phase='复测',author='不能传给学生')
     r=api.post(origin+'/api/packs/install',headers={'Origin':origin,'X-Tutor':'local','X-Learner':kid},
                multipart={'file':{'name':'phone.json','mimeType':'application/json',
                                   'buffer':json.dumps(pack).encode()}})
@@ -66,9 +67,56 @@ def run(url,ctx):
     phone.set_viewport_size({'width':375,'height':720})
     phone.click('#next')
     expect(phone.locator('#lessons article')).to_have_count(2)
+    # The phone only receives the exercise, never the editorial record.
+    body=phone.evaluate("async()=>await ask('study?page=1')")
+    assert 'author' not in body['lessons'][0] and body['indices']==[10,11]
+    assert all(t in phone.locator('#lessons').text_content() for t in ['复测','从十向后数一格','十后面是十一','多走一步'])
+    phone.click('[data-review="10"]')
+    expect(phone.locator('#only61')).to_contain_text('待复习 · 1')
+    assert status()['review']==[10] and status()['done']==[0]
+    phone.click('#only61')
+    expect(phone.locator('#lessons article')).to_have_count(1)
+    expect(phone.locator('[data-index="10"]')).to_be_visible()
+    phone.click('#only61')
+    expect(phone.locator('#lessons article')).to_have_count(10)
+    phone.click('#next')
+    expect(phone.locator('#lessons article')).to_have_count(2)
     phone.click('button[data-index="11"]')
     expect(phone.locator('#count')).to_contain_text('2 / 12')
     assert status()['done']==[0,11]
+    page=ctx.new_page()
+    page.on('pageerror',lambda e:errors.append(str(e)[:120]))
+    page.goto(url+'#dashboard')
+    page.wait_for_selector('#dash25')
+    page.wait_for_timeout(400)
+    if page.locator('dialog[open]').count():page.keyboard.press('Escape')
+    page.evaluate('openPacks50()')
+    page.click('#all50')
+    page.click('#packs50 [data-read]')
+    expect(page.locator('#summary61')).to_contain_text('待复习 1')
+    expect(page.locator('#lessonList61 section')).to_have_count(8)
+    page.click('#next61')
+    expect(page.locator('#lessonList61 section')).to_have_count(4)
+    page.fill('#query61','10+1')
+    expect(page.locator('#lessonList61 section')).to_have_count(1)
+    page.fill('#query61','')
+    page.click('[data-mode61=review]')
+    expect(page.locator('#q61-10')).to_be_visible()
+    page.set_viewport_size({'width':360,'height':740})
+    assert page.locator('#packs50').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1')
+    page.click('[data-mark="10"]')
+    expect(page.locator('#summary61')).to_contain_text('待复习 0')
+    phone.click('#sync')
+    expect(phone.locator('#count')).to_contain_text('3 / 12')
+    assert status()['done']==[0,10,11]
+    page.click('#back50')
+    page.click('#graph59')
+    page.click('#math61')
+    if page.locator('#consent29').count():page.locator('#consent29 [data-save]').click()
+    page.wait_for_selector('#mathTrail7 main h1')
+    page.locator('#mathTrail7 [data-op="close"]').first.click()
+    expect(page.locator('#math61')).to_be_visible()
+    page.close()
     phone.click('#imageTab')
     test=np.full((700,450,3),255,dtype=np.uint8)
     cv2.putText(test,'5 + 6 = ?',(48,96),cv2.FONT_HERSHEY_SIMPLEX,1.4,(20,20,20),2)
@@ -84,7 +132,7 @@ def run(url,ctx):
     assert not status()['active'] and not desktop('packs/marks')
     assert photo(pid).status==404
     kid=desktop('family47',dict(action='switch',id='main'))['active']
-    assert set(desktop('packs/marks'))=={'pack50:demo58:1:0','pack50:demo58:1:11'}
+    assert set(desktop('packs/marks'))=={'pack50:demo58:1:0','pack50:demo58:1:10','pack50:demo58:1:11'}
     response=photo(pid)
     assert response.ok and response.headers['content-type']=='image/jpeg'
     decoded=cv2.imdecode(np.frombuffer(response.body(),np.uint8),cv2.IMREAD_GRAYSCALE)

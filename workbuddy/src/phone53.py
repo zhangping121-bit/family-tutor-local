@@ -107,7 +107,7 @@ def install(core,parent):
             x=sessions.get(k)
             if not x:return {'ips':choices(),'active':False}
             return dict(active=True,paired=bool(x['token']),left=int(x['until']-clock()),
-                        photos=list(x['photos']),title=x['title'],done=done(x),id=x['id'],
+                        photos=list(x['photos']),title=x['title'],id=x['id'],**snapshot61(x),
                         version=x.get('version'),url=x['address'],qr=x['qr'])
 
     @core.app.post('/api/phone53/start')
@@ -130,7 +130,8 @@ def install(core,parent):
             if len(raw)>4194304 or hashlib.sha256(raw).hexdigest()!=m['sha256']:
                 raise HTTPException(409,'请重新校验练习包。')
             x.update(id=m['id'],version=m['version'],digest=m['sha256'],title=m['title'],
-                     lessons=[{'question':i['question'],'answer':i['answer']} for i in json.loads(raw)['lessons']])
+                     lessons=[{k:i[k] for k in ('question','answer','hint','explanation','trap','phase')
+                               if isinstance(i.get(k),str)} for i in json.loads(raw)['lessons']])
         with lock:
             prune()
             if k in sessions:raise HTTPException(409,'请先关闭这个孩子的上一次连接。')
@@ -191,11 +192,16 @@ def install(core,parent):
             raise HTTPException(409,'练习包已更新，请在电脑上重新连接。')
 
     def lesson_key(x,i):return 'pack50:%s:%s:%s'%(x['id'],x['version'],i)
-    def done(x):
-        if not x['id']:return []
-        with closing(core.con()) as c:
-            bag=family.read(c,x['prefix']+PACKS)
-        return [i for i in range(len(x['lessons'])) if bag.get(lesson_key(x,i))]
+    def snapshot61(x):
+        done,review=[],[]
+        if x['id']:
+            with closing(core.con()) as c:
+                bag=family.read(c,x['prefix']+PACKS)
+            for i in range(len(x['lessons'])):
+                k=lesson_key(x,i)
+                if bag.get(k):done.append(i)
+                elif bag.get(k+':review'):review.append(i)
+        return dict(done=done,review=review)
 
     @site.post('/join')
     def join(request:Request):
@@ -205,15 +211,19 @@ def install(core,parent):
             return {'token':x['token']}
 
     @site.post('/study')
-    def study(request:Request,page:int=0):
+    def study(request:Request,page:int=0,review:bool=False):
         with lock:
             x=session(request)
             check_pack(x)
             start=max(0,page)*10
-            return dict(title=x['title'],total=len(x['lessons']),lessons=x['lessons'][start:start+10],done=done(x))
+            state=snapshot61(x)
+            ids=state['review'] if review else range(len(x['lessons']))
+            return dict(title=x['title'],total=len(x['lessons']),indices=list(ids[start:start+10]),
+                        lessons=[x['lessons'][i] for i in ids[start:start+10]],**state)
 
     @site.post('/done')
-    def finish(request:Request,i:int):
+    def finish(request:Request,i:int,result:str='done'):
+        if result not in ('done','review','clear'):raise HTTPException(400,'无效的学习状态。')
         with lock:
             x=session(request)
             check_pack(x)
@@ -223,9 +233,12 @@ def install(core,parent):
                 if x['key'] not in family.registry(c)['ids']:raise HTTPException(409,'档案已变化。')
                 key=x['prefix']+PACKS
                 bag=family.read(c,key)
-                bag[lesson_key(x,i)]=True
+                field=lesson_key(x,i)
+                bag[field]=result=='done'
+                if result=='review':bag[field+':review']=True
+                else:bag.pop(field+':review',None)
                 family.put(c,key,bag)
-            return {'done':done(x)}
+            return snapshot61(x)
 
     @site.post('/photo')
     async def upload(request:Request):

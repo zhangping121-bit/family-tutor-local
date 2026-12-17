@@ -12,6 +12,13 @@ def run(url, ctx):
         record=dict(name='学生甲',grade='七年级',subject47='数学',edition='人教版'),term='上学期',consent=True))
     assert res.ok,res.status
     errors=[]
+    def open_studio(tab):
+        tab.evaluate('ledger()')
+        menu = tab.locator('details').filter(has_text="练习包编审")
+        menu.locator('summary').click()
+        menu.get_by_role("button", name="练习包编审", exact=True).click()
+        tab.wait_for_selector('#s59save')
+
     def enter():
         page=ctx.new_page()
         page.on('pageerror',lambda e:errors.append(str(e)[:160]))
@@ -22,9 +29,7 @@ def run(url, ctx):
         if page.locator('dialog[open]').count():page.keyboard.press('Escape')
         page.evaluate('showUpdates()')
         assert '练习包编审' in page.locator('body').inner_text()
-        page.evaluate('ledger()')
-        page.get_by_role("button",name="练习包编审",exact=True).first.click()
-        page.wait_for_selector('#s59save')
+        open_studio(page)
         return page
 
     p=enter()
@@ -38,7 +43,7 @@ def run(url, ctx):
         p.locator('#studio59 [data-tab="'+str(j)+'"]').click()
     def approve():
         for k in ('rights','exportable','review'):p.locator('#studio59 [data-k="'+k+'"]').check()
-    item=dict(answer='4',explanation='把两个正数相加，结果仍然为正。',hint='先看正负号。',trap='把相加看成相减。',author='内部编写甲',
+    item=dict(source='自编',answer='4',explanation='把两个正数相加，结果仍然为正。',hint='先看正负号。',trap='把相加看成相减。',author='内部编写甲',
               origin='仅内部记录',reviewer='旧审核',feedback='隐私反馈',review=True,rights=True,exportable=True,fee='允许')
     draft=dict(subject='数学',title='有理数的加法',channel='试用课堂',groups=[
         dict(knowledge='正数相加',basis='拓展练习',cause='容易忽略符号',items=[
@@ -55,8 +60,20 @@ def run(url, ctx):
     p.set_viewport_size(dict(width=360,height=780))
     assert p.locator('#studio59').evaluate('d=>d.scrollWidth<=d.clientWidth+2')
     p.set_viewport_size(dict(width=1280,height=900))
+    assert p.locator('#s59bar').evaluate('el=>el.max===12&&el.value===0')
+    click('next')
+    assert p.locator('#studio59 [data-tab="1"]').evaluate("x=>x.classList.contains('sel59')")
+    put('hint','刷新仍保留')
+    p.evaluate("history.replaceState(null,'','#dashboard')")
+    p.reload()
+    p.wait_for_selector('#dash25')
+    if p.locator('dialog[open]').count():p.keyboard.press('Escape')
+    open_studio(p)
+    assert p.locator('#studio59 [data-k=hint]').input_value()=='刷新仍保留'
+    assert '已找回' in p.locator('#studio59').inner_text()
     click('save')
     p.wait_for_selector('#s59note:text("已保存")')
+    assert p.evaluate("Object.keys(sessionStorage).every(k=>!k.startsWith('tutor:studio61:'))")
     other=enter()
     for i in range(4):
         for j in range(3):
@@ -68,7 +85,7 @@ def run(url, ctx):
                 assert '授权批次' in p.locator('#s59one').inner_text()
                 put('batch','批次甲')
                 approve()
-    assert p.locator('#s59out').is_enabled()
+    assert p.locator('#s59out').is_enabled(), (p.locator('#s59why').inner_text(),p.locator('#s59stat').inner_text())
     out=download('out')
     text=out.decode()
     assert all(v not in text for v in ['内部','隐私反馈','学生甲','审校乙','批次甲'])
@@ -82,6 +99,13 @@ def run(url, ctx):
     put('question','新题干')
     assert p.locator('#s59out').is_disabled()
     assert '批次甲' in download('csv').decode('utf-8-sig')
+    draft['groups'][0]['items'][0].pop('source')
+    p.locator('#s59file').set_input_files(dict(name='nosource.json',mimeType='application/json',
+        buffer=json.dumps(draft).encode()))
+    p.wait_for_function("document.querySelector('#studio59 [data-k=source]').value==='待确认'")
+    assert p.locator('#s59out').is_disabled()
+    click('close')
+    assert p.evaluate("Object.keys(sessionStorage).every(k=>!k.startsWith('tutor:studio61:'))")
     assert not errors,errors
     print('PASS studio, private fields, revision conflict, rights, new review, mobile and resource import',flush=True)
 

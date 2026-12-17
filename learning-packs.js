@@ -37,7 +37,7 @@ const hub47=(()=>{
    <div class="pair57"><label>优先学习<select name="subject47">${pick(subject,opts)}</select></label>
    <label>教材版本<input required list="editions57" name="edition" maxlength="40" value="${H(r.edition||'通用')}" placeholder="可直接填写出版社"><datalist id="editions57">${pick('',versions)}</datalist></label></div>
    <label>学习目标（选填）<textarea rows="2" maxlength="300" name="goal" placeholder="例如，每周独立讲清两道错题">${H(r.goal||'')}</textarea></label>
-   <label><input required type="checkbox" name="consent"> 我是监护人，同意在${container?'家庭服务器':'本机'}保存档案和学习记录。</label>`
+   <label><input required type="checkbox" name="consent"> 我是监护人，同意在${container?'家庭服务器':'本机'}保存档案及导入、讲题等记录。今日学习和小测作答首次练习时另选。</label>`
   const d=secure(isNew?'添加孩子':r.name?'学习设置':'欢迎来到家有同桌','保存档案',async(pin,f)=>{
    const {name,grade,term,subject47,edition,goal,consent}=f.elements
    const data={name:name.value,grade:grade.value,subject47:subject47.value,edition:edition.value.trim(),goal:goal.value}
@@ -104,8 +104,8 @@ const hub47=(()=>{
     slot=x.paired
     d.querySelector('#pair53').innerHTML=x.paired?'<b>已连接 · '+H(x.title)+'</b><p>照片传到这里后，核对再加入试题或试卷。</p>':'<img alt="手机联动二维码" style="width:236px;max-width:100%;image-rendering:pixelated" src="'+H(x.qr)+'"><p>手机用系统相机或浏览器扫码 · 5 分钟内有效</p><small>请保持电脑开机。如打不开，检查同一 Wi-Fi 和专用网络防火墙权限。</small>'
    }
-   d.querySelector('#clock53').textContent=(x.id?'学完 '+x.done.length+' 题 · ':'')+'剩余 '+Math.floor(x.left/60)+' 分 '+x.left%60+' 秒'
-   if(x.id)for(const i of x.done)get11('packs53')['pack50:'+x.id+':'+x.version+':'+i]=true
+   d.querySelector('#clock53').textContent=(x.id?'学完 '+x.done.length+' 题 · 待复习 '+(x.review||[]).length+' 题 · ':'')+'剩余 '+Math.floor(x.left/60)+' 分 '+x.left%60+' 秒'
+   if(x.id)for(const i of x.done)get11('prefs')['pack50:'+x.id+':'+x.version+':'+i]=true
    for(const [pid,item] of urls)if(!x.photos.includes(pid)){item.node.remove();URL.revokeObjectURL(item.url);urls.delete(pid)}
    for(const pid of x.photos){
     if(urls.has(pid))continue
@@ -206,6 +206,56 @@ const hub47=(()=>{
   @media(max-width:800px){#rail13 #openPacks50{display:none}#packs50 button{font-size:14px;padding:8px}#packs50 .bar:first-child>b{width:100%}#packs50 .pad{padding-top:4px}}
   </style>`)
   const el=id=>dlg.querySelector('#'+id)
+  document.head.insertAdjacentHTML('beforeend',`<style>
+  /* Learning resources and practice share one set of spacing and states. */
+  #packs50{width:min(980px,96vw);border:1px solid #dce4f0;box-shadow:0 18px 68px #0d234729}
+  #packs50::backdrop{background:#14274666}
+  #packs50 .pad{padding:16px clamp(14px,3vw,30px) 24px}
+  #packs50 .pad>.bar:first-child{margin:-16px 0 14px;padding:15px 0;border-bottom:1px solid #e5ebf5;top:0;z-index:3}
+  #packs50 .pad>.bar:first-child b{font-size:21px;letter-spacing:.01em;overflow-wrap:anywhere;line-height:1.45}
+  #packs50 .bar button,#packs50 .bar a{min-height:36px;padding:6px 12px;font-size:14px;font-weight:600}
+  #packs50 :is(button,a,input,select,summary):focus-visible{outline:3px solid #a5c0ff;outline-offset:2px}
+  #packs50 .bar button:hover:not(.primary,.danger),#packs50 button:hover:not(:disabled,.primary,[aria-pressed=true]){background:#f2f6ff;border-color:#b6c8f4}
+  #packs50 button:disabled{opacity:.56;cursor:default}
+  #packs50 .stat61{color:#136b5a;font-weight:600;margin-top:5px}
+  #packs50 .study61>.stat61{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:18px 0}
+  #packs50 progress{flex:1 1 140px;height:10px;accent-color:#0c927c}
+  #packs50 .filters61,#packs50 .actions61,#packs50 .pages61,#packs50 #modes61{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  #packs50 .filters61{padding-bottom:15px}
+  #packs50 .filters61 input{width:175px;flex:1 1 150px}
+  #packs50 #modes61{gap:3px;background:#f1f4fa;padding:4px;border-radius:10px}
+  #packs50 #modes61 button{background:transparent;border:0;color:#475e7f;font-size:14px;padding:7px 12px}
+  #packs50 #modes61 [aria-pressed=true]{color:#2056d1;font-weight:700;background:#fff;box-shadow:0 1px 4px #1b396523}
+  #packs50 .pages61{justify-content:center;color:#536988;font-size:14px;margin:14px auto}
+  #packs50 [hidden]{display:none!important}
+  #packs50 .lesson61{padding:20px 0}
+  #packs50 .lesson61 h3{white-space:pre-wrap;font-size:18px;margin:6px 0;font-weight:650;line-height:1.7}
+  #packs50 .lesson61 details{margin:9px 0}
+  #packs50 .lesson61 summary{min-height:31px;line-height:2}
+  #packs50 .answer{border-radius:10px;line-height:1.85}
+  #packs50 .answer p{margin:6px 0;color:#344e73}
+  #packs50 .trap61{color:#924e0a}
+  #packs50 .actions61 button{font-weight:600;font-size:14px;padding:8px 15px}
+  #packs50 .actions61 [data-mark]{background:#225de4;color:#fff;border-color:#225de4}
+  #packs50 .actions61 [data-mark][aria-pressed=true]{background:#e6f6ef;color:#086a50;border-color:#badfce}
+  #packs50 .actions61 [data-review][aria-pressed=true]{background:#fff4d8;color:#8b4d04;border-color:#efcb94}
+  #packs50 .empty61{text-align:center;padding:40px 4px}
+  #packs50 .study61 #notice50:not(:empty){position:sticky;top:66px;background:#f1f6ff;color:#234d9f;padding:8px 12px;border-radius:8px;z-index:2}
+  #packs50 .bar .resourceTitle61{font-size:18px;flex:1 1 180px}
+  #packs50 #find61{max-width:260px;flex:1 1 130px}
+  @media(max-width:650px){
+    #packs50 .pad>.bar:first-child{position:static}
+    #packs50 .study61 #notice50:not(:empty){top:0}
+    #packs50 .study61>.bar:first-child>b{order:2;flex-basis:100%}
+    #packs50 .study61 #exit61{margin-left:auto}
+    #packs50 #modes61{width:100%;gap:1px}
+    #packs50 #modes61 button{font-size:13px;flex:1 1 auto;padding:8px 4px}
+    #packs50 .bar button,#packs50 .filters61 button{min-height:40px}
+    #packs50 .lesson61 h3{font-size:17px}
+    #packs50 .pages61{gap:6px}
+    #packs50 .pad .bar input:not([type=checkbox]){min-width:0;max-width:100%}
+  }
+</style>`)
   const student=()=>typeof student24!=='undefined' && (student24.active()||guard29.visitor)
   let rows=[],g,t,s,e,all=false,busy=false
   function edition(){
@@ -238,8 +288,8 @@ const hub47=(()=>{
     if(!familyState47||!navReady13)return tip('请先连接家庭资料库。')
     if(!dlg.open)dlg.showModal()
     dlg.innerHTML='<div class="pad"><button onclick="this.closest(\'dialog\').close()">关闭</button><p id="notice50">正在读取本机资源…</p></div>'
-    selectGrade(profileGrade45());all=false;await refreshFolders()
-    await run(async()=>{rows=await api('packs');draw()})
+    catalog61={q:'',page:0};selectGrade(profileGrade45());all=false;await refreshFolders()
+    await run(async()=>{rows=await api('packs');await marks();draw()})
   }
   window.openPacks50=open
   // Directory handles are kept by the current browser, never sent to the server.
@@ -563,12 +613,130 @@ const hub47=(()=>{
     el('search50').onclick=()=>run(()=>request(true))
   }
 
+  // 中文示范独立于可选数据包。按目标题、前置题、变式复测的顺序练习。
+  const graphKey59='marble-v1-20261102'
+  const tracks59=[
+    ['数学','分数比较',[
+      ['IfEgu0X449','同分母比较','同样大的饼各平均分成 8 份，哪一份多？','5/8','3/8','同一整体平均分成八份，每份一样大。拿五份比拿三份多。','哪一个更小？','2/7','4/7'],
+      ['HnKbuCliNS','同分子比较','比较 3/5 和 3/8，哪个大？','3/5','3/8','同一张纸分得越细，每一份越小。同样取三份，五分之三更大。','哪一个更大？','2/3','2/9'],
+      ['SXbZ3bC9z7','异分母比较','3/4 和 5/8，哪个大？','3/4','5/8','把每个四分之一再分成两份，3/4 就是 6/8，比 5/8 多 1/8。','5/6 和 7/9，哪个大？','5/6','7/9','通分后是 15/18 和 14/18。']]],
+    ['科学','食物链与能量',[
+      ['13CtLTcWUB','动物的食性','兔子主要吃青草，按食性怎么分？','食草动物','食肉动物','按主要食物判断，主要吃植物的是食草动物。','老鹰主要捕食小动物，属于哪一类？','食肉动物','食草动物'],
+      ['EygMHKs8Ed','简单食物链','蚱蜢吃草，青蛙吃蚱蜢。箭头表示能量流向，选哪一条？','草 → 蚱蜢 → 青蛙','青蛙 → 蚱蜢 → 草','能量从被吃的生物传给吃它的生物。先找到植物，接着找谁吃它。','兔子吃草，狐狸吃兔子。选出正确顺序。','草 → 兔 → 狐狸','狐狸 → 兔 → 草'],
+      ['oB-L8EVdIP','食物链与能量传递','在草 → 兔 → 狐狸中，兔子直接从哪里获得食物中的能量？','草','狐狸','沿箭头向前找一环。草储存能量，兔子吃草获得其中一部分，狐狸再从兔子获得能量。','在水草 → 小鱼 → 大鱼中，谁是生产者？','水草','小鱼','水草可以通过光合作用制造有机物。']]],
+    ['编程','嵌套循环',[
+      ['sPV503BQnI','顺序执行','角色先前进 4 步，再后退 1 步，离起点几步？','3 步','5 步','按积木顺序执行，先到 4，再退到 3。','先向右 6 步，再向左 2 步，离起点几步？','4 步','8 步'],
+      ['6XbAmdmjDb','单层循环','重复 4 次，每次移动 3 步。一共移动几步？','12 步','7 步','把循环展开就是 3 + 3 + 3 + 3。','重复 5 次，每次画 2 个圆，共画几个？','10 个','7 个'],
+      ['JTuhd-cPiV','嵌套循环','外层重复 3 次，每一轮内层都打印 4 次。一共打印几次？','12 次','7 次','外层每走一轮，内层都会完整执行。三轮分别打印 4、4、4 次。','外层 4 次，内层每轮画 5 个点，共画几个？','20 个','9 个','每轮 5 个点，共 4 轮，4 × 5 = 20。']]]
+  ]
+  const names59=new Map(tracks59.flatMap(x=>x[2].map(q=>['mt_'+q[0],q[1]])))
+  const subjects59={'Mathematics':'数学','Science':'科学','Computing':'编程','English':'英语','Geography':'地理','History':'历史','Life Skills':'生活技能','Learning to Learn':'学习方法','Français':'法语','Art & Design':'美术设计','Performing Arts':'表演艺术','Personal & Social Development':'个人与社会发展'}
+  async function graph59(){
+    await marks()
+    const asset=rows.find(x=>x.id===graphKey59)
+    const bag=get11('prefs')
+    const key=i=>'pack50:diagnose59:1:'+i
+    const shell=(title,body,go=menu)=>{
+      dlg.innerHTML=`<div class="pad"><div class="bar"><b>${esc(title)}</b><button id="prev59">返回</button><button id="close59">关闭</button></div><p id="notice50" role="status"></p>${body}</div>`
+      el('prev59').onclick=go
+      el('close59').onclick=()=>dlg.close()
+      dlg.scrollTop=0
+    }
+    function menu(){
+      shell('知识图谱 · 找到卡住的那一步',`<small>从最后一项开始试。答错后向前查，补完再换一道题验证。记录只代表本次练习表现。</small>
+        ${window.familyMath7?'<section class="line"><div class="bar"><b>七年级数学 · 知识地图</b><button id="math61" class="primary">从薄弱点开始</button></div><small>选一个知识点，回查基础，再换题复测。可从错题本回到原题。</small></section>':''}
+        ${tracks59.map(([sub,title,path],i)=>`<section class="line"><div class="bar"><b>${sub} · ${title}</b><button class="primary" data-go59="${i}">${bag[key(i)]?'再练一次':'开始诊断'}</button></div>
+        <p>${path.map(q=>'<button data-node59="mt_'+q[0]+'">'+q[1]+'</button>').join(' → ')}</p><small>${bag[key(i)]?'上次通过目标题':'目标题待验证'} · 这条示范路径只列出部分前置知识。</small></section>`).join('')}
+        <section class="line"><b>Marble 原始图谱</b><p>${asset?'<button id="search59" class="primary">浏览 1,810 个知识点</button>':'完整图谱为可选包。返回资源中心，导入 Marble-1810.json 即可使用。'}</p><small>中文练习为本地编写，路径参考 Marble Skill Taxonomy v1。关联依据为概念，未按中国教材逐册审定。原库说明为英文。</small></section>`,()=>draw())
+      if(el('math61'))el('math61').onclick=()=>window.familyMath7.open()
+      dlg.querySelectorAll('[data-go59]').forEach(b=>b.onclick=()=>quiz(+b.dataset.go59,2,false))
+      dlg.querySelectorAll('[data-node59]').forEach(b=>b.onclick=()=>{
+        if(asset)return run(()=>explore(b.dataset.node59))
+        const i=tracks59.findIndex(t=>t[2].some(q=>'mt_'+q[0]===b.dataset.node59))
+        if(i>=0)quiz(i,tracks59[i][2].findIndex(q=>'mt_'+q[0]===b.dataset.node59),false)
+      })
+      if(el('search59'))el('search59').onclick=()=>run(()=>explore())
+    }
+    function quiz(i,j,retest){
+      const [sub,title,path]=tracks59[i],q=path[j],k=retest?6:2
+      const values=[q[k+1],q[k+2]]
+      if(Math.random()<.5)values.reverse()
+      shell(sub+' · '+q[1],`<small>${retest?'换题复测':j===2?'目标题':'回查前置知识'}　${path.map((x,n)=>n===j?'<b>'+x[1]+'</b>':x[1]).join(' → ')}</small><h2 style="margin:24px 0">${q[k]}</h2>
+        <div class="bar">${values.map((v,n)=>'<button data-answer59="'+n+'">'+v+'</button>').join('')}</div><section id="feedback59" aria-live="polite"></section>`)
+      dlg.querySelectorAll('[data-answer59]').forEach(b=>b.onclick=()=>run(async()=>{
+        const ok=values[b.dataset.answer59]===q[k+1]
+        dlg.querySelectorAll('[data-answer59]').forEach(btn=>btn.disabled=true)
+        const next=ok?j+1:Math.max(0,j-1)
+        const msg=ok?(j===2?'目标题答对了':'这一步答对了，回到下一步'):(next<j?'先查一查「'+path[next][1]+'」':'先把这一步练稳')
+        el('feedback59').innerHTML=`<h3>${msg}</h3><p class="answer">正确答案 · ${q[k+1]}<br>${retest?["分子越小，所取的份数越少。七分之二小于七分之四。", "同样取两份，三等分中的每一份比九等分的大。", "通分后是 15/18 和 14/18。", "老鹰主要以其他动物为食。", "箭头表示食物中的能量从草传给兔，再传给狐狸。", "水草可以通过光合作用制造有机物。", "6 − 2 = 4，终点在起点右边 4 步。", "5 轮，每轮 2 个，共画 10 个。", "每轮 5 个点，共 4 轮，4 × 5 = 20。"][i*3+j]:q[5]}</p>
+          <button id="next59" class="primary">${next===3?'完成并返回':next<j?'检查前置知识':'继续练习'}</button>`
+        el('next59').onclick=()=>next===3?menu():quiz(i,next,next===j?!retest:next>j)
+        if(j===2&&!guard29.visitor){
+          await writes
+          await api('progress',{[ids11.prefs]:{[key(i)]:ok}})
+          bag[key(i)]=ok
+        }else if(guard29.visitor)status('临时学习不保存诊断记录。')
+      }))
+    }
+    async function explore(first){
+      const pack=await api('packs/file/'+graphKey59)
+      const {nodes,edges}=pack,ids=Object.keys(nodes)
+      if(ids.length!==1810||asset.sha256!=='ddb5cb0cd79977934eff30657016426cbbbe3d29e2eac129c04fd0c6ff5175bf')throw Error('该图谱不是已校验版本，请使用配套数据包。')
+      const name=id=>names59.get(id)||nodes[id][0]
+      const children=Object.fromEntries(ids.map(id=>[id,[]]))
+      for(const id of ids)for(const [p,strength,reason] of edges[id])children[p].push([id,strength,reason])
+      let query='',subject='',page=0
+      function link(id){return '<button data-id59="'+esc(id)+'">'+esc(name(id))+'</button>'}
+      function bind(){dlg.querySelectorAll('[data-id59]').forEach(b=>b.onclick=()=>node(b.dataset.id59))}
+      function node(id){
+        const [en,sub,domain,desc]=nodes[id]
+        const group=(label,ls)=>'<section class="line"><b>'+label+' · '+ls.length+'</b>'+ls.map(([n,_,why])=>'<p>'+link(n)+'<small>'+esc(why||'原库未提供理由')+'</small></p>').join('')+'</section>'
+        const order=[],seen=new Set()
+        function walk(x){if(seen.has(x))return;seen.add(x);for(const [p,k] of edges[x])if(k==='hard')walk(p);if(x!==id)order.push(x)}
+        walk(id)
+        shell(name(id),`<small>${esc(subjects59[sub])} · ${esc(domain)} · ${esc(id)}</small><p>${esc(en)} · ${esc(desc)}</p>
+          <details><summary>按前置关系排复习顺序（${order.length}）</summary><p>这是一种可行顺序，相邻知识点不一定直接依赖。</p>${order.map(link).join(' ')}</details>
+          ${group('必需基础',edges[id].filter(x=>x[1]==='hard'))}${group('辅助知识',edges[id].filter(x=>x[1]==='soft'))}
+          ${group('以此为必需基础',children[id].filter(x=>x[1]==='hard'))}${group('以此为辅助知识',children[id].filter(x=>x[1]==='soft'))}`,search)
+        bind()
+      }
+      function search(){
+        shell('查找知识点',`<div class="bar"><label>学科<select id="sub59"><option value="">全部学科</option>${Object.entries(subjects59).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label><label>名称、领域或编号<input id="q59" placeholder="例如 分数 或 fractions"></label></div><p id="list59"></p><details><summary>数据来源和许可</summary><p>${esc(pack.licenseNote)}</p>${Object.values(pack.licenses).map(l=>'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(l)+'</pre>').join('')}</details>`)
+        el('sub59').value=subject;el('q59').value=query
+        function list(){
+          const aliases={'分数':'fraction','小数':'decimal','百分数':'percent','周长':'perimeter','面积':'area','循环':'loop','食物链':'food chain','能量':'energy','植物':'plant','重力':'gravity','光合':'photosynthesis','水循环':'water cycle','角度':'angle','乘法':'multiplication','除法':'division','算法':'algorithm'}
+          const q=query.trim().toLowerCase()
+          const found=ids.filter(id=>{
+            if(subject&&nodes[id][1]!==subject)return false
+            const text=[id,name(id),subjects59[nodes[id][1]],...nodes[id].slice(0,3)].join(' ').toLowerCase()
+            return text.includes(q)||(Object.hasOwn(aliases,q)&&text.includes(aliases[q]))
+          }).sort((a,b)=>Number(names59.has(b))-Number(names59.has(a)))
+          el('list59').innerHTML='<small>共 '+found.length+' 项 · 每页 20 项</small>'+found.slice(page*20,page*20+20).map(id=>'<div class="line">'+link(id)+'　'+subjects59[nodes[id][1]]+'</div>').join('')+(page?'<button id="before59">上一页</button>':'')+((page+1)*20<found.length?'<button id="after59">下一页</button>':'')
+          bind()
+          for(const [k,n] of [['before59',-1],['after59',1]])if(el(k))el(k).onclick=()=>{page+=n;list();dlg.scrollTop=0}
+        }
+        el('q59').oninput=ev=>{query=ev.target.value;page=0;list()}
+        el('sub59').onchange=ev=>{subject=ev.target.value;page=0;list()}
+        list()
+      }
+      first?node(first):search()
+    }
+    menu()
+  }
+
+  let catalog61={q:'',page:0}
   function draw(message=''){
-    const visible=rows.filter(m=>all||(m.grade===g&&(m.term===t||m.term==='全年')&&m.subject===s&&(e==='通用'||m.edition==='通用'||m.edition===e)))
+    const matches61=rows.filter(m=>all||m.id===graphKey59||(m.grade===g&&(m.term===t||m.term==='全年')&&m.subject===s&&(e==='通用'||m.edition==='通用'||m.edition===e)))
+    const term61=catalog61.q.trim().toLowerCase()
+    const hit61=matches61.filter(m=>[m.title,m.edition,m.grade,m.subject,m.provider].join(' ').toLowerCase().includes(term61))
+    const last61=Math.max(0,Math.ceil(hit61.length/12)-1)
+    catalog61.page=Math.min(catalog61.page,last61)
+    const offset61=catalog61.page*12,visible=hit61.slice(offset61,offset61+12)
+    const info61=packCounts61()
     const current=profileGrade45(), next=years[years.indexOf(current)+1]
     const sample={id:'starter-'+years.indexOf(g),version:1,title:g+'数学 · 一题体验',grade:g,subject:'数学',term:'全年',edition:'通用',lessons:[{question:samples[years.indexOf(g)][0],answer:samples[years.indexOf(g)][1]}]}
     dlg.innerHTML=`<div class="pad">
-    <div class="bar"><b>学习资源中心</b>${student()?'':'<button id="phoneLink53">手机联动</button><button id="family53">切换孩子</button>'}<button id="exit50">关闭</button></div>
+    <div class="bar"><b>学习资源中心</b>${student()?'':'<button id="phoneLink53">手机联动</button><button id="family53">切换孩子</button>'}<button id="graph59">知识图谱与诊断</button><button id="exit50">关闭</button></div>
     <p>当前学习 · <strong>${esc(pupil27.read().name||'尚未建档')} · ${current}</strong>　<small style="display:inline">已安装 ${rows.length} 份 · ${size(rows.reduce((v,m)=>v+m.size,0))}</small></p>
     <div class="bar">
     <label>年级<select id="grade50">${options(years,g)}</select></label>
@@ -579,11 +747,14 @@ const hub47=(()=>{
     <p class="bar"><button id="apply50">筛选</button>${student()?'':`<button id="save50" class="primary">设为学习范围</button>${next?'<button id="up50">升到'+next+'</button>':''}`}<button id="all50">${all?'按学习范围查看':'管理全部已安装'}</button></p>
     <small>筛选只影响预览，保存学习范围只更新当前孩子。通用可看各版，已核对的教材在教材库更换。</small>
     <p id="notice50" role="status">${esc(message)}</p>
-    <div class="bar"><b>${all?'全部已安装':g+' · '+t+' · '+esc(s)}</b></div>
-    ${visible.map((m,i)=>`<div class="bar line"><div><strong>${esc(m.title)}</strong><small>${[m.grade,m.term,m.subject,m.edition,'v'+m.version,size(m.size)].map(esc).join(' · ')}</small>${credit(m)}</div>
+    <div class="bar"><b class="resourceTitle61">${all?'全部已安装':g+' · '+t+' · '+esc(s)}　${hit61.length} 份</b>
+    <input id="find61" type="search" placeholder="搜资源名称或版本" aria-label="搜索已安装资源" value="${esc(catalog61.q)}">
+    <button id="search61">搜索</button>${term61?'<button id="reset61">清除</button>':''}</div>
+    ${visible.map((m,i)=>`<div class="bar line"><div><strong>${esc(m.title)}</strong><small>${ (m.id===graphKey59?['跨年级','12 个学科',size(m.size)]:[m.grade,m.term,m.subject,m.edition,'v'+m.version,size(m.size)]).map(esc).join(' · ')}</small>${credit(m)}${info61(m)}</div>
     ${m.type==='json'?'<button class="primary" data-read="'+i+'">开始学习</button>':'<a target="_blank" rel="noopener" href="'+fileURL(m)+'">打开</a>'}
     ${m.source==='原创自制'&&!student()?'<a href="'+fileURL(m)+'?download=true">导出原创</a>':''}
     ${student()?'':'<button data-update="'+i+'">更新</button><button class="danger" data-delete="'+i+'">卸载</button>'}</div>`).join('')||'<p class="line">还没有匹配的资料。可切换年级或学科，也可导入自备教材。</p>'}
+    ${last61?`<div class="pages61"><button id="earlier61" ${catalog61.page?'':'disabled'}>上一页</button><span>${catalog61.page+1} / ${last61+1} 页</span><button id="later61" ${catalog61.page===last61?'disabled':''}>下一页</button></div>`:''}
     ${sourceForm()}
     ${mountPanel()}
     ${student()?'':`<div class="line"><div class="bar"><b>添加资源</b><button class="primary" id="import50">从电脑或 U 盘导入</button></div>
@@ -593,6 +764,14 @@ const hub47=(()=>{
     ${institutionPanel()}<details><summary>从下载链接安装或更新练习包</summary><p>仅使用可信来源的直链和发布者提供的 SHA-256。需要网站允许跨域下载，也可先下载再离线导入。</p>
     <label>HTTPS 地址<input id="url50" type="url"></label><label>SHA-256<input id="hash50" maxlength="64"></label><button id="fetch50">下载并校验</button></details></div>`}
     </div>`
+    const find61=()=>{catalog61={q:el('find61').value,page:0};draw()}
+    el('search61').onclick=find61
+    el('find61').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing)find61()}
+    if(el('reset61'))el('reset61').onclick=()=>{catalog61={q:'',page:0};draw()}
+    for(const [id,step] of [['earlier61',-1],['later61',1]])if(el(id))el(id).onclick=()=>{
+      catalog61.page+=step;draw();dlg.scrollTop=0;el('find61').focus({preventScroll:true})
+    }
+    el('graph59').onclick=()=>run(graph59)
     el('exit50').onclick=()=>dlg.close()
     if(!student()){
       el('family53').onclick=()=>{dlg.close();hub47.settings()}
@@ -605,13 +784,13 @@ const hub47=(()=>{
       const saved=get11('prefs').folderHints52||[]
       el('relocate52').innerHTML=Array.isArray(saved)?saved.map(m=>'<small>'+[m.grade,m.term,m.subject,m.edition,m.name].map(esc).join(' · ')+'</small>').join(''):''
     }
-    el('grade50').onchange=ev=>{selectGrade(ev.target.value);all=false;draw()}
-    el('sub50').onchange=ev=>{s=ev.target.value;e=edition();all=false;draw()}
-    el('term50').onchange=ev=>{t=ev.target.value;all=false;draw()}
+    el('grade50').onchange=ev=>{selectGrade(ev.target.value);all=false;catalog61.page=0;draw()}
+    el('sub50').onchange=ev=>{s=ev.target.value;e=edition();all=false;catalog61.page=0;draw()}
+    el('term50').onchange=ev=>{t=ev.target.value;all=false;catalog61.page=0;draw()}
     el('ed50').oninput=ev=>{e=ev.target.value.trim()||'通用'}
-    el('ed50').onkeydown=ev=>{if(ev.key==='Enter'){all=false;draw()}}
-    el('apply50').onclick=()=>{all=false;draw()}
-    el('all50').onclick=()=>{all=!all;draw()}
+    el('ed50').onkeydown=ev=>{if(ev.key==='Enter'){all=false;catalog61.page=0;draw()}}
+    el('apply50').onclick=()=>{all=false;catalog61.page=0;draw()}
+    el('all50').onclick=()=>{catalog61={q:'',page:0};all=!all;draw()}
     dlg.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>run(()=>read(visible[b.dataset.read])))
     mountEvents()
     if(student())return
@@ -669,7 +848,7 @@ const hub47=(()=>{
       form.append('metadata',JSON.stringify(m))
     }
     if(old&&!confirm('更新“'+old.title+'”？确认后替换本机副本。'))return
-    const origin=expected?{source:'自备链接',provider:new URL(el('url50').value).hostname,terms:declared.terms}:old?{source:old.source||'个人自备',provider:old.provider||'',terms:old.terms||''}:declared
+    const origin=file.name==='Marble-1810.json'&&!expected?{source:'开放许可',provider:'Marble',terms:'ODbL 1.0 / CC BY-SA 4.0'}:expected?{source:'自备链接',provider:new URL(el('url50').value).hostname,terms:declared.terms}:old?{source:old.source||'个人自备',provider:old.provider||'',terms:old.terms||''}:declared
     if(origin.source==='原创自制'&&!confirm('确认这份资料由你原创且有权导出？'))return
     for(const k of ['source','provider','terms'])form.append(k,origin[k])
     form.append('file',file);form.append('expected',expected);form.append('previous',old?.sha256||'')
@@ -677,29 +856,133 @@ const hub47=(()=>{
     await hub47.manage53(async pin=>{form.set('pin',pin)
     const result=await api('packs/install',form)
     rows=await api('packs')
+    if(result.id===graphKey59){draw('已安装知识图谱，点击上方「知识图谱与诊断」。');return}
     g=result.grade;s=result.subject;e=result.edition;if(result.term!=='全年')t=result.term
-    all=false;draw('已安装 · '+result.title+'。学习年级未自动改变。')})
+    all=false;catalog61={q:'',page:0};draw('已安装 · '+result.title+'。学习年级未自动改变。')})
+  }
+  const retryKey61=(m,i)=>doneKey(m,i)+':review'
+  const needs61=(m,i)=>!marked(m,i)&&!!get11('prefs')[retryKey61(m,i)]
+  function packCounts61(){
+    const byPack=new Map()
+    for(const [key,value] of Object.entries(get11('prefs'))){
+      if(!value)continue
+      const hit=/^pack50:([a-zA-Z0-9_-]+):(\d+):\d+(:review)?$/.exec(key)
+      if(!hit)continue
+      const id=hit[1]+':'+hit[2]
+      const row=byPack.get(id)||{done:0,review:0}
+      row[hit[3]?'review':'done']++
+      byPack.set(id,row)
+    }
+    return m=>{
+      const stat=byPack.get(m.id+':'+m.version)
+      return stat?`<small class="stat61">已学完 ${stat.done} 题${stat.review?'　·　待复习 '+stat.review+' 题':''}</small>`:''
+    }
   }
   async function read(m,pack,back){
-    await marks()
-    const p=pack||await api('packs/file/'+m.id)
+    if(m.id===graphKey59)return graph59()
+    const kid=learner47,temporary=guard29.visitor
+    const valid=()=>dlg.open&&learner47===kid&&guard29.visitor===temporary
+    const [,p]=await Promise.all([marks(),pack||api('packs/file/'+m.id)])
+    if(!valid())return
     if(!pack&&p.version!==m.version)throw Error('练习包已更新，请重新打开资源中心。')
-    dlg.innerHTML=`<div class="pad"><div class="bar"><b>${esc(m.title)}</b><button id="back50">返回资源中心</button></div>${credit({...m,publisher:p.publisher,licenseNote:p.licenseNote})}<p id="notice50" role="status"></p>${p.lessons.map((x,i)=>`<section class="line"><h3>${i+1}. ${esc(x.question)}</h3>${x.hint?'<details><summary>看提示</summary><p>'+esc(x.hint)+'</p></details>':''}<details><summary>查看解答</summary><p class="answer">${esc(x.answer)}${x.explanation?'<br>'+esc(x.explanation):''}${x.trap?'<br>典型错法 · '+esc(x.trap):''}</p></details><button data-mark="${i}">${marked(m,i)?'已学完 ✓':'标记学完'}</button></section>`).join('')}</div>`
-    el('back50').onclick=back||(()=>draw())
-    dlg.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>run(async()=>{
-      if(guard29.visitor)return status('临时学习不保存进度。')
-      const i=b.dataset.mark,key=doneKey(m,i),value=!marked(m,i)
-      await writes
-      await api('progress',{[ids11.prefs]:{[key]:value}})
-      get11('prefs')[key]=value
-      b.textContent=value?'已学完 ✓':'标记学完'
-    }))
+    const allIds=p.lessons.map((_,i)=>i),step=8
+    const search=p.lessons.map(x=>[x.question,x.knowledge,x.type,x.phase].filter(Boolean).join(' ').toLowerCase())
+    const phases=[...new Set(p.lessons.map(x=>x.phase).filter(k=>typeof k==='string'&&k.length<=16))]
+    let mode='all',page=0,query='',phase='',writing=false
+    const first=allIds.find(i=>!marked(m,i))??0
+    page=Math.floor(first/step)
+    dlg.innerHTML=`<div class="pad study61">
+      <div class="bar"><button id="back50">← 返回</button><b>${esc(m.title)}</b><button id="exit61">关闭</button></div>
+      ${credit({...m,publisher:p.publisher,licenseNote:p.licenseNote})}
+      <div class="stat61"><strong id="summary61"></strong><progress id="prog61" max="${allIds.length}" aria-label="本专题完成进度"></progress></div>
+      <div class="filters61"><nav id="modes61" aria-label="学习状态"></nav>
+        ${phases.length?'<select aria-label="练习阶段" id="phase61"><option value="">全部阶段</option>'+phases.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select>':''}
+        <input id="query61" type="search" aria-label="在练习包内搜索" placeholder="搜题干或知识点">
+      </div>
+      <div id="notice50" role="status"></div>
+      <div id="lessonList61"></div>
+      <div class="pages61"><button id="prev61">上一页</button><span id="page61"></span><button id="next61">下一页</button></div>
+    </div>`
+    function totals(){
+      const completed=allIds.filter(i=>marked(m,i)).length,retry=allIds.filter(i=>needs61(m,i)).length
+      el('prog61').value=completed
+      el('summary61').textContent=`已学完 ${completed} / ${allIds.length}　·　待复习 ${retry}`
+      el('modes61').innerHTML=[['all','全部',allIds.length],['open','未完成',allIds.length-completed],['review','待复习',retry]].map(([k,t,n])=>
+        `<button data-mode61="${k}" aria-pressed="${k===mode}">${t} ${n}</button>`).join('')
+    }
+    function update(i){
+      const a=el('q61-'+i)
+      if(!a)return
+      const done=marked(m,i),review=needs61(m,i)
+      a.querySelector('[data-mark]').textContent=done?'已学完 ✓':'我学会了'
+      a.querySelector('[data-mark]').setAttribute('aria-pressed',done)
+      a.querySelector('[data-review]').textContent=review?'待复习 ✓':'再练一次'
+      a.querySelector('[data-review]').setAttribute('aria-pressed',review)
+    }
+    function render(scroll=false){
+      totals()
+      const filtered=allIds.filter(i=>(mode==='all'||(mode==='open'?!marked(m,i):needs61(m,i)))&&(!phase||p.lessons[i].phase===phase)&&search[i].includes(query))
+      const last=Math.max(0,Math.ceil(filtered.length/step)-1)
+      page=Math.min(Math.max(page,0),last)
+      const visible=filtered.slice(page*step,(page+1)*step)
+      el('lessonList61').innerHTML=visible.map(i=>{
+        const x=p.lessons[i]
+        const label=[x.phase,x.type].filter(v=>typeof v==='string').map(esc).join(' · ')
+        const stem=String(x.question).replace(/^【(先测|按错因练|复测) · (G\d+-\d+)】/,'$2　')
+        return `<section class="line lesson61" id="q61-${i}">
+          <small>第 ${i+1} 题${label?'　·　'+label:''}</small><h3>${esc(stem)}</h3>
+          ${x.hint?'<details><summary>看提示</summary><p class="answer">'+esc(x.hint)+'</p></details>':''}
+          <details><summary>查看解答</summary><div class="answer"><strong>${esc(x.answer)}</strong>${x.explanation?'<p>'+esc(x.explanation)+'</p>':''}${x.trap?'<div class="trap61">典型错法 · '+esc(x.trap)+'</div>':''}</div></details>
+          <div class="actions61"><button data-mark="${i}"></button><button data-review="${i}"></button></div>
+        </section>`
+      }).join('')||`<div class="empty61"><b>${query||phase?'没有符合筛选条件的题目':mode==='review'?'待复习的题已经练完了':'这一轮全部完成了！'}</b><p><button id="clear61">查看全部题目</button></p></div>`
+      for(const i of visible)update(i)
+      el('prev61').disabled=page===0
+      el('next61').disabled=page===last
+      el('page61').textContent=`共 ${filtered.length} 题　${page+1} / ${last+1} 页`
+      el('page61').parentElement.hidden=last===0
+      if(scroll)dlg.scrollTop=0
+    }
+    const select=()=>{page=0;render()}
+    el('back50').onclick=()=>{if(!writing){if(back)back();else draw();dlg.scrollTop=0}}
+    el('exit61').onclick=()=>dlg.close()
+    el('query61').oninput=ev=>{query=ev.target.value.trim().toLowerCase();select()}
+    if(el('phase61'))el('phase61').onchange=ev=>{phase=ev.target.value;select()}
+    el('prev61').onclick=()=>{page--;render(true)}
+    el('next61').onclick=()=>{page++;render(true)}
+    el('modes61').onclick=ev=>{if(ev.target.dataset.mode61){mode=ev.target.dataset.mode61;select()}}
+    el('lessonList61').onclick=async ev=>{
+      if(ev.target.id==='clear61'){
+        mode='all';query=phase=el('query61').value=''
+        if(el('phase61'))el('phase61').value=''
+        return select()
+      }
+      const btn=ev.target.closest('[data-mark],[data-review]')
+      if(!btn||writing)return
+      if(!valid())return status('档案已切换，请重新打开练习包。')
+      const i=Number(btn.dataset.mark??btn.dataset.review)
+      const done=btn.hasAttribute('data-mark')&&!marked(m,i)
+      const retry=btn.hasAttribute('data-review')&&!needs61(m,i)
+      const patch={[doneKey(m,i)]:done,[retryKey61(m,i)]:retry}
+      writing=true
+      btn.disabled=true
+      try{
+        if(!temporary){
+          await writes
+          if(!valid())return
+          if(await api('progress',{[ids11.prefs]:patch})!==true)throw Error('保存未确认，请重试。')
+        }
+        if(!valid()||!el('lessonList61'))return
+        Object.assign(get11('prefs'),patch)
+        if(mode==='all'&&btn.isConnected){totals();update(i)}else render()
+        status(temporary?'本次仅在当前页面练习，退出后不保留。':retry?'已放到「待复习」，稍后再独立试一次。':done?'学完一题了，继续保持。':'已撤回标记。')
+      }catch(err){status(err.message+' 进度未确认，请重新标记。')}
+      finally{writing=false;btn.disabled=false}
+    }
+    render(true)
+    if(temporary)status('临时练习，退出后不保存。')
   }
-  const button=document.createElement('button')
-  button.id='openPacks50';button.textContent='学习资源中心';button.onclick=open
-  const nav=document.getElementById('nav')
-  if(nav)nav.after(button)
-  else document.body.prepend(button)
+
   const foot=document.querySelector('#rail13 .foot13')
   function refreshGrade(){
     if(!document.querySelector('#root') || document.getElementById('boot13'))return
@@ -715,13 +998,13 @@ const hub47=(()=>{
     const page=(location.hash||'#dashboard').slice(1).split('/')[0]
     const setup=!pupil27.read().name&&!student()
     if(!['library34','subjects','dashboard',''].includes(page))return
-    if(page==='dashboard'&&!setup&&innerWidth>800)return
+    if(!setup)return
     if(root.querySelector('button[onclick="openPacks50()"]'))return
     const entry=document.createElement('button')
     entry.type='button';entry.dataset.scope50='1'
-    entry.textContent=setup?'选择孩子的年级和教材  →':grade+' · 学习资源中心  →'
+    entry.textContent='选择孩子的年级和教材  →'
     entry.style.cssText='background:#edf3ff;color:#2247a0;margin:8px 0;padding:10px 16px;border:1px solid #a7cbb8;border-radius:9px'
-    entry.onclick=setup?()=>hub47.setup():open
+    entry.onclick=()=>hub47.setup()
     root.prepend(entry)
   }
   const main=document.getElementById('root')

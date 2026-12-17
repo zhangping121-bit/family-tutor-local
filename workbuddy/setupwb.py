@@ -3,8 +3,8 @@ from pathlib import Path
 from http.client import HTTPConnection
 import time
 WEB_FILES=tuple('app/_internal/'+name for name in ('coach.html','curriculum.html','worksheet.html','buddy-nav.js','buddy-nav.css',
-    'workbench.html','workbench.js','materials.js','family-ui.js','practice-studio.js','official.html','learning-packs.js','releases.json'))
-PREVIOUS=('1.3.7','1.3.6','1.3.5','1.3.4','1.3.3','1.3.2','1.3.1','1.3.0','1.2.1','1.2.0','1.1.0','1.0.0')
+    'workbench.html','workbench.js','materials.js','family-ui.js','practice-studio.js','math7-core.js','math7.js','coach60.js','phone53.html','official.html','learning-packs.js','releases.json'))
+PREVIOUS=('1.3.8','1.3.7','1.3.6','1.3.5','1.3.4','1.3.3','1.3.2','1.3.1','1.3.0','1.2.1','1.2.0','1.1.0','1.0.0')
 def upgrade_service(base):
     for version in PREVIOUS:
         stop_previous(base,version)
@@ -32,7 +32,7 @@ def stop_previous(base,version):
 def install(home,base,test=False):
  wb=home/'.workbuddy'
  name='family-tutor-wb'
- dest=base/'FamilyTutorWB'/'1.3.8'
+ dest=base/'FamilyTutorWB'/'1.3.9'
  pl=wb/'plugins'
  market=pl/'marketplaces/my-experts'
  index=market/'.codebuddy-plugin/marketplace.json'
@@ -49,19 +49,19 @@ def install(home,base,test=False):
  writes={mcp:config}
  now=datetime.datetime.now(datetime.timezone.utc)
  stamp=now.isoformat(timespec='milliseconds').replace('+00:00','Z')
- cache=pl/'cache/my-experts'/name/'1.3.8'
+ cache=pl/'cache/my-experts'/name/'1.3.9'
  if full:
   items=load(accounts[0]);cat=load(index);reg=load(registry)
   if name not in items:items.append(name)
-  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='家有同桌 · 拍题与复习',version='1.3.8'))
+  if not any(x['name']==name for x in cat['plugins']):cat['plugins'].append(dict(name=name,source='./plugins/'+name,description='家有同桌 · 拍题与复习',version='1.3.9'))
   for item in cat['plugins']:
-   if item.get('name')==name:item.update(version='1.3.8',description='家有同桌 · 拍题、学科自学、组卷、复测及家长报告')
+   if item.get('name')==name:item.update(version='1.3.9',description='家有同桌 · 拍题、学科自学、组卷、复测及家长报告')
   entries=reg['plugins'].setdefault(name+'@my-experts',[])
   entry=next((v for v in entries if v.get('scope')=='user'),None)
   if entry is None:
    entry=dict(scope='user',installedAt=stamp)
    entries.append(entry)
-  entry.update(installPath=str(cache),version='1.3.8',lastUpdated=stamp)
+  entry.update(installPath=str(cache),version='1.3.9',lastUpdated=stamp)
   writes.update({index:cat,registry:reg,accounts[0]:items})
  backup=dest.parent/'backups'/now.strftime('%Y%m%d%H%M%S%f')
  backup.mkdir(parents=True)
@@ -127,7 +127,7 @@ def install(home,base,test=False):
 if __name__=='__main__' and '--self-test' in sys.argv:
  with tempfile.TemporaryDirectory() as td:
   h=Path(td);install(h,h,True)
-  assert (h/'FamilyTutorWB/1.3.8/app/TutorBridge.exe').is_file()
+  assert (h/'FamilyTutorWB/1.3.9/app/TutorBridge.exe').is_file()
   assert len(list((h/'.workbuddy/skills').glob('*/SKILL.md')))>=12
  sys.exit(0)
 if __name__=='__main__':
