@@ -9,11 +9,11 @@
 
 **把备课交给 AI，把时间留给孩子。** 试卷和学习记录保存在自家的电脑或服务器上。分题、通用引导和错题复练可以直接用，针对题目的 AI 备课与追问需要[自行连接模型](#需要自己准备什么)。
 
-<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe">Windows</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Docker-2.7.0.zip">Docker / NAS</a></strong> · <strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe">WorkBuddy</a></strong></p>
+<p align="center"><strong><a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe">下载 Windows 统一安装包</a></strong> · <a href="#workbuddy-专家版">启用 WorkBuddy</a> · <a href="DOCKER.md">Docker / NAS</a></p>
 
-> **当前下载**　[WorkBuddy 专家版 1.3.9](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/workbuddy-v1.3.9) · [Windows 通用版和 Docker v2.7.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)。
+> **Windows 3.0.2**　[查看版本说明](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/desktop-v3.0.2) · [校验下载文件](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt) · [Docker v2.7.0](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/v2.7.0)
 >
-> **WorkBuddy 1.3.9 更新**　从[新版导航](docs/navigation.md)找到启发辅导和各科资料。导入试题时按孩子暂存文字，数学错题可以先查[知识地图](docs/math7.md)，再回原题复测。通用版源码已同步这些改动，Windows 通用版和 Docker 安装包仍为 v2.7.0。
+> **装一次就够了。** Windows 默认开启本地学习。需要专家时，在安装过程中选择启用，或打开「系统设置 → 客户端设置 → 启用或连接 WorkBuddy」。两种入口共用家庭资料和更新设置。
 >
 > **家庭学习**　按孩子选择年级和教材，手机扫码练习、拍题传回。家长可以从[错题本编写练习包](docs/resource-packs.md#练习包编审)，先试做和核对使用范围，再导出。
 >
@@ -23,11 +23,11 @@
 
 <p align="center"><a href="docs/screenshots/README.md">浏览全部 52 张截图</a> · <a href="#数据与隐私">数据与隐私</a> · <a href="#联系与反馈">联系与反馈</a></p>
 
-**源码预览 · 家长指南**　从头像菜单打开家长指南，按步骤[导入群作业、拖入资料或查各科成绩](docs/navigation.md#家长指南)。右上角铃铛用于家长公告，版本改动在「系统设置 → 更新日志」中查看。本次源码更新未重新打包上方的 Windows 安装程序。
+**家长指南**　从头像菜单打开家长指南，按步骤[导入群作业、拖入资料或查各科成绩](docs/navigation.md#家长指南)。右上角铃铛用于家长公告，版本改动在「系统设置 → 更新日志」中查看。
 
-**源码新增 · 笔记与资料**　在「学科资料」里拍照记笔记或导入 PDF。核对文字后，勾选笔记和课件，一键生成有出处的复习提纲和自测题。在笔记里点「安排复习」，还能把课文、视频和原题排成一份[陪学清单](docs/navigation.md#按知识点安排)。[使用说明](docs/navigation.md#笔记与资料)适用于当前源码，已发布安装包的功能以对应版本说明为准。
+**笔记与资料**　在「学科资料」里拍照记笔记或导入 PDF。核对文字后，勾选笔记和课件，一键生成有出处的复习提纲和自测题。在笔记里点「安排复习」，还能把课文、视频和原题排成一份[陪学清单](docs/navigation.md#按知识点安排)。[使用说明](docs/navigation.md#笔记与资料)。
 
-**源码预览 · 背诵与口语**　进入「应用中心 → 背诵与口语 → 添加材料」，拍课本、上传图片或文档，也可以粘贴文字。核对后按段练习，把要复习的那一段加入今日待办。完成后到「练习记录」或「成绩与成长 → 学习记录」回看。[材料录入和记录](docs/navigation.md#背诵与口语)
+**背诵与口语**　进入「应用中心 → 背诵与口语 → 添加材料」，拍课本、上传图片或文档，也可以粘贴文字。核对后按段练习，把要复习的那一段加入今日待办。完成后到「练习记录」或「成绩与成长 → 学习记录」回看。[材料录入和记录](docs/navigation.md#背诵与口语)
 
 **语音操作**　点顶部麦克风开启语音唤醒。说「你好，同桌」，听到「在呢」后说「打开口语练习」。[小米遥控器](docs/navigation.md#小米遥控器)移到「系统设置 → 硬件接入」，按住语音键后由电脑麦克风收音。桌面版的「客户端设置」也收进了系统设置。
 
@@ -75,9 +75,9 @@
 
 | 家里怎么用 | 选哪个版本 |
 | --- | --- |
-| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 通用版 v2.7.0](#windows-安装版)，装好就能粘贴试题，先试一道 |
+| 就一台 Windows 电脑，晚上坐在孩子身边讲题 | [Windows 统一版 3.0.2](#windows-安装版)，装好就能粘贴试题，先试一道 |
 | 我在电脑上备课，孩子用平板看同一份卷子 | [Docker 版 v2.7.0](DOCKER.md)，适合在家里的电脑或 NAS 上部署 |
-| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.9](workbuddy/README.md)，独立的 Windows 程序，需另行授权 |
+| 平时已经在用 WorkBuddy，想用对话安排练习、核对一整份作业 | [WorkBuddy 专家版 1.3.9](workbuddy/README.md)，已随 Windows 统一版提供，连接时需授权 |
 
 > 第一次打开，资料库是空的。可以先[粘贴一道例题](#快速体验)。截图里的试卷、教材、图片和学习记录仅作演示，家庭资料和模型由使用者自备。
 
@@ -378,7 +378,7 @@
 | 家里想做的事 | 主要功能 | 从哪里开始 | 可用版本 |
 | --- | --- | --- | --- |
 | 安排今天的学习 | 今日任务、学习趋势、学科分布、订正进度 | [全局看板](#全局看板) | 已发布 |
-| 围绕一个知识点陪孩子练 | 选笔记、课文、试卷、原题、视频、英文歌或单词，排序后逐项完成 | [全局看板 → 学习待办 → 按知识点安排](docs/navigation.md#按知识点安排) | 源码预览，需开启学习留档 |
+| 围绕一个知识点陪孩子练 | 选笔记、课文、试卷、原题、视频、英文歌或单词，排序后逐项完成 | [全局看板 → 学习待办 → 按知识点安排](docs/navigation.md#按知识点安排) | Windows 3.0.2，需开启学习留档 |
 | 拿一道题备课 | 识别分题、配对答案、分级提示、变式练习 | [试卷与试题](#试卷与试题) | 已发布，识别与 AI 需配置 |
 | 确认孩子真会了 | 错因归类、预约复习、独立复测、学情报告 | [错题复习](#错题复习) | 已发布 |
 | 跟踪每次进步 | 成绩导入、目标线、得分率趋势、喜报、勋章、海报 | [成绩管理](#成绩管理) · [成长激励](#我还给儿子做了个积分系统) | 已发布 |
@@ -509,7 +509,7 @@
 
 ![当前资料统计和各栏目入口](docs/screenshots/33-catalog.png)
 
-**34　更新日志**　在「关于系统」里可以查看当前版本和历次更新。
+**34　更新日志**　到「系统设置 → 更新日志」查看改动。右上角铃铛用于家长公告。
 
 ![工作台内的更新日志](docs/screenshots/34-updates.png)
 
@@ -519,9 +519,9 @@
 
 **我想试的是，把“再出几道题”说得更具体一点。** 比如“选刚才算错的那道减法，换几个数，出五道题，先别给答案”。孩子做完，咱俩再一块儿核对。
 
-[下载安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe) · [安装和授权说明](workbuddy/README.md) · [专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip)
+[Windows 统一安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe) · [安装和授权说明](workbuddy/README.md) · [备用专家配置 ZIP](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip)
 
-**专家版 1.3.9** 请先运行安装包。重开 WorkBuddy 后，如果「我的专家」里没有家有同桌，再导入专家配置 ZIP。全新安装默认与同一 Windows 用户的通用版共用学习数据库，保留原有独立库和手动配对设置。使用专家需安装 WorkBuddy 并授权。
+**内含专家配置 1.3.9**　使用专家需安装 WorkBuddy 并授权。已装家有同桌 3.0.2 的家庭，直接从「系统设置 → 客户端设置」启用即可。重开 WorkBuddy 后，如果「我的专家」里没有家有同桌，再导入备用专家配置。
 
 | 家里要做的事 | WorkBuddy 版可以怎么用 |
 | --- | --- |
@@ -564,26 +564,28 @@
 
 ## 安装与升级
 
-只用一台 Windows 电脑，直接下载安装版就行。想在电脑上备课、拿平板坐到孩子身边讲题，可以在家里的电脑或 NAS 上部署 Docker 版，几台设备共用一份资料。已经用 WorkBuddy 的家庭可选[独立专家版](workbuddy/README.md)，只需下载对应的安装程序。
+电脑上陪孩子做题，下载 Windows 统一安装包即可。要在家用服务器或 NAS 上部署，可以用 Docker 版。两者的发布版本独立。
 
 ### Windows 安装版
 
-[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/download/v2.7.0/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
+[下载 FamilyTutor-Setup-x64.exe](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe) · [SHA-256 校验值](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt) · [更新日志](CHANGELOG.md)
 
-1. 下载并运行安装程序。默认安装在当前用户目录，不需要另装 Python 或 Docker。
-2. 在开始菜单打开「AI家教（开源版）」，浏览器会打开 [本机工作台](http://127.0.0.1:17933/)。按下方[快速体验](#快速体验)试一道题。
-3. 关掉网页后，服务仍在运行。要退出，点「系统设置 → 账号与显示 → 退出程序」。
+1. 在 Windows x64 上运行安装包。需要 Microsoft Edge WebView2 运行时，无需另装 Python。首次安装若暂时不用 WorkBuddy，选「否」。
+2. 从桌面打开「家有同桌」，按[快速体验](#快速体验)试一道题。可随时到「系统设置 → 客户端设置」启用 WorkBuddy、选择更新方式或手动检查更新。
+3. 关窗口会收进托盘。保存作业，结束手机协同和浏览器页面，再从托盘右键选「退出客户端」。开启两个入口时要分别退出。自动更新会在完全退出、没有活动任务时安装。
 
 <details>
 <summary>校验安装包、从旧版升级和卸载</summary>
 
-安装程序未签名。下载后在文件所在目录打开 PowerShell，运行下面的命令，与发布页的 SHA-256 校验值逐字核对。
+Windows 安装程序没有 Authenticode 发布者签名，系统可能提示未知发布者。下载后在文件所在目录打开 PowerShell，执行以下命令，核对发布页的 SHA-256。应用内更新另有签名和完整性校验。
 
 ```powershell
 Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256
 ```
 
-升级前先[备份资料](#数据与隐私)，退出旧程序，再运行新版安装包。同一台电脑、同一 Windows 用户可继续使用原免安装版的默认数据目录。之前设过 `TUTOR_DATA` 的，请保持相同设置。从 Windows「已安装的应用」卸载时会保留个人数据。
+升级前先[备份资料](#数据与隐私)，退出旧程序，再运行新版安装包。默认资料保存在当前用户的 `.family-tutor-local` 和 `.family-tutor-wb` 目录。若有手动配对、设置过 `TUTOR_DATA` 或两处均有数据库，请先核对两份资料，保留原目录。旧版和内测版需手动运行一次新安装包。
+
+程序按当前账户安装。需要移除时，请先完全退出并确认本机服务已停止。备份后移走桌面快捷方式和 `%LOCALAPPDATA%\FamilyTutorDesktop` 程序目录。该目录包含更新前的备份和浏览器资料，请妥善保留。单独安装过的旧版和 WorkBuddy 配置需另行管理。
 
 </details>
 
@@ -699,8 +701,8 @@ Set-Location workbuddy\src
 - Windows OCR 可安装 [requirements-windows.txt](requirements-windows.txt) 中的依赖。其他环境可配置 RapidOCR。源码版也支持自行安装 `llama-cpp-python`，把 GGUF 模型放入 `models` 目录。
 - 额外安装 `httpx`、`playwright` 和 Edge 后，可分别运行 `test_local.py`、`test_workspace.py`、`test_study.py`、`test_review.py`、`test_extensions.py` 和 `test_docker.py`。测试用独立临时数据目录。设 `TUTOR_TEST_VIDEO=1` 可额外测试配音视频生成。
 - 新版回归测试覆盖 `test_packs.py`、`test_family53.py`、`test_transfer.py`，以及 `workbuddy/test_shared_library.py`、`workbuddy/test_family_scope.py`、`workbuddy/test_worksheet_ui.py`、`workbuddy/src/test_curriculum.py`。使用临时资料库和模拟数据。
-- 构建 Windows 安装包请使用干净的 Windows x64、Python 3.12 环境，安装 Windows 依赖和 Inno Setup 6，运行 `.\build-windows.ps1 -Iscc "ISCC.exe 的完整路径"`。脚本重新生成 `dist/FamilyTutor` 并输出安装包和校验值。请在独立构建目录操作。
-- [releases.json](releases.json) 第一条记录决定当前版本。发布前同步版本公告、`installer.iss`、[更新日志](CHANGELOG.md) 和下载链接。用空数据目录验证安装、导入、讲题、复习及卸载。请勿将个人记录、教材、音视频、模型、账号或配置放入发行包。
+- Windows 3.x 桌面客户端按[统一安装包构建说明](windows/README.md)编译。根目录 `build-windows.ps1` 和 Inno Setup 脚本保留给旧版浏览器入口。
+- [releases.json](releases.json) 用于显示更新日志。桌面版版本号由 `JT_VERSION` 指定。请使用隔离资料进行安装、升级、恢复和学习回归测试。不要把家庭资料、账号、个人配置或签名私钥放入发行包。
 
 </details>
 

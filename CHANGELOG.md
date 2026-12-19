@@ -2,7 +2,13 @@
 
 [项目首页](README.md) · [功能思维导图](docs/feature-map.png) · [截图目录](docs/screenshots/README.md) · [全部发布版本](https://github.com/zhangping121-bit/family-tutor-local/releases)
 
-## 2026-12-19 · 源码预览
+## 2026-12-19 · Windows 3.0.2
+
+### 一次安装，按需启用 WorkBuddy
+
+- 统一桌面程序默认使用本地版。安装时或安装后都能启用 WorkBuddy。两个入口共用家庭资料和更新设置。
+- 在「系统设置 → 客户端设置 → 软件更新」选择自动、提醒或手动更新。程序验证更新签名，备份资料并用副本试运行，检查通过后切换版本。
+- 从旧版或内测版升级，请先备份资料、完全退出旧程序，再运行[统一安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe)。
 
 ### 从家长指南直接打开要用的功能
 

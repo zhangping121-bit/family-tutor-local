@@ -2,17 +2,17 @@
 
 从错题查完薄弱点，可以回原题复测。工作台按[七个栏目](../docs/navigation.md)组织功能，支持导题草稿和[数学知识地图](../docs/math7.md)。家长可在「应用中心 → WorkBuddy」找到专家工具。
 
-**[WorkBuddy 专家版 1.3.9](https://github.com/zhangping121-bit/family-tutor-local/releases/tag/workbuddy-v1.3.9)**　Windows 64 位电脑请先下载完整安装包。仅在安装后找不到专家时，再导入备用配置包。
+**Windows 3.0.2 内含 WorkBuddy 专家配置 1.3.9。** 默认安装本地版。安装时选择启用 WorkBuddy，或以后从「系统设置 → 客户端设置」启用。无需另装专家版程序。
 
-[完整安装包（Windows x64）](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Setup.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip) · [回到项目首页](../README.md)
+[Windows 统一安装包](https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe) · [备用专家配置包](https://github.com/zhangping121-bit/family-tutor-local/releases/download/workbuddy-v1.3.9/FamilyTutorWB-Expert-1.3.9.zip) · [回到项目首页](../README.md)
 
 **家长先选题，再让助手帮忙。** 比如，把孩子原先的算法和正确答案放在一起，先问他是在哪一步算错了。等他自己改完，再请助手换几个数，出两道同类题，先把答案收起来。
 
 这个安装包包含独立工作台、专家配置、12 项技能和本机连接程序。家长可在工作台查看学习驾驶舱和成绩，按需授权专家。用 Docker 或普通 Windows 版的家庭可以继续使用原来的程序。仅需要离线讲题、错题复测时，无需安装 WorkBuddy。
 
-## 源码预览 · 陪学清单、背诵与口语
+## Windows 3.0.2 · 陪学清单、背诵与口语
 
-以下改动已同步到共用源码，尚未包含在上面的 1.3.9 安装包中。
+以下功能已随统一版发布。之前安装独立程序的家庭，请先[备份并核对资料](../README.md#windows-安装版)。
 
 - [家长指南](../docs/navigation.md#家长指南)支持直接跳到群作业、自备资料、成绩管理等功能。铃铛显示家长公告，系统设置中可查更新日志。
 
@@ -55,7 +55,7 @@
 
 ## 安装与连接
 
-1. 先登录一次 WorkBuddy。备份学习资料并退出旧工作台和 WorkBuddy，再在家长电脑上运行 `FamilyTutorWB-Setup.exe`。安装程序会备份并合并家教相关的本机配置，登记 12 个技能和连接器。旧版独立资料库保留原有路径。
+1. 先登录一次 WorkBuddy。备份学习资料并退出旧工作台和 WorkBuddy，再运行 `FamilyTutor-Setup-x64.exe`，或在已安装的统一版中点「系统设置 → 客户端设置 → 启用或连接 WorkBuddy」。同意合并配置后，程序会备份相关设置并登记技能和连接器。
 
 2. 完全退出并重新打开 WorkBuddy，新建会话。如果「我的专家」中没有 家有同桌，可导入 FamilyTutorWB-Expert-1.3.9.zip。此包只含专家配置和技能，需要先安装电脑程序。
 
@@ -102,4 +102,4 @@ $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py verify.py src/dist/FamilyTutor --artifacts qa
 ```
 
-`dist/FamilyTutorWB-Setup.exe` 是给家长使用的安装程序。`dist/FamilyTutorWB-Expert-1.3.9.zip` 只用于手动导入配置。测试使用隔离目录和模拟题，不需要真实的孩子资料。工具连通性测试不代表已验证你的 WorkBuddy 账号、云端额度或手机端服务。
+以上脚本用于旧版独立专家程序。新版本按[统一安装包说明](../windows/README.md)构建。专家配置 ZIP 仅供手动导入。隔离测试使用模拟数据，不包含真实账号和云端额度验证。
