@@ -242,6 +242,15 @@ def change_scores47(c,data,prefix):
     or any(type(value.get(f)) not in (int,float) for f in ('score','max'))
     or not 0<=value['score']<=value['max']<=99999 or value['max']<=0):
    raise HTTPException(422,'请核对成绩、满分和记录版本。')
+ # A stale second tab must not bind the same paper to a different result.
+ linked={v.get('paper45') for name,v in bag.items() if name not in changes and isinstance(v,dict) and v.get('paper45')}
+ for name,value in changes.items():
+  if not value or not value.get('paper45'):continue
+  paper=value['paper45']
+  if not isinstance(paper,str):raise HTTPException(422,'请核对试卷。')
+  if paper in linked and paper!=(bag.get(name) or {}).get('paper45'):
+   raise HTTPException(409,'这份试卷已有成绩，请刷新后核对。')
+  linked.add(paper)
  bag.update(changes)
  c.execute('insert or replace into saved values(?,?)',(key,j(bag)))
  return dict(scores47=bag)

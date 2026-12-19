@@ -139,7 +139,7 @@ function list(y = 0) {
     items = a.filter((x) => matches(x, filter))
   screen(
     'list',
-    `<div class="row top">${B('← 我的试卷', 'today()', 'flat')}<span class="push"></span>${B('知识点课堂', 'mapView()', 'green') + B('看原卷', 'paper()')}${book.built ? B('评分标准', 'paper(1,true)') : book.keys?.length ? B('配套答案', 'paper(1,true)') : ''}</div><h1>${H(book.name)}</h1><small>${badge(book)}　·　${book.pages.length} 页 · ${book.items.length} 道题 · ${book.built ? '90 分钟 · 120 分　卷头写第二单元，文件与答案写第三单元' : '请核对题图及答案'}</small>${pct()}
+    `<div class="row top">${B('← 我的试卷', 'today()', 'flat')}<span class="push"></span>${B('知识点课堂', 'mapView()', 'green') + B('看原卷', 'paper()')}${book.built ? B('评分标准', 'paper(1,true)') : book.keys?.length ? B('配套答案', 'paper(1,true)') : ''}</div><h1>${H(book.name)}</h1><small>${badge(book)}　·　${book.pages.length} 页 · ${book.items.length} 道题 · ${book.built ? '90 分钟 · 120 分　卷头写第二单元，文件与答案写第三单元' : '请核对题图及答案'}</small>${report23.paperMark99(book,all.indexOf(book))}${pct()}
  ${jobsPanel()}${groupTabs()}${sharedEditor38()}${itemBar17()}<div class="row top">${['全部', '未讲', '已讲', '错题'].map((f, j) => B(f + ' ' + a.filter((i) => matches(i, j)).length, 'filter=' + j + ';list()', filter === j ? 'hot' : '')).join('')}<select class="push" aria-label="按知识点" onchange="selectGroup(+this.value)"><option value=-1>全部知识点</option>${topics
    .concat([['待确认']])
    .map(([name], t) =>
@@ -1281,6 +1281,7 @@ function setSubject(v) {
 }
 function reassign(i) {
   let v = $('subject' + i).value
+  if(!report23.protect99(all[i],{...meta(all[i]),subject:v}))return
   histFor(all[i]).subject = v
   save()
   activeSubject = v
@@ -1784,6 +1785,7 @@ function changeMeta(i) {
   let o = all[i],
     m = readMeta(i)
   if (o.built) m.subject = '数学'
+  if(!report23.protect99(o,m))return
   Object.assign(histFor(o), m)
   save()
   activeSubject = m.subject
@@ -7281,13 +7283,97 @@ const report23 = (() => {
    a.href=URL.createObjectURL(new Blob(['\uFEFF日期,学科,得分,满分,场次,考试类型\r\n',rows.map(x=>[x.date,x.subject,x.score,x.max,x.exam47||'',x.type47||'其他'].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
    a.download=rows.length?choose45()+'-'+tag+'成绩.csv':'成绩导入模板.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
- function edit45(rows,source,oldKey='',paperId='',note=''){
-   const base=get11('scores23')
+
+ // A provisional paper maximum is only used until this learner links a result.
+ // Read confirmed marks directly from scores23, including after a correction.
+ function mayLink99(){
+   return !student24.active()&&!guard29.visitor&&!guard29.blocked
+ }
+ function fits99(o,subject,grade){
+   return o&&!o.built&&!o.cards&&subjectOf(o)===subject&&meta(o).grade===grade
+ }
+ function matching99(row){
+   return row.paper45&&all.find(o=>o.id===row.paper45&&fits99(o,row.subject,row.grade45||'七年级'))
+ }
+ function linked99(o){
+   if(!o||o.built||!mayLink99())return []
+   return records(meta(o).grade).filter(x=>x.paper45===o.id&&x.subject===subjectOf(o))
+ }
+ function paperMark99(o,i){
+   if(i<0||!o||o.built||o.cards||!mayLink99())return ''
+   const rows=linked99(o),r=rows[0],max=histFor(o).paperMax99
+   const label=r?`成绩 ${r.score} / ${r.max} · ${rate45(r)}%${rows.length>1?' 等 '+rows.length+' 条':''}`:
+     (max?'满分 '+max+' · ':'')+'录入或关联成绩'
+   return `<button type="button" class="paperMark99" onclick="report23.mark99(${i})" aria-label="${esc45(o.name)}，${esc45(label)}">${esc45(label)}</button>`
+ }
+ function mark99(i){
+   const o=all[i]
+   if(!o||o.built||o.cards||!mayLink99())return
+   const {grade,subject,kind,week}=meta(o)
+   year45=grade
+   const rows=linked99(o)
+   if(rows.length===1)return edit45(rows,'',rows[0].key,o.id)
+   if(rows.length>1){
+     const d=panel45('pickMark99','选择本次要核对的成绩',rows.map((r,i)=>`<button data-idx="${i}">${esc45([r.date,r.type47,r.exam47,r.score+' / '+r.max].filter(Boolean).join(' · '))}</button>`).join(''))
+     d.querySelectorAll('[data-idx]').forEach(b=>b.onclick=()=>{
+       const r=rows[b.dataset.idx];d.close();edit45([r],'',r.key,o.id)
+     })
+     return
+   }
+   const max=histFor(o).paperMax99
+   edit45([{date:fmt(new Date()),subject,max:max||100,defaultMax98:!max,type47:kind,
+     exam47:kind==='周测'&&week?'第 '+week+' 周':''}],'手动录入','',o.id)
+ }
+ function protect99(o,m){
+   if((m.grade!==meta(o).grade||m.subject!==subjectOf(o))&&linked99(o).length){
+     tip('这份试卷已关联成绩。请先在成绩中取消关联，再修改年级或学科。')
+     return false
+   }
+   return true
+ }
+ function full99(o){
+   if(o.built||o.cards||!mayLink99())return ''
+   const [r]=linked99(o)
+   if(r)return `<p>得分 ${r.score} / ${r.max} · 得分率 ${rate45(r)}%。点试卷旁的成绩可以一起修改得分和满分。</p>`
+   return `<label>试卷满分<input id="paperMax99" type="number" step=".01" min=".01" max="99999" value="${esc45(histFor(o).paperMax99||100)}" required></label>`
+ }
+ function viewPaper99(r){
+   const i=all.indexOf(matching99(r))
+   if(i>=0&&mayLink99())choose(i)
+   else tip('当前档案中未找到匹配的试卷。')
+ }
+ function scoreLink99(row){
+   const o=matching99(row)
+   return o&&mayLink99()?`<button type="button" class="paperMark99" data-view99="${esc45(row.key)}">看试卷 · ${esc45(o.name)}</button>`:''
+ }
+ function offer99(d,f,o,base){
+   const m=meta(o)
+   const candidates=records(m.grade,base).filter(x=>x.subject===m.subject&&!x.paper45)
+   if(!candidates.length)return
+   const label=document.createElement('label')
+   label.className='existing99'
+   label.innerHTML='关联已有成绩<select><option value="">新录一次，或选择已有记录</option></select>'
+   const pick=label.querySelector('select')
+   for(const row of candidates){
+     pick.add(new Option([row.date,row.type47,row.exam47,row.score+' / '+row.max].filter(Boolean).join(' · '),row.key))
+   }
+   pick.onchange=()=>{
+     const row=candidates.find(x=>x.key===pick.value)
+     if(!row)return
+     d.remove()
+     edit45([row],'',row.key,o.id,'请核对这次考试。仅关联试卷会保留原成绩和喜报。',base)
+   }
+   f.before(label)
+ }
+ function edit45(rows,source,oldKey='',paperId='',note='',base=get11('scores23')){
+   const origin=all.find(o=>o.id===paperId)
+   const level=choose45(),learner=learner47
    const d=panel45('editScore45',oldKey?'修改成绩':note?'核对识别结果':'录入成绩',`
     <p>${esc45(choose45())} · ${esc45(note||'同日同科有多场考试时，请填写不同的场次名称。')}</p>
-    ${!oldKey&&!note?'<div class="drop97">也可拖入成绩截图、PDF 或表格，或粘贴截图。</div>':''}<form id="scoreForm23"><div id="examFields47"><label>考试类型<select name="type47">${opts(kinds,rows[0]?.type47||'其他')}</select></label><label>场次名称<input name="exam47" maxlength="48" placeholder="如，上午周测" value="${esc45(rows[0]?.exam47||'')}"></label></div><div id="rows45"></div><div class="row">
-    <button class="green">${note?'核对并保存':'保存成绩'}</button>${oldKey?'':'<button type="button" data-add>再加一科</button>'}</div></form>`)
+    ${!oldKey&&!note&&!paperId?'<div class="drop97">也可拖入成绩截图、PDF 或表格，或粘贴截图。</div>':''}<form id="scoreForm23"><div id="examFields47"><label>考试类型<select name="type47">${opts(kinds,rows[0]?.type47||'其他')}</select></label><label>场次名称<input name="exam47" maxlength="48" placeholder="如，上午周测" value="${esc45(rows[0]?.exam47||'')}"></label></div><div id="rows45"></div><div class="row">
+    <button class="green">${note?'核对并保存':'保存成绩'}</button>${oldKey||paperId?'':'<button type="button" data-add>再加一科</button>'}</div></form>`)
    const f=d.querySelector('form'),host=f.querySelector('#rows45')
+   if(origin&&!oldKey&&mayLink99())offer99(d,f,origin,base)
    function add(r){
      const div=document.createElement('div');div.className='row45'
      const useDefault=!!r.defaultMax98||(!r.max&&!(Number(r.score)>100))
@@ -7298,38 +7384,96 @@ const report23 = (() => {
        <label>得分<input type="number" step=".01" min="0" max="99999" required name="score" value="${esc45(r.score)}"></label>
        <label>满分<input type="number" step=".01" min=".01" max="99999" required name="max" value="${esc45(r.max)}"></label>${oldKey?'':'<button type="button" aria-label="移除本行">×</button>'}`
      host.append(div)
-     if(useDefault){
-       div.dataset.defaultMax98='1'
-       const input=div.querySelector('[name=max]')
-       const hint=document.createElement('small')
-       hint.textContent='默认 100，可修改'
-       input.after(hint)
-       input.addEventListener('input',()=>{delete div.dataset.defaultMax98;hint.remove()},{once:true})
+     const score=div.querySelector('[name=score]'),max=div.querySelector('[name=max]'),sel=div.querySelector('[name=subject]')
+     const extra=document.createElement('div')
+     extra.className='pair99'
+     extra.innerHTML='<label>关联试卷<select aria-label="关联试卷"></select></label><small aria-live="polite"></small>'
+     div.append(extra)
+     const picker=extra.querySelector('select'),hint=extra.querySelector('small')
+     let manual=false,initial=r.max||'',defaulted=useDefault
+     const start=paperId||r.paper45||''
+     function render(){
+       const o=all.find(v=>v.id===picker.value)
+       const full=o&&histFor(o).paperMax99
+       const parts=[]
+       if(defaulted&&max.value==='100')parts.push('默认满分 100，可修改')
+       div.dataset.defaultMax98=defaulted&&max.value==='100'?'1':''
+       if(full&&Number(max.value)!==+full&&(!oldKey||r.paper45!==picker.value))parts.push('原卷满分 '+full+'，请核对后保存')
+       if(score.value&&max.value&&+max.value>0&&+score.value>=0){
+         parts.push(+score.value>+max.value?'得分不能超过满分':'得分率 '+rate45({score:+score.value,max:+max.value})+'%')
+       }
+       if(start&&!picker.value)parts.push('保存后该成绩不关联试卷')
+       if(picker.value&&o&&meta(o).kind!=='其他'&&f.elements.type47.value!=='其他'&&meta(o).kind!==f.elements.type47.value)parts.push('考试类型与试卷不同，请确认场次')
+       hint.textContent=parts.join(' · ')
+     }
+     function apply(){
+       const o=all.find(v=>v.id===picker.value),full=o&&histFor(o).paperMax99
+       if(!manual){
+         const usePaper=full&&(!oldKey||r.paper45!==picker.value)&&(useDefault||!initial||!oldKey&&!note)
+         max.value=usePaper?full:initial
+         defaulted=useDefault&&!usePaper
+       }
+       render()
+     }
+     function populate(id){
+       picker.replaceChildren(new Option('不关联',''))
+       const options=mayLink99()?all.filter(o=>fits99(o,sel.value,level)):[]
+       for(const o of options){
+         const m=meta(o),linked=linked99(o)[0]
+         if(linked&&o.id!==start)continue
+         const full=linked?.max||histFor(o).paperMax99
+         picker.add(new Option([o.name,m.term,m.kind,full?'满分 '+full:''].filter(Boolean).join(' · '),o.id))
+       }
+       picker.parentElement.hidden=picker.options.length===1&&!start
+       picker.value=options.some(o=>o.id===id)?id:''
+       apply()
+     }
+     score.oninput=render
+     max.oninput=()=>{manual=true;defaulted=false;render()}
+     picker.onchange=()=>{
+       if(picker.value&&!oldKey&&!note&&f.elements.type47.value==='其他'&&host.children.length===1){
+         const kind=meta(all.find(o=>o.id===picker.value)).kind
+         if(kinds.includes(kind))f.elements.type47.value=kind
+       }
+       apply()
+     }
+     f.elements.type47.addEventListener('change',render)
+     populate(start)
+     sel.onchange=()=>{
+       if(!manual&&!oldKey&&!note)initial=goal45(sel.value)?.max||100
+       populate(paperId||'')
      }
      const del=div.querySelector('button')
      if(del)del.onclick=()=>{if(host.children.length>1)div.remove();else d.querySelector(':scope > [role=status]').textContent='至少保留一行，或点关闭。'}
-     const sel=div.querySelector('select')
-     sel.onchange=()=>{if(!oldKey&&!note)div.querySelector('[name=max]').value=goal45(sel.value)?.max||100}
    }
    rows.forEach(add)
-   if(!oldKey)f.querySelector('[data-add]').onclick=()=>add({date:host.querySelector('input').value,max:100})
+   if(!oldKey&&!paperId)f.querySelector('[data-add]').onclick=()=>add({date:host.querySelector('input').value,max:100})
    f.onsubmit=async e=>{
      e.preventDefault()
      if(f.dataset.saving)return
      const button=f.querySelector('button.green')
      f.dataset.saving='1';button.disabled=true
      try{
-       const raw=[...host.children].map(r=>[...r.querySelectorAll('input,select')].map(x=>x.value).join(',')).join('\n')
+       if(level!==choose45()||learner!==learner47||student24.active()||guard29.visitor||guard29.blocked)throw Error('当前档案或年级已切换，请关闭后重新录入。')
+       const raw=[...host.children].map(r=>[...r.querySelectorAll('input[name],select[name]')].map(x=>x.value).join(',')).join('\n')
        const name=f.elements.exam47.value.trim()
        if(/[,，\t]/.test(name))throw Error('场次名称请勿含逗号或制表符。')
        const enriched=raw.split('\n').map(x=>x+','+name+','+f.elements.type47.value).join('\n')
        const parsed=parse(enriched)
        parsed.forEach((x,i)=>{
          const data=host.children[i].dataset
+         const link=host.children[i].querySelector('.pair99 select').value
+         if(link&&!fits99(all.find(o=>o.id===link),x.subject,level))throw Error('试卷与成绩的年级或学科不一致。')
+         if(link||oldKey)x.paper45=link
          if(data.rawId97)x.rawId97=data.rawId97
          if(data.defaultMax98&&x.max===100)x.defaultMax98=true
        })
-       if(await commit45(parsed,source,false,oldKey,paperId,base)){d.close();if($('result47'))hub47.exams(parsed[0].key)}
+       if(await commit45(parsed,source,false,oldKey,base)){
+         d.close()
+         if($('result47'))hub47.exams(parsed[0].key)
+         if($('rows14'))paintDesk14()
+         else if(view==='list')list(window.scrollY)
+       }
      }catch(e){d.querySelector(':scope > [role=status]').textContent=e.message}finally{delete f.dataset.saving;button.disabled=false}
    }
  }
@@ -7359,7 +7503,7 @@ const report23 = (() => {
      finally{e.target.disabled=false;submit.disabled=false}
    }
    const base=get11('scores23')
-   submit.onclick=async()=>{submit.disabled=true;try{if(await commit45(parse(ta.value),'表格导入',true,'','',base))d.close()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}}
+   submit.onclick=async()=>{submit.disabled=true;try{if(await commit45(parse(ta.value),'表格导入',true,'',base))d.close()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}}
  }
  // School mini-program cards have a title and a score table separated by
  // an advertisement. Use only the exam heading and the student's own rows.
@@ -7589,20 +7733,26 @@ const report23 = (() => {
      Object.assign(get11('targets45'),changes);save();d.close();show();$('scoreMsg23').textContent='目标已更新，下次录入时生效。'
    }
  }
- async function commit45(arr,source,batch,oldKey='',paperId='',base=get11('scores23')){
+ async function commit45(arr,source,batch,oldKey='',base=get11('scores23')){
    const bag={...base}
    const replace=arr.filter(x=>bag[x.key]&&x.key!==oldKey&&(bag[x.key].score!==x.score||bag[x.key].max!==x.max))
    if(oldKey&&arr.some(x=>x.key!==oldKey&&bag[x.key]))throw Error('这一场已有该科成绩。请核对日期、场次和学科。')
    const changed=arr.filter(({key,score,max,defaultMax98})=>bag[key]?.score!==score||bag[key]?.max!==max||(bag[key]?.defaultMax98&&!defaultMax98))
    // A parent may enter the score before the paper arrives. Link the scan
    // atomically without replacing the earlier achievement or issuing it twice.
-   const attach=paperId?arr.filter(r=>{
+   const attach=arr.filter(r=>{
      const prior=bag[r.key]
-     return prior&&prior.paper45!==paperId&&prior.score===r.score&&prior.max===r.max
-   }):[]
+     return prior&&r.paper45!==undefined&&(prior.paper45||'')!==r.paper45&&!changed.includes(r)
+   })
    if(!changed.length&&!attach.length)throw Error('这些成绩已记录，无需重复导入。')
-   if(paperId&&arr.some(r=>bag[r.key]?.paper45&&bag[r.key].paper45!==paperId)&&
-      !confirm('这场考试已经关联另一份试卷。改为本次导入的试卷吗？原试卷仍保留在「我的试卷」。'))return false
+   for(const row of arr){
+     const id=row.paper45
+     if(!id)continue
+     if(Object.entries(base).some(([k,v])=>k!==oldKey&&k!==row.key&&v?.paper45===id)||
+        arr.some(x=>x!==row&&x.paper45===id))throw Error('这份试卷已关联另一条成绩。请从「我的试卷」打开原成绩修改，或先取消关联。')
+     const prior=base[oldKey||row.key]
+     if(prior?.paper45&&prior.paper45!==id&&!confirm('这条成绩已关联其他试卷，确认更换吗？两份原卷都会保留。'))return false
+   }
    if(changed.length&&(batch||replace.length)&&!confirm('保存到'+choose45()+'，共 '+changed.length+' 条成绩'+(replace.length?'，其中替换同场同科 '+replace.length+' 条':'')+'，确定继续？'))return false
    const old=bag[oldKey]
    if(oldKey&&oldKey!==arr[0].key)bag[oldKey]=null
@@ -7610,7 +7760,7 @@ const report23 = (() => {
      const prior=bag[key]||old
      if(prior?.rawId97&&!r.rawId97)r.rawId97=prior.rawId97
      const target45=prior&&prior.subject===r.subject?prior.target45||null:goal45(r.subject)
-     bag[key]={...r,grade45:choose45(),target45,rev45:crypto.randomUUID(),source45:source||prior?.source45||'手动录入',paper45:paperId||prior?.paper45||''}
+     bag[key]={...r,grade45:choose45(),target45,rev45:crypto.randomUUID(),source45:source||prior?.source45||'手动录入',paper45:r.paper45??prior?.paper45??''}
    }
    memo45=null
    const now=records(choose45(),bag)
@@ -7621,10 +7771,11 @@ const report23 = (() => {
    memo45=null
    const changes=Object.fromEntries(changed.map(({key})=>[key,bag[key]]))
    if(oldKey&&oldKey!==arr[0].key)changes[oldKey]=null
-   for(const {key} of attach)changes[key]={...bag[key],paper45:paperId,rev45:crypto.randomUUID(),resultRev45:resultRev45(bag[key])||''}
+   for(const {key,paper45} of attach)changes[key]={...bag[key],paper45,rev45:crypto.randomUUID(),resultRev45:resultRev45(bag[key])||''}
    await saveScores48(base,changes)
    if(attach.length&&!changed.length){
-     tip('试卷已关联到原成绩，可以从考试中心打开。')
+     if($('grades45'))draw45()
+     tip(attach.some(r=>r.paper45)?'试卷已关联到原成绩，未重复计分。':'已取消关联，原卷和成绩都保留。')
      return true
    }
    const wins=gains45().filter(w=>changed.some(x=>x.key===w.row.key))
@@ -7741,7 +7892,7 @@ const report23 = (() => {
    $('scoreList23').innerHTML=visible.slice(page*20,page*20+20).map(r=>{
      const delta=compare(r,all),win=win45(r,all)
      const tags=[win?.full?'满分':'',win?.met?'达标':'',delta?.mark||'首次记录'].filter(Boolean).join(' · ')
-     return `<div class="item45"><div><b>${esc45(r.subject)}</b><small>${r.date} · ${esc45([r.type47,r.exam47,r.source45||'手动录入'].filter(Boolean).join(' · '))}</small></div>
+     return `<div class="item45"><div><b>${esc45(r.subject)}</b><small>${r.date} · ${esc45([r.type47,r.exam47,r.source45||'手动录入'].filter(Boolean).join(' · '))}</small>${scoreLink99(r)}</div>
      <div><b>${r.score} / ${r.max}</b><small>${r.defaultMax98?"默认满分 · ":""}得分率 ${rate45(r)}%${r.target45?' · 目标 '+rate45(r.target45)+'%':''}</small></div>
      <div>${win?`<button class="win45" data-win="${esc45(r.key)}">${tags} · 喜报</button>`:esc45(tags)}</div>
      <div class="row"><button data-fix="${esc45(r.key)}">修改</button><button data-remove="${esc45(r.key)}">删除</button></div></div>`
@@ -7750,9 +7901,10 @@ const report23 = (() => {
    const shown=get11('scores23')
    $('scoreList23').onclick=async e=>{
      const b=e.target.closest('button');if(!b)return
-     const key=b.dataset.win||b.dataset.fix||b.dataset.remove,r=all.find(x=>x.key===key)
+     const key=b.dataset.view99||b.dataset.win||b.dataset.fix||b.dataset.remove,r=all.find(x=>x.key===key)
      if(!r)return
      if(b.dataset.win)return show45([win45(r,all)])
+     if(b.dataset.view99)return viewPaper99(r)
      if(b.dataset.fix)return edit45([r],'',r.key)
      if(confirm('删除 '+r.date+' 的'+r.subject+'成绩？图表和喜报会一起更新。')){
        b.disabled=true
@@ -7811,7 +7963,7 @@ const report23 = (() => {
       review45(result,true,subject,id)
     }
   }
-  return { show, share, review, compare, parse, mount45, rows47:records,schoolRows97,schoolDetail97, new47, scanPaper45 }
+  return { show, share, review, compare, parse, mount45, rows47:records,schoolRows97,schoolDetail97, new47, scanPaper45, paperMark99, mark99, full99, protect99, matching99 }
 })()
 
 // Defer probing until a card approaches the viewport. Keep at most two probes alive.
@@ -8564,7 +8716,7 @@ function editBook14(i) {
   const o = all[i],
     d = $('videoPane')
   deskMenu14 = i
-  d.innerHTML = `<form class="new11 fix14" onsubmit="event.preventDefault();saveBook14(${i})"><h2>试卷信息</h2><label>名称<input type=text required maxlength=150 id=name14 value="${H(o.name)}"></label>${inputsMeta(i, o)}<div class=tools11>${B('查看原卷', `choose(${i},2)`)}${B('按知识点讲', `choose(${i},1)`)}${B('找视频', `openSubjectVideos(${i})`)}</div><div class=row><button class=push type=button onclick="$('videoPane').close()">取消</button><button class=green type=submit>保存修改</button></div></form>`
+  d.innerHTML = `<form class="new11 fix14" onsubmit="event.preventDefault();saveBook14(${i})"><h2>试卷信息</h2><label>名称<input type=text required maxlength=150 id=name14 value="${H(o.name)}"></label>${inputsMeta(i, o)}${report23.full99(o)}<div class=tools11>${B('查看原卷', `choose(${i},2)`)}${B('按知识点讲', `choose(${i},1)`)}${B('找视频', `openSubjectVideos(${i})`)}</div><div class=row><button class=push type=button onclick="$('videoPane').close()">取消</button><button class=green type=submit>保存修改</button></div></form>`
   for (let b of d.querySelectorAll('.tools11 button')) b.type = 'button'
   if (o.built) $('subject' + i).disabled = true
   d.showModal()
@@ -8573,8 +8725,11 @@ function saveBook14(i) {
   const o = all[i],
     name = $('name14').value.trim()
   if (!name) return tip('请填写试卷名称')
+  const m=readMeta(i)
+  if(!report23.protect99(o,m))return
+  if($('paperMax99'))m.paperMax99=Number($('paperMax99').value)||null
   o.name = name
-  Object.assign(histFor(o), readMeta(i), { name })
+  Object.assign(histFor(o), m, { name })
   save()
   $('videoPane').close()
   if (view === 'today') paintDesk14()
@@ -8601,7 +8756,7 @@ function bookRow14(o, i) {
   const title = `${m.term} · ${m.kind}${m.week ? ' · 第 ' + m.week + ' 周' : ''}`
   return `<div class=paperRow14><span class=subjectTag14>${H(m.subject)}</span>
  <div class=text14><button class=title14 onclick="choose(${i})">${o.built?"示例卷 · ":""}${H(o.name)}</button>
- <small>${H(title)} · ${total} 道题 · <span style="white-space:nowrap">${state}</span></small>${todo.length ? B('核对 ' + todo.length + ' 道题 →', 'proofOpen17(' + i + ')', 'flat review17') : ''}</div>
+ <small>${H(title)} · ${total} 道题 · <span style="white-space:nowrap">${state}</span></small>${report23.paperMark99(o,i)}${todo.length ? B('核对 ' + todo.length + ' 道题 →', 'proofOpen17(' + i + ')', 'flat review17') : ''}</div>
  <div class=meter14 title="进入讲题即计入已学，重复学习只算一次。已标记讲完 ${done} 题"><small>已学 ${studied} / ${total}</small><progress aria-label="学习进度" value="${studied}" max="${total || 1}"></progress></div>
  <div class=action14>${total ? B(studied === total ? '回顾试卷' : studied ? '接着讲' : hasLast ? '继续讲题' : '开始讲题', `${studied === total ? 'choose' : studied || hasLast ? 'resumeOld' : 'next17'}(${i})`, 'go14') : ''}${B(total ? '题目列表' : '看原卷', `choose(${i})`)}${B('改名', 'rename23(' + i + ')', 'rename23')}<button class=etc14 title="试卷信息、原卷与资料" aria-label="${H(o.name)}的更多操作" onclick="editBook14(${i})">•••</button></div></div>`
 }

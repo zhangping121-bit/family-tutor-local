@@ -92,6 +92,7 @@
 !study-notes.js
 !test_study_notes.py
 !test_exam_center.py
+!test_paper_scores.py
 !test_parent_guide.py
 !workbuddy/src/study-notes.js
 !math7-core.js

@@ -32,7 +32,9 @@ def read_rows(lines,paper=False):
  def field(pattern,s):
   m=re.search('(?:'+pattern+r')\s*[:=]?\s*('+NUM+')',s)
   return m[1] if m else ''
- limit=field('满分|卷面总分',text)
+ # A subject-specific full mark cannot supply the denominator of another subject.
+ limit=field('满分|卷面总分',text) if len(set(re.findall(SUB,text)))<=1 else ''
+ if not limit:limit=field('各科满分|每科满分',text)
  def add(sub,score,full,when):
   if not clean_num(score):return
   if any(x['subject']==sub for x in pairs):return

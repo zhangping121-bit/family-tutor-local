@@ -207,7 +207,7 @@ const hub47=(()=>{
    const shown=new Set()
    for(const r of a){
     if(!r.paper45||shown.has(r.paper45))continue
-    const paper=all.find(o=>o.id===r.paper45)
+    const paper=report23.matching99(r)
     if(!paper)continue
     shown.add(r.paper45)
     const row=document.createElement('div')
