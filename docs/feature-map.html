@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>家有同桌 · 系统思维导图</title>
+<title>家有同桌｜功能思维导图与系统架构</title>
+<meta name="description" content="家有同桌两页互动思维导图。查看七个主栏目、语音与手机联动，以及家庭身份、资料管理、复习反馈和备份迁移。">
+<link rel="icon" href="./official/app.ico">
 <style>
 /* 家有同桌 · 两个入口共用。仅定义变量，不改变旧版布局。 */
 :root {
@@ -123,16 +125,17 @@ dialog button{background:var(--jt-brand);color:var(--jt-surface);border:none;min
  .sheet+.sheet{break-before:page}
  .map{display:block;border:0}
 }
+.back{justify-content:flex-start;margin-bottom:16px;gap:4px 14px}.back a{display:inline-flex;align-items:center;min-height:44px;color:var(--jt-brand);text-underline-offset:4px} @media print{.back{display:none}}
 </style>
 </head><body>
 <main>
-<header>
-<h1>系统思维导图</h1>
+<header class="back"><a href="./">← 官网</a><a href="./guide.html">使用说明</a><a href="./faq.html">常见问题</a><a href="./share.html">分享</a><a href="./#install">下载</a></header><header>
+<h1>家有同桌思维导图</h1>
 <div class="row"><label for="query">查找<input id="query" type="search" placeholder="试试「背诵」「手机」"></label><button id="print">打印两页</button></div>
 </header>
 <nav aria-label="思维导图"><button id="features" aria-pressed="true">功能导航</button><button id="system" aria-pressed="false">系统架构</button><span id="notice" role="status"></span></nav>
-<section id="results" aria-label="两张图中的搜索结果" hidden></section>
-<footer class="small"><span>家有同桌 FamilyDesk　·　2026.12.18</span><span>含本地测试中的功能。教材和资源按需准备，W 版专家需要另行授权。</span></footer>
+<noscript><p>图中包括全局看板、试卷与试题、错题复习、学科资料、成绩与成长、应用中心、系统设置、语音与手机。<a href="./guide.html">查看全部功能及使用说明</a></p></noscript><section id="results" aria-label="两张图中的搜索结果" hidden></section>
+<footer class="small"><span>家有同桌 FamilyDesk　·　2026.12.19</span><span>含本地测试中的功能。教材和资源按需准备，W 版专家需要另行授权。</span></footer>
 </main>
 <dialog aria-labelledby="detail"><small></small><h2 id="detail"></h2><p></p><form method="dialog"><button autofocus>返回导图</button></form></dialog>
 <script>
@@ -159,7 +162,7 @@ const maps = [
      [
       "学习待办",
       "按知识点安排",
-      "在「全局看板 → 学习待办 → 按知识点安排」填写主题和日期。挑选笔记、课文、试卷、原题、视频、英文歌或单词，排好顺序，点「加入学习待办」。打开一项，练完点「返回陪学清单」再打勾。每份最多 12 项。日历与任务看板可查看进度。"
+      "在「全局看板 → 学习待办 → 按知识点安排」填写主题和日期。挑选笔记、课文、试卷、原题、视频、英文歌或单词，排好顺序，点「加入学习待办」。打开一项，练完点「返回陪学清单」再打勾。每份最多 12 项。日历与任务看板可查看进度。布置背诵时可按第 1、2、4、7、15 天安排复习。"
      ],
      [
       "学习链接",
@@ -253,7 +256,7 @@ const maps = [
      [
       "成绩管理",
       "目标与得分趋势",
-      "手动录入、导入表格，或从试卷和学校截图识别。核对后记录，按同学科得分率比较。"
+      "手动录入、导入表格，或从试卷和学校截图识别。核对后记录，按同学科得分率比较。分科查看历次成绩。满分未注明且单科得分不超过 100 时，先按 100 分显示，可修改满分。"
      ],
      [
       "考试中心",
@@ -284,7 +287,7 @@ const maps = [
      [
       "背诵与口语",
       "添加材料与记录",
-      "到「应用中心 → 背诵与口语 → 添加材料」选背诵或口语跟读。拍照、上传图片或文档、粘贴原文，核对后点「保存并练习」。选「加入今日待办」练当前段，或点「关联学习资料」将课文加入陪学清单。结果可在「练习记录」和「成绩与成长 → 学习记录」回看。"
+      "到「应用中心 → 背诵与口语 → 添加材料」选背诵或口语跟读。拍照、上传图片或文档、粘贴原文，核对后点「保存并练习」。选「加入今日待办」练当前段，或点「关联学习资料」将课文加入陪学清单。结果可在「练习记录」和「成绩与成长 → 学习记录」回看。也可点「导入群作业」整理多学科通知，选段后听、读、背分开记录。单词陪练支持磨耳朵、跟读纠音、在线和纸笔听写。"
      ],
      [
       "口述创作",
@@ -320,7 +323,7 @@ const maps = [
      [
       "功能清单",
       "日志与客户端设置",
-      "从「系统设置 → 功能清单」或「更新日志」打开系统思维导图。桌面版另有「系统设置 → 客户端设置」，可在「服务与设备」分组找到。浏览器里没有桌面窗口选项。"
+      "从「系统设置 → 功能清单」或「更新日志」打开系统思维导图。桌面版另有「系统设置 → 客户端设置」，可在「服务与设备」分组找到。浏览器里没有桌面窗口选项。家长指南、隐私政策、使用条款、推荐给朋友和联系与反馈在学习概览底部。推荐时可复制链接、推荐语或保存分享卡。"
      ]
     ]
    },
@@ -363,12 +366,12 @@ const maps = [
      [
       "本地版",
       "独立学习",
-      "在本机打开试卷、讲题和复习，基础练习不依赖 WorkBuddy。"
+      "在本机打开试卷、讲题和复习，基础练习不依赖 WorkBuddy。Windows 3.0.2 使用统一安装包，在「系统设置 → 客户端设置」管理软件更新或启用 WorkBuddy。"
      ],
      [
       "WorkBuddy",
       "授权后使用专家",
-      "W 版保留家庭学习功能。相同 Windows 用户在配对后可共用学习库，原有独立库保留原位置。"
+      "W 版保留家庭学习功能。相同 Windows 用户在配对后可共用学习库，原有独立库保留原位置。安装时可选启用，后续也可连接。需另行登录和授权。"
      ],
      [
       "手机浏览器",
@@ -467,7 +470,7 @@ const maps = [
      [
       "本机文件",
       "试卷、图片和音频",
-      "自备资料和家庭学习库分开保存，换机时记得备份音频、歌词和原卷等自备文件。"
+      "自备资料和家庭学习库分开保存，换机时记得备份音频、歌词和原卷等自备文件。从「应用中心 → 自备资料」直接拖入文件，或到学习资源中心挂载自己的资料文件夹。"
      ],
      [
       "学习资源包",
@@ -609,7 +612,7 @@ function makeMap(m,pos){
  <path d="M34 77H1566M34 1022H1566" stroke="${line}" stroke-width="2"/>`,
  label(36,51,'0'+(pos+1)+'   /   02',21,600,green),label(162,53,m.name,30,700),
  label(1564,51,m.summary,22,400,muted,'end'),
- label(36,1060,'家有同桌   FamilyDesk      /      2026.12.18',20,600,green),
+ label(36,1060,'家有同桌   FamilyDesk      /      2026.12.19',20,600,green),
  label(1564,1060,'含本地测试功能，内容以安装版本和已配置的资源为准。',20,400,muted,'end')]
  m.sections.forEach(({group,sub,leaves},i)=>{
   const x=i<4?550:1050,sgn=i<4?-1:1,cy=192+(i%4)*238

@@ -162,3 +162,13 @@
 !docs/official/site.js
 !docs/official/teach.png
 !docs/official/work.png
+!docs/guide.html
+!docs/faq.html
+!docs/info.html
+!docs/share.html
+!docs/changelog.html
+!docs/official/share-card.png
+!docs/official/site-code.png
+!tools/
+!tools/build_website.py
+!.github/workflows/website.yml

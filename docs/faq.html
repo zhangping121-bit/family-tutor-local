@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>家有同桌｜常见问题与安装排错</title>
+  <meta name="description" content="解答家有同桌下载安装、分科作业、录音听写、多科成绩、手机配对、更新备份和隐私问题。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="./official/app.ico">
+  <link rel="stylesheet" href="./official/design-tokens.css">
+  <link rel="stylesheet" href="./official/site.css">
+  <script defer src="./official/site.js"></script>
+</head>
+<body id="top">
+
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M8 4V3h13v13h-1"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
+</svg>
+<a href="#main" class="skip">跳到正文</a>
+<header class="topbar">
+  <div class="wrap topinner">
+    <a class="logo" href="./"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
+    <nav aria-label="官网栏目" id="menu">
+      <a href="./">功能介绍</a>
+      <a href="./guide.html">使用说明</a>
+      <a href="./feature-map.html">思维导图</a>
+      <a href="./changelog.html">更新日志</a>
+      <a href="./faq.html" aria-current="page">常见问题</a>
+    </nav>
+    <div class="topactions">
+      <a class="sharelink" href="./share.html"><svg aria-hidden="true"><use href="#share"/></svg>分享<span>给朋友</span></a>
+      <a class="installlink" href="./#install">下载<span>安装</span></a>
+      <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="wrap manual">
+    <div class="manual-title"><div>
+      <p class="eyebrow">家有同桌　/　帮助中心</p>
+      <h1>常见问题</h1><p>从安装、陪学到换电脑，都可以直接搜。</p></div>
+      <div><form class="search" role="search"><input aria-label="搜索常见问题" type="search" name="q" placeholder="例如，下载、满分、录音"><button>搜索</button></form>
+      <p id="match" role="status"></p></div>
+    </div>
+    <div class="reading" data-index>
+    <aside aria-label="栏目"><strong>问题分类</strong>
+    <a href="#installing">下载与安装</a>
+    <a href="#work">群作业与日常陪学</a>
+    <a href="#learn">试卷、资料和成绩</a>
+    <a href="#safe">手机、家庭与分享</a>
+    <a class="accent" href="./guide.html">查使用说明 →</a>
+    </aside>
+    <div class="content">
+    <section class="topic" id="installing"><h2>下载与安装</h2>
+    <details class="result" id="installing-1"><summary>在哪里下载，要选本地版还是 W 版？</summary><p>点击官网的「免费下载 Windows 版」。只有一个 64 位安装包，默认启用本地学习。安装时可以勾选 WorkBuddy，以后也可在「系统设置 → 客户端设置」打开，不用再下一个包。</p></details>
+    <details class="result" id="installing-2"><summary>手机、平板或苹果电脑能直接安装吗？</summary><p>这里提供的是 Windows 64 位安装包。手机和平板可通过家庭网络扫码使用手机联动。苹果电脑不能直接运行这个安装包。</p></details>
+    <details class="result" id="installing-3"><summary>下载没有开始，或者微信里打不开怎么办？</summary><p>在右上角菜单选择用系统浏览器打开，或点「复制下载链接」发到电脑。在电脑浏览器的下载记录中看是否已开始。若被拦截，请核对来源、系统提示和校验值。</p></details>
+    <details class="result" id="installing-4"><summary>看到「未知发布者」怎么办？</summary><p>当前安装包尚未做 Windows 代码签名。请对照安装说明核对文件名、来源和 SHA-256。校验不符或来源不明时请停止安装，不要关闭系统防护。</p></details>
+    <details class="result" id="installing-5"><summary>安装后白屏，或者关闭后再打开没反应？</summary><p>先检查系统托盘里是否仍有家有同桌，尝试从托盘打开。保存工作、退出两个入口后再启动，并检查 WebView2 运行时。请保留原资料目录，记录错误提示后反馈。</p></details>
+    <details class="result" id="installing-6"><summary>软件免费吗，一定要买 AI 服务吗？</summary><p>基础整理、通用讲题提示、复习和成绩记录可以直接用。针对具体题目的 AI 备课和追问要连接模型或相应专家。外部模型、第三方应用和服务可能另行收费。</p></details>
+    <details class="result" id="installing-7"><summary>断网还能用吗？</summary><p>已安装的本地学习、做题和保存记录可继续用。在线模型、外部知识库、下载新资源和联网语音等需要相应服务可用。</p></details>
+    <details class="result" id="verify"><summary>怎样校验安装包的 SHA-256？</summary><p>打开<a href="./downloads/SHA256SUMS.txt">安装包校验值</a>。在保存文件的目录打开 PowerShell，运行以下命令。结果应与网站提供的整串字符一致。如果不同，请停止安装。</p><code>Get-FileHash .&#92;FamilyTutor-Setup-x64.exe -Algorithm SHA256</code></details>
+    </section>
+<section class="topic" id="work"><h2>群作业与日常陪学</h2>
+    <details class="result" id="work-1"><summary>微信里的老师通知会被自动读取吗？</summary><p>不会。家长复制文字、粘贴截图、口述或拖入文件。到「应用中心 → 背诵与口语 → 导入群作业」，先看拆出的任务，确认后才加入待办。</p></details>
+    <details class="result" id="work-2"><summary>一个通知里有三科，带页码和多个书名，能分开吗？</summary><p>可以把多科消息一起贴进来，各科标题单独一行。核对页码、课文段落、小节和抽背时间。若标题也变成待办，取消该项。拆得太细时把要求补回对应任务。</p></details>
+    <details class="result" id="work-3"><summary>一次能加多少附件？图片没有识别出来怎么办？</summary><p>群作业每批最多 12 份，可用图片、PDF 或 Word。检查本机识别组件，换清晰正向照片或分批添加。也可以直接粘贴文字，核对后再保存。</p></details>
+    <details class="result" id="work-4"><summary>老师只发了纸质复习表怎么办？</summary><p>先照着表填篇目和日期，把背诵、默写、订正分别安排。拍照录入原文后再选段练。纸表上需要的组长签字、家长签名仍在原表完成。</p></details>
+    <details class="result" id="work-5"><summary>需要给小管家提交音频，软件会代交吗？</summary><p>可把背诵分开练，再用待办提醒上传。老师要求提交到小管家的音频仍要在原平台交，交完后再勾选提醒。</p></details>
+    <details class="result" id="work-6"><summary>背课文只背两段，怎么指定？</summary><p>在「背诵与口语」核对分段，按要求选择段落。两篇课文分别选好范围，加入陪学清单后核对起始句。听、读、背分开留记录。</p></details>
+    <details class="result" id="work-7"><summary>复习为什么排了这么多条？</summary><p>第 1 天先练，第 2、4、7、15 天再复习。3 项背诵会多排 12 条复习。只勾选需要巩固的内容，纸质交作业提醒可以不重复。</p></details>
+    <details class="result" id="work-8"><summary>语音输入没有文字，或者跟读分数很低？</summary><p>检查麦克风权限、输入设备、语言和听写服务。回听录音并核对转写，专有名词和环境杂音都可能影响结果。转写匹配度不能单独判断发音或背诵能力。</p></details>
+    <details class="result" id="work-9"><summary>纸笔听写和在线听写有什么差别？</summary><p>纸笔听写时让孩子在本子上写，再对照原词核对。在线听写直接输入拼写。都可以挑出薄弱词重练，听示范本身不算答对。</p></details>
+
+    </section>
+<section class="topic" id="learn"><h2>试卷、资料和成绩</h2>
+    <details class="result" id="learn-1"><summary>拍了整张试卷，答案在另一张图片上怎么办？</summary><p>分别选择卷面与答案材料，按题号检查配对。图形、单位、正负号容易识别错，先对照原卷修正，再进入讲题。</p></details>
+    <details class="result" id="learn-2"><summary>我自己也不会做，第一句该怎么问？</summary><p>先问「题里哪两个量是已知的？要求的是哪个？」让孩子指着原题说。再按需用「提示」和「讲解」。开启模型后可以让它围绕具体题目备课，答案仍要核对。</p></details>
+    <details class="result" id="learn-3"><summary>孩子说听懂了，如何判断他真的会做？</summary><p>讲完按实际表现记「提示后答对」或「再讲一次」。隔几天关掉提示，回到错题本做独立复测，再换个条件看他能否解释依据。</p></details>
+    <details class="result" id="learn-4"><summary>怎样把课件、课堂笔记和错题放在一起？</summary><p>在「学科资料 → 笔记与资料」核对课件并生成讲义。打开「学习待办 → 按知识点安排」，把笔记、原题、视频等按顺序加入，最多 12 项。</p></details>
+    <details class="result" id="learn-5"><summary>教材、题库和英文歌曲都装在里面吗？</summary><p>教材目录、工具与具体内容分开。完整教材、卷子、歌曲音频和部分练习要自备或安装有权使用的资源。先按年级和版本核对章节。</p></details>
+    <details class="result" id="learn-6"><summary>能直接拖图片和资料进去吗？</summary><p>可以拖到群作业、练习材料、笔记或「应用中心 → 自备资料」，也可以 Ctrl + V 粘贴截图。整套文件夹在学习资源中心挂载，挂载后别移动原件。</p></details>
+    <details class="result" id="learn-7"><summary>为什么只看到语文，其他科目在哪里？</summary><p>先确认当前孩子、学期、学科筛选和考试场次。「成绩管理」看各科最近一次，「考试中心」按场次看。只有总分或科目未识别时，先补录学科。</p></details>
+    <details class="result" id="learn-8"><summary>试卷满分是 120，系统先显示 100，能改吗？</summary><p>未写满分且单科得分不超过 100 时先按 100 显示。点「修改」填真实满分。比较不同试卷时先核对满分，再看得分率和趋势。</p></details>
+    <details class="result" id="learn-9"><summary>同一天两场测验怎么区分？</summary><p>在考试中心使用不同场次名称。表格前四列用日期、学科、得分、满分，后两列可填场次和考试类型。同一场不同学科用相同名称。</p></details>
+
+    </section>
+<section class="topic" id="safe"><h2>手机、家庭与分享</h2>
+    <details class="result" id="safe-1"><summary>两名孩子共用一台电脑，错题会混在一起吗？</summary><p>分别建档，做题、录成绩和手机配对前确认当前孩子。错题和进度按档案记录，教材和部分共用资料可复用。家庭档案不是密码隔离的私人账号。</p></details>
+    <details class="result" id="safe-2"><summary>电脑能打开，手机扫码后却连不上？</summary><p>确认电脑端还在运行、手机和电脑在同一家庭网络，并在手机联动重新开启访问。访客网络可能隔离设备。换了孩子或网络后重新扫码。</p></details>
+    <details class="result" id="safe-3"><summary>WorkBuddy 可以做什么，和本地版共用资料吗？</summary><p>接入后可辅助拍题批改、整卷核对、按错因组卷和生成家长报告。同一用户全新安装默认共用家庭资料。已有独立库或自定义目录先核对，外部专家需要单独登录授权。</p></details>
+    <details class="result" id="safe-4"><summary>试卷、成绩和录音会传到哪里？</summary><p>家庭资料默认存在本机。启用外部模型、联网语音或知识库时，相关内容可能发送至所选服务商。使用前核对范围，尽量去掉姓名、学校和证件号码。</p></details>
+    <details class="result" id="safe-5"><summary>如何把软件分享给朋友？</summary><p>点「分享给朋友」，复制官网链接、推荐语或保存推荐卡。手机支持时还能调用系统分享。只发公开官网的二维码，不发家里的手机配对码。</p></details>
+    <details class="result" id="safe-6"><summary>可以分享学习成果或练习包吗？</summary><p>家庭周报可保存海报，分享前检查姓名、成绩等信息。练习包需逐题审校并检查授权和脱敏范围。不要把整套家庭数据库发给别人。</p></details>
+    <details class="result" id="safe-7"><summary>更新会不会丢资料？换电脑要带走哪些文件？</summary><p>先备份数据库，另存「我的资料」「学习资源」、录像和导出的内容。换机助手的迁移包请妥善保管，外接文件夹要另带原件。核对新库无误前保留旧库。</p></details>
+    <details class="result" id="safe-8"><summary>怎么更新、查看更新日志？</summary><p>在「系统设置 → 客户端设置 → 软件更新」选择更新方式。手动升级前保存并从托盘退出两个入口。「系统设置 → 更新日志」和官网都能查改动。专门定制版请沿用原升级渠道。</p></details>
+    <details class="result" id="safe-9"><summary>使用中遇到问题，怎样反馈？</summary><p>到页脚「联系与反馈」，提供版本、设备、从哪个入口操作、出现了什么提示。可附脱敏截图，请勿发送家庭数据库、登录码、密钥或孩子的身份信息。</p></details>
+
+    </section>
+    <div class="no-results" hidden>没有找到相关内容。可以换一个短词，或到<a href="./info.html#contact">联系与反馈</a>告诉我们。<button class="textlink" id="reset">清空搜索</button></div>
+    <a href="#top" class="textlink">回到顶部 ↑</a></div></div>
+  </article>
+</main>
+<footer><div class="wrap">
+  <div><a class="logo" href="./"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
+  <p>把备课交给 AI，把时间留给孩子。</p>
+  <a href="./downloads/FamilyDesk-source.zip" download>下载源码</a>　<a href="./downloads/LICENSE.txt">AGPL-3.0</a></div>
+  <div><strong>认识家有同桌</strong><a href="./">官方网站</a><a href="./#install">下载与安装</a><a href="./share.html">推荐给朋友</a></div>
+  <div><strong>使用帮助</strong><a href="./guide.html">家长指南</a><a href="./feature-map.html">功能思维导图</a><a href="./faq.html">常见问题</a><a href="./changelog.html">更新日志</a></div>
+  <div><strong>关于与联系</strong><a href="./info.html#story">关于我们</a><a href="./info.html#privacy">隐私政策</a><a href="./info.html#terms">使用条款</a><a href="./info.html#contact">联系与反馈</a></div>
+</div></footer>
+<dialog aria-labelledby="zoomTitle" id="photo">
+  <header><span id="zoomTitle">软件截图 · 示例数据</span><div><a target="_blank" rel="noopener" id="original">打开原图</a><button autofocus aria-label="关闭大图">×</button></div></header>
+  <div class="pan"><img alt=""></div>
+</dialog>
+<div id="copyStatus" role="status"></div>
+</body>
+</html>

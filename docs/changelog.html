@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>家有同桌｜更新日志与版本记录</title>
+  <meta name="description" content="查看家有同桌 Windows 3.0.2 正式版、历史版本和源码预览的更新记录，了解功能变化和升级方式。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="./official/app.ico">
+  <link rel="stylesheet" href="./official/design-tokens.css">
+  <link rel="stylesheet" href="./official/site.css">
+  <script defer src="./official/site.js"></script>
+</head>
+<body id="top">
+
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M8 4V3h13v13h-1"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
+</svg>
+<a href="#main" class="skip">跳到正文</a>
+<header class="topbar">
+  <div class="wrap topinner">
+    <a class="logo" href="./"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
+    <nav aria-label="官网栏目" id="menu">
+      <a href="./">功能介绍</a>
+      <a href="./guide.html">使用说明</a>
+      <a href="./feature-map.html">思维导图</a>
+      <a href="./changelog.html" aria-current="page">更新日志</a>
+      <a href="./faq.html">常见问题</a>
+    </nav>
+    <div class="topactions">
+      <a class="sharelink" href="./share.html"><svg aria-hidden="true"><use href="#share"/></svg>分享<span>给朋友</span></a>
+      <a class="installlink" href="./#install">下载<span>安装</span></a>
+      <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="wrap article release">
+    <p class="eyebrow">家有同桌　/　版本记录</p><h1>更新日志</h1>
+    <p>当前官网提供 Windows 3.0.2。已有用户可在「系统设置 → 客户端设置 → 软件更新」检查更新。历史记录按当时版本保留，标记为源码预览的项目请以所装版本为准。</p>
+    <div class="links"><a href="./#install">下载与安装</a><a href="./faq.html#safe">更新和备份说明</a><button class="textlink" id="toggleLogs">展开全部记录</button></div>
+    <!-- RELEASE_HISTORY -->
+  </article>
+</main>
+<footer><div class="wrap">
+  <div><a class="logo" href="./"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
+  <p>把备课交给 AI，把时间留给孩子。</p>
+  <a href="./downloads/FamilyDesk-source.zip" download>下载源码</a>　<a href="./downloads/LICENSE.txt">AGPL-3.0</a></div>
+  <div><strong>认识家有同桌</strong><a href="./">官方网站</a><a href="./#install">下载与安装</a><a href="./share.html">推荐给朋友</a></div>
+  <div><strong>使用帮助</strong><a href="./guide.html">家长指南</a><a href="./feature-map.html">功能思维导图</a><a href="./faq.html">常见问题</a><a href="./changelog.html">更新日志</a></div>
+  <div><strong>关于与联系</strong><a href="./info.html#story">关于我们</a><a href="./info.html#privacy">隐私政策</a><a href="./info.html#terms">使用条款</a><a href="./info.html#contact">联系与反馈</a></div>
+</div></footer>
+<dialog aria-labelledby="zoomTitle" id="photo">
+  <header><span id="zoomTitle">软件截图 · 示例数据</span><div><a target="_blank" rel="noopener" id="original">打开原图</a><button autofocus aria-label="关闭大图">×</button></div></header>
+  <div class="pan"><img alt=""></div>
+</dialog>
+<div id="copyStatus" role="status"></div>
+</body>
+</html>

@@ -3,71 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>家有同桌 FamilyDesk 官网｜AI 家庭教育辅导系统 · Windows 免费下载</title>
-  <meta name="description" content="家有同桌是免费开源的家庭辅导软件。从班级群作业整理、试卷讲解到错题复练、各科成绩跟踪，学习资料保存在家里的设备上。下载 Windows 统一安装包，按需启用 WorkBuddy。">
-  <link rel="canonical" href="https://zhangping121-bit.github.io/family-tutor-local/">
-  <meta property="og:title" content="家有同桌｜把备课交给 AI，把时间留给孩子。">
-  <meta property="og:description" content="看看三科作业怎么安排，再和孩子试一道七年级几何题。免费开源，支持本地使用。">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://zhangping121-bit.github.io/family-tutor-local/">
-  <meta property="og:image" content="https://zhangping121-bit.github.io/family-tutor-local/screenshots/01-overview.png">
-  <meta name="theme-color" content="#faf9f4">
+  <title>家有同桌官网｜AI 家庭辅导软件，作业整理、错题复习与 Windows 免费下载</title>
+  <meta name="description" content="家有同桌（FamilyDesk）是给家长和孩子用的免费开源 AI 家庭辅导软件。整理群作业，用试卷备课，分段背诵、单词听写、错题复测和多科成绩跟踪。官网下载 Windows 版，查看使用说明。">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="./official/app.ico">
   <link rel="stylesheet" href="./official/design-tokens.css">
   <link rel="stylesheet" href="./official/site.css">
   <script defer src="./official/site.js"></script>
 </head>
 <body id="top">
+
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
   <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><path d="M8 4V3h13v13h-1"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
-  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.4c.57.1.78-.25.78-.55v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.72.08-.7.08-.7 1.15.09 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.3-.51-1.46.12-3.04 0 0 .97-.3 3.16 1.18a10.91 10.91 0 0 1 5.76 0c2.19-1.48 3.16-1.18 3.16-1.18.63 1.58.24 2.74.12 3.04a4.46 4.46 0 0 1 1.18 3.08c0 4.41-2.69 5.38-5.25 5.67.42.36.78 1.06.78 2.14v3.14c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
 </svg>
 <a href="#main" class="skip">跳到正文</a>
 <header class="topbar">
   <div class="wrap topinner">
-    <a class="logo" href="#top"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
+    <a class="logo" href="./"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
     <nav aria-label="官网栏目" id="menu">
-      <a href="#homework">作业整理</a>
-      <a href="#lesson">讲题示例</a>
-      <a href="#install">下载与安装</a>
-      <a href="#faq">常见问题</a>
+      <a href="./" aria-current="page">功能介绍</a>
+      <a href="./guide.html">使用说明</a>
+      <a href="./feature-map.html">思维导图</a>
+      <a href="./changelog.html">更新日志</a>
+      <a href="./faq.html">常见问题</a>
     </nav>
-    <a class="git" href="https://github.com/zhangping121-bit/family-tutor-local"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="small" aria-hidden="true"><use href="#up"/></svg></a>
-    <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <div class="topactions">
+      <a class="sharelink" href="./share.html"><svg aria-hidden="true"><use href="#share"/></svg>分享<span>给朋友</span></a>
+      <a class="installlink" href="./#install">下载<span>安装</span></a>
+      <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    </div>
   </div>
 </header>
 <main id="main">
-  <section class="wrap hero" aria-labelledby="intro">
-    <div class="pitch">
-      <p class="eyebrow">AI 家庭教育辅导系统</p>
-      <h1 id="intro">把备课交给 AI，<br><em>把时间留给孩子。</em></h1>
-      <p class="lede">把群里的作业整理成清单，拿孩子做过的试卷备课。隔几天换个条件再练，看孩子能不能自己讲清楚。</p>
-      <div class="actions">
-        <a class="primary download" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe"><svg aria-hidden="true"><use href="#win"/></svg>免费下载 Windows 版</a>
-        <a class="textlink" href="#lesson">试做一道题 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <p class="platform">Windows 64 位 <span class="version">· 最新正式版</span><a href="#install">安装说明</a></p>
-      <div class="phone-copy" hidden><button data-copy="download"><svg aria-hidden="true"><use href="#copy"/></svg>复制下载链接，发到电脑</button></div>
+  <section class="hero-new wrap">
+    <p class="eyebrow">免费开源 · AI 家庭辅导软件</p>
+    <h1>家有同桌，<em>用孩子的作业备课</em></h1>
+    <p>群里的多科作业，整理成孩子能打勾的清单。<br>拿做错的题准备讲解，过几天再试一次，看孩子能不能独立做对。</p>
+    <div class="actions">
+      <a class="primary download" href="./downloads/FamilyTutor-Setup-x64.exe" download><svg aria-hidden="true"><use href="#win"/></svg>免费下载 Windows 版</a>
+      <a class="textlink" href="./guide.html">查看全部功能 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
-    <div class="gallery" data-gallery aria-label="产品界面">
-      <a class="screen" href="./screenshots/01-overview.png" aria-label="放大学习概览截图">
-        <img src="./screenshots/01-overview.png" width="1918" height="1551" fetchpriority="high" alt="学习概览里的一周学习趋势、错题订正和学科分布">
-      </a>
-      <div class="cap">
-        <div class="tabs" role="group" aria-label="切换软件截图">
-          <button aria-pressed="true" data-src="./screenshots/01-overview.png">学习概览</button>
-          <button aria-pressed="false" data-src="./official/teach.png">分步讲题</button>
-          <button aria-pressed="false" data-src="./official/errors.png">错题复习</button>
-          <button aria-pressed="false" data-src="./screenshots/39-scores.png">各科成绩</button>
-        </div>
-        <button class="expand" aria-label="放大当前截图"><svg aria-hidden="true"><use href="#zoom"/></svg></button>
-      </div>
-      <small class="demo-label">软件截图 · 示例数据</small><p class="sr" aria-live="polite"></p>
+    <p class="platform">Windows 64 位 · 3.0.2 · 94.1 MiB <a href="#install">安装说明</a></p>
+    <div class="phone-copy" hidden><button data-copy="download"><svg aria-hidden="true"><use href="#copy"/></svg>复制下载链接，发到电脑</button></div>
+  </section>
+  <section id="features" data-gallery class="showcase wrap" aria-label="核心功能和软件界面">
+    <div class="switcher" role="group" aria-label="按使用场景切换">
+      <button aria-pressed="true" data-src="./official/work.png">群作业</button>
+      <button aria-pressed="false" data-src="./official/teach.png">试卷讲题</button>
+      <button aria-pressed="false" data-src="./official/errors.png">错题复测</button>
+      <button aria-pressed="false" data-src="./screenshots/25-recitation.png">听读背写</button>
+      <button aria-pressed="false" data-src="./screenshots/46-resources.png">自备资料</button>
+      <button aria-pressed="false" data-src="./screenshots/39-scores.png">成绩与成长</button>
+      <button aria-pressed="false" data-src="./screenshots/50-inbox.png">手机协同</button>
+      <button aria-pressed="false" data-src="./screenshots/51-wb.png">WorkBuddy</button>
     </div>
+    <div class="showbody">
+      <div class="case-text">
+        <div class="case-page" ><span class="chapter">01　/　群作业</span><h2><span>三科作业，</span><span>今晚先做哪一项？</span></h2><p>把老师发来的语文、数学、生物通知一起贴进来。核对页码、背诵段落和提交要求后，孩子能逐项打勾，家长能看到还有哪几项没完成。</p><a class="textlink" href="#homework">看 7 项作业怎么安排 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">02　/　试卷讲题</span><h2>题会做，怎么问孩子才听得懂？</h2><p>拿孩子错过的几何题备课。先问哪两个角相等，听孩子说完再给提示。需要更具体的追问和讲解时，可以接入自己的模型。</p><a class="textlink" href="#lesson">试做两道关联几何题 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">03　/　错题复测</span><h2>上次听懂的，这次能独立做吗？</h2><p>把“漏看角平分线”记进错题本。隔几天关掉提示，先让孩子独立重做，再换条件复测。把听懂和独立答对分开记录。</p><a class="textlink" href="./guide.html#mistakes">看错题复测步骤 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">04　/　听读背写</span><h2>只背指定段落，薄弱句单独练</h2><p>语文选指定自然段，英语可以先磨耳朵、跟读，再纸笔或在线听写。生物和道法也能用老师发的资料，按第 1、2、4、7、15 天复习。</p><a class="textlink" href="./guide.html#practice">看背诵和听写方法 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">05　/　自备资料</span><h2>把一页笔记和一道原题放在一起</h2><p>装好对应章节的学习资源，拖入课件、照片和卷子，也能挂载已有文件夹。把相关课文、视频和错题按顺序放进同一份陪学清单。</p><a class="textlink" href="./guide.html#resources">看资料导入方法 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">06　/　成绩与成长</span><h2>成绩变了，下一周要练什么？</h2><p>在考试中心按场次找各科成绩。核对满分、比较得分率，打开对应的试卷，把失分的考点放进下一周的计划。还可以保存家庭周报与成长海报。</p><a class="textlink" href="./guide.html#scores">看成绩与考试说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">07　/　手机协同</span><h2>孩子在纸上做，拍给电脑上的家长</h2><p>在同一家庭网络中扫码。手机可以打开指定练习，也能把孩子写的步骤拍回来。家长在电脑端看过图片，再决定哪些题要留下。</p><a class="textlink" href="./guide.html#devices">看手机配对方法 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="case-page" hidden><span class="chapter">08　/　WorkBuddy</span><h2>需要整卷核对时，再请专家帮忙</h2><p>本地版和 WorkBuddy 使用一个安装包。完成登录和授权后，专家可协助拍题批改、按错因组卷、准备记忆卡和家长报告。</p><a class="textlink" href="./guide.html#tools">看连接和授权说明 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      </div>
+      <div class="case-image">
+        <a class="screen" href="./official/work.png" aria-label="放大群作业界面"><img src="./official/work.png" width="1250" height="950" fetchpriority="high" alt="家有同桌的陪练与复习页面，三科作业拆为七项待办"></a>
+        <div class="cap"><span>软件操作截图 · 示例资料</span><button class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg>查看大图</button></div>
+      </div>
+    </div><p class="sr" aria-live="polite"></p>
+  </section>
+  <section class="wrap shortcuts">
+    <div><h2>想带孩子做点什么？</h2><p>家长指南收录了 74 项操作说明，按场景查入口。</p>
+    <form action="./guide.html" role="search" class="search"><input type="search" name="q" aria-label="查功能和使用方法" placeholder="例如，语音输入、听写、错题、换机"><button>查找</button></form>
+    <a class="textlink" href="./feature-map.html">看完整思维导图 <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+    <div class="directory"><a href="./guide.html#start">第一次使用<span>›</span></a>
+<a href="./guide.html#tasks">群作业与学习计划<span>›</span></a>
+<a href="./guide.html#papers">试卷与讲题<span>›</span></a>
+<a href="./guide.html#mistakes">错题与独立复测<span>›</span></a>
+<a href="./guide.html#practice">课文、单词与听写<span>›</span></a>
+<a href="./guide.html#subjects">分科学习工具<span>›</span></a>
+<a href="./guide.html#resources">资料库与课堂笔记<span>›</span></a>
+<a href="./guide.html#scores">考试、学情与成长<span>›</span></a>
+<a href="./guide.html#devices">手机、语音与遥控器<span>›</span></a>
+<a href="./guide.html#tools">应用、创作与专家<span>›</span></a>
+<a href="./guide.html#family">家庭设置、分享与备份<span>›</span></a><a href="./faq.html">常见问题<span>›</span></a></div>
   </section>
   <div class="facts"><div class="wrap">
     <div><svg aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><div><strong>免费开源</strong><span>基础功能无需配置模型</span></div></div>
@@ -77,12 +103,12 @@
   <section class="white section" id="homework">
     <div class="wrap">
       <p class="eyebrow">家长操作示例</p>
-      <h2><span>三科作业发在群里，</span><span>周末怎么排？</span></h2>
+      <h2>三科作业发在群里，周末怎么排？</h2>
       <div class="walk" data-gallery>
         <div class="steps" role="group" aria-label="按步骤切换作业截图">
           <button aria-pressed="true" data-src="./official/notice.png">
             <b>01</b><span><strong>把几条群消息一起贴进来</strong>
-            <span>语文背两段课文、做三张《狼》阅读卷，数学做同步练习并订正，生物可以分次录音。打开「应用中心 → 背诵与口语 → 导入群作业」。</span></span>
+            <span>语文背两段课文、做三张《狼》阅读卷，数学做同步练习并订正，生物要分次录音。打开「应用中心 → 背诵与口语 → 导入群作业」。</span></span>
           </button>
           <button aria-pressed="false" data-src="./official/check.png">
             <b>02</b><span><strong>核对段落、页码和抽背要求</strong>
@@ -108,7 +134,7 @@
   <section class="section" id="lesson">
     <div class="wrap">
       <p class="eyebrow">七年级数学 · 官网互动例题</p>
-      <h2><span>把已知角度拿掉，</span><span>孩子还会做吗？</span></h2>
+      <h2>把已知角度拿掉，孩子还会做吗？</h2>
       <p class="intro">先让孩子说说图里有哪些关系。第一题算对了，再换个条件，听听他怎么列式。</p>
       <div class="practice">
         <div class="figure">
@@ -158,16 +184,16 @@
         <p class="eyebrow">下载与安装</p>
         <h2>在家里的电脑上开始</h2>
         <p>本地版和 WorkBuddy 共用一个安装包。</p>
-        <a class="primary download" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe"><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 安装包</a>
-        <p class="platform">Windows 64 位 <span class="version">· 最新正式版</span></p>
+        <a class="primary download" href="./downloads/FamilyTutor-Setup-x64.exe" download><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 安装包</a>
+        <p class="platform">Windows 64 位 <span class="version">· 3.0.2 · 94.1 MiB</span></p>
         <div class="links">
           <button data-copy="download"><svg aria-hidden="true"><use href="#copy"/></svg>复制下载链接</button>
-          <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">版本说明</a>
-          <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt">SHA-256 校验</a>
+          <a href="./changelog.html">版本说明</a>
+          <a href="./downloads/SHA256SUMS.txt">SHA-256 校验</a>
         </div>
       </div>
       <ol class="install-steps">
-        <li><strong>下载后先核对文件</strong><p>下载的文件名为 FamilyTutor-Setup-x64.exe。安装包尚未做代码签名，Windows 可能提示「未知发布者」。请先<a href="#verify">核对文件校验值</a>。</p></li>
+        <li><strong>下载后先核对文件</strong><p>请核对文件名 FamilyTutor-Setup-x64.exe。安装包尚未做代码签名，Windows 可能提示「未知发布者」。请先<a href="./faq.html#verify">核对文件校验值</a>。</p></li>
         <li><strong>运行安装程序，默认使用本地版</strong><p>按提示安装，电脑需要 WebView2 运行时。首次打开后，添加孩子，选好年级和教材，再导入一份自己的作业。</p></li>
         <li><strong>需要专家陪练时，再启用 WorkBuddy</strong><p>在「系统设置 → 客户端设置」选择「启用或连接 WorkBuddy」，按提示完成安装、登录和授权。</p></li>
       </ol>
@@ -175,32 +201,27 @@
   </section>
   <section class="section white" id="faq">
     <div class="wrap split">
-      <div>
-        <p class="eyebrow">家长指南</p>
-        <h2>常见问题</h2>
-        <div class="more">
-          <a href="./feature-map.html">浏览功能导图 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/docs/navigation.md">查看操作入口 <svg aria-hidden="true"><use href="#up"/></svg></a>
-        </div>
+      <div><p class="eyebrow">下载前先了解</p><h2>家有同桌适合我家吗？</h2>
+        <div class="more"><a href="./faq.html">全部常见问题 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="./share.html">推荐给朋友 <svg aria-hidden="true"><use href="#share"/></svg></a></div>
       </div>
       <div class="questions">
-        <details><summary>不填 API Key，能用哪些功能？</summary><p>可以整理作业、录入题目、使用通用讲题提示、复习错题和记录成绩。按具体题目生成 AI 备课内容、继续追问，需要自行连接模型或启用相应的专家服务。外部服务可能单独收费。</p></details>
-        <details><summary>试卷、照片和孩子的成绩存在哪里？</summary><p>本地安装时，资料保存在家里的电脑上。官网展示的是示例数据。启用外部模型、语音或识别服务，相关内容可能发送给所选服务商。建议先遮住姓名、学号、班级等信息，再选择需要处理的部分。</p></details>
-        <details><summary>手机上能用吗？需要装两个客户端吗？</summary><p>下载按钮提供 Windows 电脑安装包。电脑启动家有同桌并打开手机访问后，手机连接同一家庭网络，扫码即可进入。手机不用运行 .exe 文件。请勿把家庭访问二维码发到群里。</p></details>
-        <details><summary>群里的作业能直接同步吗？</summary><p>从微信复制老师发来的文字，粘贴到「导入群作业」，逐条核对后再保存。软件不会自动读取微信群。老师要求交到小管家的录音，仍需自己上传。</p></details>
-        <details><summary>以前装过，怎么更新？</summary><p>先备份家庭资料，在「系统设置 → 客户端设置」查看软件更新。手动升级前，保存进度，从系统托盘退出已打开的客户端。使用专门定制的版本时，请沿用原来的升级渠道。</p></details>
-        <details id="verify"><summary>怎么核对安装包的 SHA-256？</summary><p>下载<a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt">同一版本的校验文件</a>。在保存安装包的文件夹中打开 PowerShell，运行下面的命令。把结果与文件中对应安装包的整串字符逐位对照。若不一致，请停止安装并重新下载。</p><code>Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256</code></details>
-        <details><summary>下载没有开始，或者想在 NAS 上用？</summary><p>安装包由 GitHub 托管。可在<a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">最新版本页</a>的 Assets 中找到 FamilyTutor-Setup-x64.exe。使用 NAS 或 Docker 的家庭可查看<a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/DOCKER.md">部署说明</a>。</p></details>
+        <details open><summary>家有同桌是什么，适合谁？</summary><p>家有同桌（FamilyDesk）是给家长和孩子一起用的家庭辅导软件。它用家里的试卷、作业通知和课堂笔记备课，把“今天怎么讲”和“过几天怎么检查”连起来。一个家庭有几个孩子，可以分开建档。</p></details>
+        <details><summary>软件免费吗，一定要买 AI 服务吗？</summary><p>基础整理、通用讲题提示、复习和成绩记录可以直接用。针对具体题目的 AI 备课和追问要连接模型或相应专家。外部模型、第三方应用和服务可能另行收费。</p></details>
+<details><summary>微信里的老师通知会被自动读取吗？</summary><p>不会。家长复制文字、粘贴截图、口述或拖入文件。到「应用中心 → 背诵与口语 → 导入群作业」，先看拆出的任务，确认后才加入待办。</p></details>
+<details><summary>试卷、成绩和录音会传到哪里？</summary><p>家庭资料默认存在本机。启用外部模型、联网语音或知识库时，相关内容可能发送至所选服务商。使用前核对范围，尽量去掉姓名、学校和证件号码。</p></details>
+<details><summary>手机、平板或苹果电脑能直接安装吗？</summary><p>这里提供的是 Windows 64 位安装包。手机和平板可通过家庭网络扫码使用手机联动。苹果电脑不能直接运行这个安装包。</p></details>
       </div>
     </div>
   </section>
 </main>
 <footer><div class="wrap">
-  <a class="logo" href="#top"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
-  <div class="links">
-    <a href="https://github.com/zhangping121-bit/family-tutor-local">源代码</a><a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/LICENSE">AGPL-3.0</a>
-    <a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/CHANGELOG.md">更新日志</a><a href="https://github.com/zhangping121-bit/family-tutor-local/issues">反馈问题</a>
-  </div>
+  <div><a class="logo" href="./"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
+  <p>把备课交给 AI，把时间留给孩子。</p>
+  <a href="./downloads/FamilyDesk-source.zip" download>下载源码</a>　<a href="./downloads/LICENSE.txt">AGPL-3.0</a></div>
+  <div><strong>认识家有同桌</strong><a href="./">官方网站</a><a href="./#install">下载与安装</a><a href="./share.html">推荐给朋友</a></div>
+  <div><strong>使用帮助</strong><a href="./guide.html">家长指南</a><a href="./feature-map.html">功能思维导图</a><a href="./faq.html">常见问题</a><a href="./changelog.html">更新日志</a></div>
+  <div><strong>关于与联系</strong><a href="./info.html#story">关于我们</a><a href="./info.html#privacy">隐私政策</a><a href="./info.html#terms">使用条款</a><a href="./info.html#contact">联系与反馈</a></div>
 </div></footer>
 <dialog aria-labelledby="zoomTitle" id="photo">
   <header><span id="zoomTitle">软件截图 · 示例数据</span><div><a target="_blank" rel="noopener" id="original">打开原图</a><button autofocus aria-label="关闭大图">×</button></div></header>

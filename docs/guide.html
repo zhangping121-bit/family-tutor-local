@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>家有同桌｜家长使用指南与全部功能说明</title>
+  <meta name="description" content="家有同桌使用说明。按功能查操作路径，从第一次建档、整理群作业、讲解试卷、安排复习，到各科成绩、语音输入、家庭分享与换机备份。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="./official/app.ico">
+  <link rel="stylesheet" href="./official/design-tokens.css">
+  <link rel="stylesheet" href="./official/site.css">
+  <script defer src="./official/site.js"></script>
+</head>
+<body id="top">
+
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M8 4V3h13v13h-1"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H3v11h18V10h-3"/></symbol>
+</svg>
+<a href="#main" class="skip">跳到正文</a>
+<header class="topbar">
+  <div class="wrap topinner">
+    <a class="logo" href="./"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
+    <nav aria-label="官网栏目" id="menu">
+      <a href="./">功能介绍</a>
+      <a href="./guide.html" aria-current="page">使用说明</a>
+      <a href="./feature-map.html">思维导图</a>
+      <a href="./changelog.html">更新日志</a>
+      <a href="./faq.html">常见问题</a>
+    </nav>
+    <div class="topactions">
+      <a class="sharelink" href="./share.html"><svg aria-hidden="true"><use href="#share"/></svg>分享<span>给朋友</span></a>
+      <a class="installlink" href="./#install">下载<span>安装</span></a>
+      <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="wrap manual">
+    <div class="manual-title"><div>
+      <p class="eyebrow">家有同桌　/　使用说明</p>
+      <h1>家长使用指南</h1><p>第一次使用，先建档，再拿一份作业试试。也可以按栏目查找软件里的操作路径。</p></div>
+      <div><form class="search" role="search"><input aria-label="搜索家长使用指南" type="search" name="q" placeholder="例如，错题、课件、练习包"><button>搜索</button></form>
+      <p id="match" role="status"></p></div>
+    </div>
+    <div class="reading" data-index>
+    <aside aria-label="栏目"><strong>功能目录</strong>
+    <a href="#start">第一次使用</a>
+    <a href="#tasks">群作业与学习计划</a>
+    <a href="#papers">试卷与讲题</a>
+    <a href="#mistakes">错题与独立复测</a>
+    <a href="#practice">课文、单词与听写</a>
+    <a href="#subjects">分科学习工具</a>
+    <a href="#resources">资料库与课堂笔记</a>
+    <a href="#scores">考试、学情与成长</a>
+    <a href="#devices">手机、语音与遥控器</a>
+    <a href="#tools">应用、创作与专家</a>
+    <a href="#family">家庭设置、分享与备份</a>
+    <a class="accent" href="./faq.html">查常见问题 →</a>
+    </aside>
+    <div class="content">
+    <section class="topic" id="start"><h2>第一次使用</h2><p>先安装软件，再选孩子和教材</p>
+    <div class="result how" id="start-1"><h3>下载安装</h3><div><strong><a href="./#install">官网下载与安装</a></strong><p>在 Windows 64 位电脑上运行统一安装包。默认启用本地学习，需要时再连接 WorkBuddy。</p></div></div>
+    <div class="result how" id="start-2"><h3>家庭档案与切换</h3><div><strong>系统设置 → 账号与显示</strong><p>用昵称建档，按孩子选年级、学期和科目。做题前看一眼当前档案，防止把两个人的成绩记在一起。</p></div></div>
+    <div class="result how" id="start-3"><h3>教材偏好</h3><div><strong>学科资料 → 教材库</strong><p>核对版本、上下册和课本目录。没有对应课文时，准备自己的文字、照片或文档。</p></div></div>
+    <div class="result how" id="start-4"><h3>学习留档与模式</h3><div><strong>系统设置 → 账号与显示</strong><p>由家长决定是否保存学习记录。家长模式适合备课和安排，学生模式适合独立练习，模式切换不等于账号隔离。</p></div></div>
+    <div class="result how" id="start-5"><h3>搜索与最近打开</h3><div><strong>顶部搜索框 / Ctrl K</strong><p>输入考点、课程或功能名。要回到上次页面，点「最近打开」。常用工具可加入「我的菜单」。</p></div></div>
+    <div class="result how" id="start-6"><h3>家长指南与公告</h3><div><strong>头像菜单 / 学习概览底部</strong><p>从家长指南看快速入门、教程和陪学方法。右上角铃铛看给家长的公告，软件变化在系统设置的更新日志里查。</p></div></div>
+
+    </section>
+<section class="topic" id="tasks"><h2>群作业与学习计划</h2><p>把老师的一段话排进今天和以后的日历</p>
+    <div class="result how" id="tasks-1"><h3>导入群作业</h3><div><strong>应用中心 → 背诵与口语 → 导入群作业</strong><p>粘贴多科通知、口述作业，或拖入图片、PDF、Word。点「生成待办和备课」，逐条看学科、范围和要求。</p></div></div>
+    <div class="result how" id="tasks-2"><h3>核对待办和备课</h3><div><strong>导入群作业 → 核对清单</strong><p>把第几课、第几段、指定页码和抽背时间补完整。取消通知标题和可选任务，确认后才布置。可为纸质作业保留提醒。</p></div></div>
+    <div class="result how" id="tasks-3"><h3>学习概览</h3><div><strong>全局看板 → 学习概览</strong><p>从近期学习、学科分布、订正进度和逾期提醒判断今天先做哪件事。常用技能、常用链接可以从这里打开。</p></div></div>
+    <div class="result how" id="tasks-4"><h3>今日学习与学习待办</h3><div><strong>全局看板 → 今日学习 / 学习待办</strong><p>让孩子先试，再看提示。做完逐项打勾。做完一项与独立答对题目分别记录。</p></div></div>
+    <div class="result how" id="tasks-5"><h3>按知识点安排陪学清单</h3><div><strong>学习待办 → 按知识点安排</strong><p>填主题和日期，挑笔记、课文、原题、整卷、视频、歌曲、单词或自备资料。每份最多 12 项，调好顺序后加入待办。</p></div></div>
+    <div class="result how" id="tasks-6"><h3>日历和任务看板</h3><div><strong>全局看板 → 日历 / 任务看板</strong><p>按天看任务，按待办、进行中、已完成和归档整理。回到清单可接着上次那一项练。</p></div></div>
+    <div class="result how" id="tasks-7"><h3>学习链接</h3><div><strong>全局看板 → 学习链接</strong><p>按类别保存老师发来的课程网址和常用学习网站，在概览的常用链接里找回。</p></div></div>
+    <div class="result how" id="tasks-8"><h3>间隔复习</h3><div><strong>背诵与口语 → 布置练习</strong><p>勾选复习。第 1 天先练，第 2、4、7、15 天再练。进「陪练与复习」核对进度和薄弱项。</p></div></div>
+
+    </section>
+<section class="topic" id="papers"><h2>试卷与讲题</h2><p>备好第一句怎么问，再看孩子能讲到哪一步</p>
+    <div class="result how" id="papers-1"><h3>导入试卷和答案</h3><div><strong>试卷与试题 → 导入试卷</strong><p>选试卷照片、PDF 或 Word，配好参考答案。先核对年级、题号、切图和分题，再保存。图片识别需要对应组件。</p></div></div>
+    <div class="result how" id="papers-2"><h3>导入单题或多题</h3><div><strong>试卷与试题 → 导入试题</strong><p>粘贴题干和解法，或拍照录入。公式、负号、几何图里的字母都要对照原题检查。</p></div></div>
+    <div class="result how" id="papers-3"><h3>我的试卷与知识点找题</h3><div><strong>试卷与试题 → 我的试卷</strong><p>按试卷、题号或考点回看原题、答案。点「关联学习」，把题目和课堂笔记放进一份陪学清单。</p></div></div>
+    <div class="result how" id="papers-4"><h3>AI 备课与追问</h3><div><strong>试卷与试题 → 进入讲题</strong><p>在已连接模型时，针对原题准备提问和讲解。没有模型时可以用通用问题和自己的题解。先问孩子要找什么，再看需要哪一条提示。</p></div></div>
+    <div class="result how" id="papers-5"><h3>分级提示与四步推断</h3><div><strong>进入讲题 → 先问 / 提示 / 讲解</strong><p>听孩子说思路。卡住时只给下一步提示，需要时看分步讲解、四步推断，再让孩子自己讲一遍。</p></div></div>
+    <div class="result how" id="papers-6"><h3>变式与学习结果</h3><div><strong>进入讲题 → 变式</strong><p>换条件或改问法。按实际表现选「独立答对」「提示后答对」或「再讲一次」，方便下次从错题本接着练。</p></div></div>
+    <div class="result how" id="papers-7"><h3>分步微课</h3><div><strong>应用中心 → 数学动画</strong><p>用支持的数学题播放分步讲解，按需导出无声视频。先对照题干核对演示中的条件和步骤。</p></div></div>
+
+    </section>
+<section class="topic" id="mistakes"><h2>错题与独立复测</h2><p>把反复出错的地方单独练</p>
+    <div class="result how" id="mistakes-1"><h3>错题本与错因</h3><div><strong>错题复习 → 错题本</strong><p>记录漏读条件、运算失误、概念混淆或思路中断等原因，写一句下次能验证的观察。手动收录的题不直接算错。</p></div></div>
+    <div class="result how" id="mistakes-2"><h3>薄弱点诊断</h3><div><strong>错题本 → 薄弱点诊断</strong><p>按学科、年级和知识点找待复练题。优先看多次卡住的考点，只有一道记录时先复测。</p></div></div>
+    <div class="result how" id="mistakes-3"><h3>知识地图与数学知识地图</h3><div><strong>错题复习 → 知识地图 / 应用中心</strong><p>从考点找相关练习，再回到原题。数学知识地图可以串起知识点和对应试题。</p></div></div>
+    <div class="result how" id="mistakes-4"><h3>重新讲解与独立复测</h3><div><strong>错题详情 → 独立复测</strong><p>先合上讲解重做原题。会做后换一道变式，看能否把同一条规律用在新题里。</p></div></div>
+    <div class="result how" id="mistakes-5"><h3>记忆训练与备课计划</h3><div><strong>错题复习 → 记忆训练</strong><p>按错因和可用时间安排复习，查看到期题目，需要时打印练习单。</p></div></div>
+    <div class="result how" id="mistakes-6"><h3>练习包编审</h3><div><strong>错题本 → 更多 → 练习包编审</strong><p>从错因出发设计初测、专练和复测。逐题试做并审校，核对授权和脱敏情况，再导出允许分享的练习包。</p></div></div>
+
+    </section>
+<section class="topic" id="practice"><h2>课文、单词与听写</h2><p>把听过、读过、背过和能默写分开</p>
+    <div class="result how" id="practice-1"><h3>添加材料与选段</h3><div><strong>应用中心 → 背诵与口语 → 添加材料</strong><p>拍照、拖入文件或粘贴文字，核对原文后保存。按课文选择起止段落，布置指定自然段。</p></div></div>
+    <div class="result how" id="practice-2"><h3>听、读、背与录像</h3><div><strong>背诵与口语 → 课文听读背</strong><p>听示范、慢速跟读、看提示背、遮住原文再背。支持的课文练习可录像。听读背分别记录，听过示范不算背会。</p></div></div>
+    <div class="result how" id="practice-3"><h3>背诵核对与薄弱句</h3><div><strong>背诵与口语 → 练习记录</strong><p>核对转写里的漏字、错字和多字，挑出不熟的句子再练。识别错了先核对原文或录音。</p></div></div>
+    <div class="result how" id="practice-4"><h3>磨耳朵与跟读纠音</h3><div><strong>背诵与口语 → 单词陪练</strong><p>先听单词再跟读，对照示范和转写找差异。转写相似度只能辅助核对，不能替代专业发音评测。</p></div></div>
+    <div class="result how" id="practice-5"><h3>纸笔听写与在线听写</h3><div><strong>单词陪练 → 听写</strong><p>纸笔模式听后写在本子上，自己核对。在线模式逐词输入并核对拼写，再从薄弱词重练。</p></div></div>
+    <div class="result how" id="practice-6"><h3>听英文歌与分句跟读</h3><div><strong>应用中心 → 听英文歌</strong><p>导入有权使用的音频和歌词，按句听读或语音点歌。分句示范需另配本机资料。</p></div></div>
+    <div class="result how" id="practice-7"><h3>口语练习与英语课文背诵</h3><div><strong>应用中心 → 背诵与口语</strong><p>选英文材料跟读，按段复述或录像。需要保存时先确认留档，选择「仅本次使用」后刷新不保留。</p></div></div>
+
+    </section>
+<section class="topic" id="subjects"><h2>分科学习工具</h2><p>按科目找内容，教材和部分素材需要自备</p>
+    <div class="result how" id="subjects-1"><h3>语文字词、顺口溜</h3><div><strong>应用中心 → 全部应用</strong><p>查找字词和顺口溜，选易混词听写或口述，回头检查错别字。</p></div></div>
+    <div class="result how" id="subjects-2"><h3>古诗背诵、文言文</h3><div><strong>学科资料 / 应用中心</strong><p>选古诗或文言文，有的版本叫「文言图读」。先听读、再背诵，家长报篇名让孩子默写。</p></div></div>
+    <div class="result how" id="subjects-3"><h3>名著图读、原著精读、语文阅读课</h3><div><strong>应用中心 → 全部应用</strong><p>配合自备文章、插图和笔记读选段，提一个问题，让孩子回到原文找依据。</p></div></div>
+    <div class="result how" id="subjects-4"><h3>作文范文与作文批改</h3><div><strong>应用中心 → 全部应用</strong><p>放入自己的习作和要求，对照范文检查结构、内容与表达。使用模型建议时，逐处核对后自己改写。</p></div></div>
+    <div class="result how" id="subjects-5"><h3>音标练习与语法顺口溜</h3><div><strong>应用中心 → 全部应用</strong><p>按音标练发音，用英语语法口诀复习规则，再回到错题中解释选词依据。</p></div></div>
+    <div class="result how" id="subjects-6"><h3>看图记词、每日拼写、词库听写、课本单元</h3><div><strong>应用中心 → 全部应用</strong><p>从图片和课本单元挑词，先认读再拼写，从词库选择听写范围。</p></div></div>
+    <div class="result how" id="subjects-7"><h3>数学知识、公式与真题</h3><div><strong>应用中心 → 全部应用</strong><p>用数学知识定位同类题，对照原卷核对公式成立的条件。</p></div></div>
+    <div class="result how" id="subjects-8"><h3>动态几何与考点动画</h3><div><strong>学科资料 → 考点动画</strong><p>在支持的图形中拖动顶点，观察边长与角度。让孩子说出始终没变的关系，再看试题讲解。</p></div></div>
+    <div class="result how" id="subjects-9"><h3>地理气候图解</h3><div><strong>应用中心 → 气候图解</strong><p>录入每月气温和降水量，拖动或逐月播放。分组背气候特征，记录抄写和两次默写。</p></div></div>
+    <div class="result how" id="subjects-10"><h3>道法背诵与其他学科</h3><div><strong>应用中心 → 道法背诵 / 背诵与口语</strong><p>把重点句分组，遮住原文后逐句核对。生物、历史等也可自备文字，按学科整理练习。</p></div></div>
+
+    </section>
+<section class="topic" id="resources"><h2>资料库与课堂笔记</h2><p>用家里的教材、老师发的文件和孩子自己的笔记</p>
+    <div class="result how" id="resources-1"><h3>教材库与学科目录</h3><div><strong>学科资料 → 教材库</strong><p>按年级、学科、版本和册次找教材。先核对目录，完整教材和配套试题需要自行准备。</p></div></div>
+    <div class="result how" id="resources-2"><h3>自备资料</h3><div><strong>应用中心 → 自备资料</strong><p>把图片和文档拖进资料入口。保留原件，按学科区分试卷、参考答案和课堂资料。</p></div></div>
+    <div class="result how" id="resources-3"><h3>只读挂载文件夹</h3><div><strong>学科资料 → 学习资源中心</strong><p>选择电脑或外接盘的资料文件夹并授权。挂载只登记位置，拔盘或移动后要重新连接。</p></div></div>
+    <div class="result how" id="resources-4"><h3>资源包与章节练习</h3><div><strong>学科资料 → 学习资源中心</strong><p>核对来源、版本与章节，按需安装学习资源包。找对应章节练习，复测后回看进度。</p></div></div>
+    <div class="result how" id="resources-5"><h3>拍照记笔记与导入课件</h3><div><strong>学科资料 → 笔记与资料</strong><p>粘贴截图或加入照片、PDF、PPTX、DOCX、TXT、Markdown。核对识别文字，补上老师的批注。</p></div></div>
+    <div class="result how" id="resources-6"><h3>生成复习讲义</h3><div><strong>笔记与资料 → 生成讲义</strong><p>选笔记和课件，按出处核对提纲、易错提醒和自测题。可以打印、导出 Word 或 Markdown，再安排背诵或关联原题。</p></div></div>
+    <div class="result how" id="resources-7"><h3>本机视频和时间点笔记</h3><div><strong>应用中心 → 本机视频</strong><p>倍速播放、收藏和续播。给重点片段写时间点笔记，加入陪学清单后可接着看。</p></div></div>
+
+    </section>
+<section class="topic" id="scores"><h2>考试、学情与成长</h2><p>从一次成绩回到具体考点</p>
+    <div class="result how" id="scores-1"><h3>各科成绩管理</h3><div><strong>成绩与成长 → 成绩管理</strong><p>录入各科分数，点学科查看历次成绩、目标线和得分率趋势。总分单列，没有学科的记录可以补填。</p></div></div>
+    <div class="result how" id="scores-2"><h3>考试中心与成绩导入</h3><div><strong>成绩与成长 → 考试中心</strong><p>按日期、学科、得分、满分导入表格，可另填场次和考试类型。按场次查看各科和已有排名。</p></div></div>
+    <div class="result how" id="scores-3"><h3>卷首成绩与试卷关联</h3><div><strong>导入试卷 → 同时识别卷首成绩</strong><p>核对日期、满分和场次后再保存。同一场考试统一名称，从考试中心点「看试卷」回到原题。</p></div></div>
+    <div class="result how" id="scores-4"><h3>考前冲刺</h3><div><strong>成绩与成长 → 考前冲刺</strong><p>填考试日期和复习范围，预览每日任务再加入日历。同一计划只添加一次。</p></div></div>
+    <div class="result how" id="scores-5"><h3>学情报告、学习记录与学习复盘</h3><div><strong>成绩与成长</strong><p>分开看练习结果、背诵记录和考试表现。挑一个反复失误的考点，再做一次独立复测。</p></div></div>
+    <div class="result how" id="scores-6"><h3>家庭周报与成长海报</h3><div><strong>成绩与成长 → 家庭周报</strong><p>选一周回看练习、任务和考试，保存海报。分享前先核对图里的个人信息。</p></div></div>
+    <div class="result how" id="scores-7"><h3>积分、勋章和心愿兑换</h3><div><strong>成绩与成长 → 成长记录与心愿</strong><p>和孩子约定目标，回看勋章、积分和心愿。成绩回顾里还可以生成喜报和「盘点来时路」。</p></div></div>
+
+    </section>
+<section class="topic" id="devices"><h2>手机、语音与遥控器</h2><p>电脑准备，手机拍题，家长在电脑上核对</p>
+    <div class="result how" id="devices-1"><h3>手机联动与扫码练习</h3><div><strong>学习资源中心 → 手机联动</strong><p>让手机或平板和电脑连同一家庭网络。电脑选择孩子和练习，再扫码进入。完成标记不等于独立答对。</p></div></div>
+    <div class="result how" id="devices-2"><h3>拍照传回与收件箱</h3><div><strong>手机联动 → 接收照片</strong><p>用手机拍题目、草稿或作答过程。电脑收到后按孩子核对图片，再导入。也可以只开收照片。</p></div></div>
+    <div class="result how" id="devices-3"><h3>语音输入与唤醒</h3><div><strong>系统设置 → 语音相关设置</strong><p>先测试麦克风和听写。启用语音唤醒后说「你好，同桌」，等回应再说「打开错题本」。输入框里先核对文字再确认。</p></div></div>
+    <div class="result how" id="devices-4"><h3>小米遥控器</h3><div><strong>系统设置 → 硬件接入 → 小米遥控器</strong><p>支持的设备配对后试按语音键。按住用电脑麦克风说话，松开识别，可在设置里换键。</p></div></div>
+
+    </section>
+<section class="topic" id="tools"><h2>应用、创作与专家</h2><p>需要哪项再启用哪项</p>
+    <div class="result how" id="tools-1"><h3>启发辅导与技能库</h3><div><strong>应用中心 → 全部应用</strong><p>搜「没听懂」或「找同类题」。从孩子的回答判断下一句该提示什么，回到原题再试。</p></div></div>
+    <div class="result how" id="tools-2"><h3>我的一天与日记本</h3><div><strong>应用中心 → 我的一天</strong><p>可用三分钟口述，暂停、回听、修改后保存。一天可以写多篇，旧日记从日记本打开。</p></div></div>
+    <div class="result how" id="tools-3"><h3>口述写文案</h3><div><strong>应用中心 → 口述写文案</strong><p>口述拍摄想法，选 15、30 或 60 秒，整理分镜和口播。核对后自己保存，不自动发布。</p></div></div>
+    <div class="result how" id="tools-4"><h3>应用市场与开发者</h3><div><strong>应用中心 → 官方应用 / 我的应用 / 公开市场</strong><p>按需安装、更新或回退。开发者可用词卡和多页课程模板，校验预览后导出 JSON。投稿前核对授权和内容。</p></div></div>
+    <div class="result how" id="tools-5"><h3>模型、知识库与设备自检</h3><div><strong>系统设置 → 模型与连接 / AI 连接</strong><p>按需配置本机或外部模型、腾讯 IMA 知识库。做环境自检，按最小范围授权，使用前核对费用和隐私。</p></div></div>
+    <div class="result how" id="tools-6"><h3>WorkBuddy 智能专家</h3><div><strong>系统设置 → 客户端设置 → 启用或连接 WorkBuddy</strong><p>连接并授权后使用拍题批改、整卷核对、按错因组卷、学科自学、记忆卡、资料检索、学习计划和家长报告。换孩子后重新确认授权。</p></div></div>
+
+    </section>
+<section class="topic" id="family"><h2>家庭设置、分享与备份</h2><p>留住孩子的进度，分享时只带需要的内容</p>
+    <div class="result how" id="family-1"><h3>外观与学习偏好</h3><div><strong>系统设置 → 账号与显示 / 讲题与复习</strong><p>调整外观、学习模式、讲题偏好和学习记忆。切换孩子后确认年级、教材和学期。</p></div></div>
+    <div class="result how" id="family-2"><h3>功能清单与更新日志</h3><div><strong>系统设置</strong><p>在功能清单里查入口，在更新日志里看版本改动。软件升级方式在客户端设置中调整。</p></div></div>
+    <div class="result how" id="family-3"><h3>本地版与 W 版</h3><div><strong>系统设置 → 客户端设置</strong><p>同一台电脑全新安装默认共用家庭资料。已有独立库和手动路径先核对，不要直接覆盖。切换入口前先保存。</p></div></div>
+    <div class="result how" id="family-4"><h3>备份与换机助手</h3><div><strong>系统设置 → 账号与显示</strong><p>先备份数据库，再另存我的资料、学习资源、录像和导出内容。换机用副本核对后再切换，外接目录需重新授权。</p></div></div>
+    <div class="result how" id="family-5"><h3>推荐给朋友</h3><div><strong>学习概览底部 → 推荐给朋友</strong><p>可复制推荐语、链接或保存推荐卡。要发送官网直达链接，请使用本站的「分享给朋友」，不要转发手机配对码。</p></div></div>
+    <div class="result how" id="family-6"><h3>隐私政策、使用条款、联系与反馈</h3><div><strong>学习概览底部 / 本站页脚</strong><p>使用前确认授权范围。反馈写版本、设备和复现步骤，遮住姓名、学校、成绩、账号与配对信息。</p></div></div>
+
+    </section>
+    <div class="no-results" hidden>没有找到相关内容。可以换一个短词，或到<a href="./info.html#contact">联系与反馈</a>告诉我们。<button class="textlink" id="reset">清空搜索</button></div>
+    <a href="#top" class="textlink">回到顶部 ↑</a></div></div>
+  </article>
+</main>
+<footer><div class="wrap">
+  <div><a class="logo" href="./"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
+  <p>把备课交给 AI，把时间留给孩子。</p>
+  <a href="./downloads/FamilyDesk-source.zip" download>下载源码</a>　<a href="./downloads/LICENSE.txt">AGPL-3.0</a></div>
+  <div><strong>认识家有同桌</strong><a href="./">官方网站</a><a href="./#install">下载与安装</a><a href="./share.html">推荐给朋友</a></div>
+  <div><strong>使用帮助</strong><a href="./guide.html">家长指南</a><a href="./feature-map.html">功能思维导图</a><a href="./faq.html">常见问题</a><a href="./changelog.html">更新日志</a></div>
+  <div><strong>关于与联系</strong><a href="./info.html#story">关于我们</a><a href="./info.html#privacy">隐私政策</a><a href="./info.html#terms">使用条款</a><a href="./info.html#contact">联系与反馈</a></div>
+</div></footer>
+<dialog aria-labelledby="zoomTitle" id="photo">
+  <header><span id="zoomTitle">软件截图 · 示例数据</span><div><a target="_blank" rel="noopener" id="original">打开原图</a><button autofocus aria-label="关闭大图">×</button></div></header>
+  <div class="pan"><img alt=""></div>
+</dialog>
+<div id="copyStatus" role="status"></div>
+</body>
+</html>

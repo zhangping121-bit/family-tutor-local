@@ -13,7 +13,7 @@ function showMenu(open) {
 function layout() {
   showMenu(false);
   toggle.hidden = !onPhone.matches;
-  one('.phone-copy').hidden = !onPhone.matches;
+  if (one('.phone-copy')) one('.phone-copy').hidden = !onPhone.matches;
 }
 layout();
 document.documentElement.classList.add('js');
@@ -29,12 +29,11 @@ document.addEventListener('keydown', e => {
   }
 });
 function openHelp() {
-  if (location.hash === '#verify') one('#verify').open = true;
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches('details')) target.open = true;
 }
 openHelp();
 window.addEventListener('hashchange', openHelp);
-one('a[href="#verify"]').addEventListener('click', () => { one('#verify').open = true; });
-
 const photo = one('#photo');
 const full = one('img', photo);
 function preview(link) {
@@ -58,7 +57,7 @@ full.onclick = e => {
   if (large) box.scrollTo(full.clientWidth*x - box.clientWidth/2, full.clientHeight*y - box.clientHeight/2);
   else box.scrollTo(0, 0);
 };
-preview(one('[data-preview]'));
+if (one('[data-preview]')) preview(one('[data-preview]'));
 for (const gallery of all('[data-gallery]')) {
   const link = one('.screen', gallery);
   const image = one('img', link);
@@ -66,6 +65,8 @@ for (const gallery of all('[data-gallery]')) {
   one('.expand', gallery).onclick = () => link.click();
   for (const btn of all('[data-src]', gallery)) {
     btn.onclick = () => {
+      const selected = [...all('[data-src]', gallery)].indexOf(btn);
+      all('.case-page',gallery).forEach((page,i) => {page.hidden = i !== selected;});
       const title = (one('strong', btn) || btn).textContent;
       for (const item of all('[data-src]', gallery)) item.setAttribute('aria-pressed', String(item === btn));
       image.src = link.href = btn.dataset.src;
@@ -76,6 +77,7 @@ for (const gallery of all('[data-gallery]')) {
   }
 }
 
+if (one("#answerForm")) {
 const questions = [
   {
     condition: one('#condition').textContent,
@@ -188,38 +190,77 @@ answer.oninput = () => {
   nextProblem.hidden = true;
   if (!hints.childElementCount) hint.textContent = '给个提示';
 };
-let copyTimer;
+}
+let timer;
+const site = new URL('./',document.baseURI).href;
+function alertUser(text) {
+  one('#copyStatus').textContent=text;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{one('#copyStatus').textContent='';},3600);
+}
 for (const btn of all('[data-copy]')) {
   btn.onclick = async () => {
-    const url = one('.download').href;
+    const type = btn.dataset.copy;
+    const text = type==='download' ? one('.download').href :
+      type==='intro' ? one('#introCopy').textContent+'\n'+site : site;
     try {
-      await navigator.clipboard.writeText(url);
-      one('#copyStatus').textContent = '下载链接已复制，可发到电脑打开。';
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => { one('#copyStatus').textContent = ''; }, 3500);
+      await navigator.clipboard.writeText(text);
+      alertUser(type==='download' ? '下载链接已复制，可发到电脑打开。' : '已复制，可以发给朋友了。');
     } catch {
-      window.prompt('请复制下方的下载链接', url);
+      window.prompt('请复制下方内容',text);
     }
   };
 }
-
-// The stable download always works independently of the optional version lookup.
-async function latest() {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000);
-  try {
-    const response = await fetch('https://api.github.com/repos/zhangping121-bit/family-tutor-local/releases/latest', {
-      signal:controller.signal, referrerPolicy:'no-referrer', credentials:'omit'
-    });
-    if (!response.ok) return;
-    const release = await response.json();
-    const installer = release.assets.find(item => item.name === 'FamilyTutor-Setup-x64.exe');
-    if (!installer || !/^desktop-v\d+\.\d+\.\d+$/.test(release.tag_name)) return;
-    for (const node of all('.version')) node.textContent = '· ' + release.tag_name.slice(9) + ' · ' + (installer.size/1048576).toFixed(1) + ' MiB';
-  } catch {
-    // GitHub API offline or rate limited. Keep the static link and label.
-  } finally {
-    clearTimeout(timeout);
-  }
+if (one('#nativeShare') && navigator.share) {
+  const share = one('#nativeShare');
+  share.hidden = false;
+  share.onclick = async () => {
+    try {
+      await navigator.share({title:'家有同桌',text:one('#introCopy').textContent,url:site});
+    } catch(error) {
+      if (error.name!=='AbortError') alertUser('请复制推荐语或保存推荐卡。');
+    }
+  };
 }
-latest();
+if (one('#toggleLogs')) {
+  const btn=one('#toggleLogs');
+  btn.onclick=()=>{
+    const expand=!!one('.record:not([open])');
+    for(const entry of all('.record')) entry.open=expand;
+    btn.textContent=expand?'收起全部记录':'展开全部记录';
+  };
+}
+if(one('[data-index]')) {
+  const input=one('[name=q]');
+  const normalize=s=>s.toLowerCase().replace(/[\s，。、]/g,'');
+  const rows=[...all('.result')].map(el=>({el,body:normalize(one('h2',el.parentElement).textContent+el.textContent)}));
+  const synonyms={'政治':'道法','分享':'分享','装不上':'安装','说话':'语音','不识别':'识别','小管家打卡':'小管家','下载包':'安装包','转发':'分享','二维码':'码','重装':'安装','语音识别':'听写','小米':'遥控器','错题本':'错题'};
+  function filter() {
+    const tokens=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count=0;
+    for(const row of rows) {
+      row.el.hidden=!tokens.every(t=>row.body.includes(normalize(t))||row.body.includes(synonyms[t]||normalize(t)));
+      if(!row.el.hidden) count++;
+    }
+    for(const section of all('.topic')) {
+      section.hidden=!one('.result:not([hidden])',section);
+      one('aside a[href="#'+section.id+'"]').hidden=section.hidden;
+    }
+    one('#match').textContent=tokens.length?'找到 '+count+' 项':'共 '+count+' 项';
+    one('.no-results').hidden=count!==0;
+  }
+  input.value=new URLSearchParams(location.search).get('q')||'';
+  input.oninput=filter;
+  input.form.onsubmit=e=>{
+    e.preventDefault();
+    filter();
+    const url=new URL(location.href);
+    url.hash='';
+    if(input.value.trim()) url.searchParams.set('q',input.value.trim());
+    else url.searchParams.delete('q');
+    history.replaceState(null,'',url);
+    one('.result:not([hidden])')?.scrollIntoView({block:'nearest'});
+  };
+  one('#reset').onclick=()=>{ input.value=''; input.form.requestSubmit(); input.focus(); };
+  filter();
+}
