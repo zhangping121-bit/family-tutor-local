@@ -147,3 +147,18 @@
 !windows/test_upgrade.py
 !windows/README.md
 !windows/app.ico
+
+# Public website and reviewed screenshots only
+!docs/.nojekyll
+!docs/index.html
+!docs/official/
+!docs/official/app.ico
+!docs/official/check.png
+!docs/official/design-tokens.css
+!docs/official/errors.png
+!docs/official/notice.png
+!docs/official/schedule.png
+!docs/official/site.css
+!docs/official/site.js
+!docs/official/teach.png
+!docs/official/work.png

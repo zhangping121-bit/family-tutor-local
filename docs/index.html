@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>家有同桌 FamilyDesk 官网｜AI 家庭教育辅导系统 · Windows 免费下载</title>
+  <meta name="description" content="家有同桌是免费开源的家庭辅导软件。从班级群作业整理、试卷讲解到错题复练、各科成绩跟踪，学习资料保存在家里的设备上。下载 Windows 统一安装包，按需启用 WorkBuddy。">
+  <link rel="canonical" href="https://zhangping121-bit.github.io/family-tutor-local/">
+  <meta property="og:title" content="家有同桌｜把备课交给 AI，把时间留给孩子。">
+  <meta property="og:description" content="看看三科作业怎么安排，再和孩子试一道七年级几何题。免费开源，支持本地使用。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhangping121-bit.github.io/family-tutor-local/">
+  <meta property="og:image" content="https://zhangping121-bit.github.io/family-tutor-local/screenshots/01-overview.png">
+  <meta name="theme-color" content="#faf9f4">
+  <link rel="icon" href="./official/app.ico">
+  <link rel="stylesheet" href="./official/design-tokens.css">
+  <link rel="stylesheet" href="./official/site.css">
+  <script defer src="./official/site.js"></script>
+</head>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M8 4V3h13v13h-1"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.63 22.4c.57.1.78-.25.78-.55v-2.13c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.72.08-.7.08-.7 1.15.09 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.3-.51-1.46.12-3.04 0 0 .97-.3 3.16 1.18a10.91 10.91 0 0 1 5.76 0c2.19-1.48 3.16-1.18 3.16-1.18.63 1.58.24 2.74.12 3.04a4.46 4.46 0 0 1 1.18 3.08c0 4.41-2.69 5.38-5.25 5.67.42.36.78 1.06.78 2.14v3.14c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+</svg>
+<a href="#main" class="skip">跳到正文</a>
+<header class="topbar">
+  <div class="wrap topinner">
+    <a class="logo" href="#top"><img src="./official/app.ico" alt="" width="38" height="38">家有同桌 <span>FamilyDesk</span></a>
+    <nav aria-label="官网栏目" id="menu">
+      <a href="#homework">作业整理</a>
+      <a href="#lesson">讲题示例</a>
+      <a href="#install">下载与安装</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <a class="git" href="https://github.com/zhangping121-bit/family-tutor-local"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg class="small" aria-hidden="true"><use href="#up"/></svg></a>
+    <button class="mobile nav-toggle" hidden aria-controls="menu" aria-expanded="false" aria-label="打开导航"><svg aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap hero" aria-labelledby="intro">
+    <div class="pitch">
+      <p class="eyebrow">AI 家庭教育辅导系统</p>
+      <h1 id="intro">把备课交给 AI，<br><em>把时间留给孩子。</em></h1>
+      <p class="lede">把群里的作业整理成清单，拿孩子做过的试卷备课。隔几天换个条件再练，看孩子能不能自己讲清楚。</p>
+      <div class="actions">
+        <a class="primary download" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe"><svg aria-hidden="true"><use href="#win"/></svg>免费下载 Windows 版</a>
+        <a class="textlink" href="#lesson">试做一道题 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <p class="platform">Windows 64 位 <span class="version">· 最新正式版</span><a href="#install">安装说明</a></p>
+      <div class="phone-copy" hidden><button data-copy="download"><svg aria-hidden="true"><use href="#copy"/></svg>复制下载链接，发到电脑</button></div>
+    </div>
+    <div class="gallery" data-gallery aria-label="产品界面">
+      <a class="screen" href="./screenshots/01-overview.png" aria-label="放大学习概览截图">
+        <img src="./screenshots/01-overview.png" width="1918" height="1551" fetchpriority="high" alt="学习概览里的一周学习趋势、错题订正和学科分布">
+      </a>
+      <div class="cap">
+        <div class="tabs" role="group" aria-label="切换软件截图">
+          <button aria-pressed="true" data-src="./screenshots/01-overview.png">学习概览</button>
+          <button aria-pressed="false" data-src="./official/teach.png">分步讲题</button>
+          <button aria-pressed="false" data-src="./official/errors.png">错题复习</button>
+          <button aria-pressed="false" data-src="./screenshots/39-scores.png">各科成绩</button>
+        </div>
+        <button class="expand" aria-label="放大当前截图"><svg aria-hidden="true"><use href="#zoom"/></svg></button>
+      </div>
+      <small class="demo-label">软件截图 · 示例数据</small><p class="sr" aria-live="polite"></p>
+    </div>
+  </section>
+  <div class="facts"><div class="wrap">
+    <div><svg aria-hidden="true"><path d="M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18"/></svg><div><strong>免费开源</strong><span>基础功能无需配置模型</span></div></div>
+    <div><svg aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 4.2 9 8.5 11 4.3-2 8.5-6 8.5-11V5L12 2Z"/><path d="m8 12 2.5 2.5L16 9"/></svg><div><strong>资料保存在本机</strong><span>试卷、笔记和学习记录由家庭管理</span></div></div>
+    <div><svg aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 3.5a4 4 0 0 1 0 7.2M18 13.7c2.5.9 4 2.4 4 5.3v2"/></svg><div><strong>孩子各有档案</strong><span>年级、教材和复习进度分开记录</span></div></div>
+  </div></div>
+  <section class="white section" id="homework">
+    <div class="wrap">
+      <p class="eyebrow">家长操作示例</p>
+      <h2>三科作业发在群里，<span>周末怎么排？</span></h2>
+      <div class="walk" data-gallery>
+        <div class="steps" role="group" aria-label="按步骤切换作业截图">
+          <button aria-pressed="true" data-src="./official/notice.png">
+            <b>01</b><span><strong>把几条群消息一起贴进来</strong>
+            <span>语文背两段课文、做三张《狼》阅读卷，数学做同步练习并订正，生物可以分次录音。打开「应用中心 → 背诵与口语 → 导入群作业」。</span></span>
+          </button>
+          <button aria-pressed="false" data-src="./official/check.png">
+            <b>02</b><span><strong>核对段落、页码和抽背要求</strong>
+            <span>点「生成待办和备课」。第 9 课第 2 段和第 13 课末段都要保留。检查学科和任务，有误可改，群通知或标题可取消勾选。</span></span>
+          </button>
+          <button aria-pressed="false" data-src="./official/work.png">
+            <b>03</b><span><strong>确认今天的 7 项任务</strong>
+            <span>语文、数学各 2 项，生物的《细菌》《真菌》分开背，再加 1 条上传提醒。需要在小管家交的录音，仍要到小管家提交。</span></span>
+          </button>
+          <button aria-pressed="false" data-src="./official/schedule.png">
+            <b>04</b><span><strong>留出后面 4 次复习</strong>
+            <span>这次给 3 项背诵勾选了重复练习。第 1 天先背，第 2、4、7、15 天再复习，后续共 12 条。下周一抽背前可以单独加练。</span></span>
+          </button>
+        </div>
+        <div class="walk-shot">
+          <a class="screen" href="./official/notice.png" aria-label="放大导入群作业截图"><img src="./official/notice.png" width="1250" height="950" alt="语文、数学和生物周末作业导入界面" loading="lazy"></a>
+          <div class="cap"><span>3.0.2 版操作截图 · 示例资料</span><button class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg>查看大图</button></div>
+          <p class="sr" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="lesson">
+    <div class="wrap">
+      <p class="eyebrow">七年级数学 · 官网互动例题</p>
+      <h2>把已知角度拿掉，<span>孩子还会做吗？</span></h2>
+      <p class="intro">先让孩子说说图里有哪些关系。第一题算对了，再换个条件，听听他怎么列式。</p>
+      <div class="practice">
+        <div class="figure">
+          <svg id="drawing" viewBox="0 0 440 320" role="img" aria-labelledby="diagramTitle">
+            <title id="diagramTitle">B 在 O 左侧，A 在 O 上方，E 在 O 右上方，M 在射线 OB 与 OD 之间</title>
+            <g stroke="currentColor" fill="none" stroke-width="2.3" stroke-linejoin="round">
+              <path d="M35 166H405M220 166V29M220 148H238V166"/>
+              <path id="lineDE" d="M78 285L362 47"/>
+              <path id="lineOM" d="M220 166L46 229"/>
+              <path id="given" d="M220 105A61 61 0 0 1 266.73 126.79"/>
+              <path id="target" d="M220 166H163A57 57 0 0 0 166.44 185.5Z"/>
+            </g>
+            <g text-anchor="middle">
+              <text x="20" y="173">B</text><text x="421" y="173">C</text>
+              <text x="220" y="21">A</text><text x="230" y="192">O</text>
+              <text id="pointD" x="66" y="304">D</text><text id="pointE" x="374" y="43">E</text>
+              <text id="pointM" x="30" y="242">M</text>
+              <text id="angle" x="258" y="91">50°</text><text id="unknown" x="139" y="188">?</text>
+            </g>
+          </svg>
+          <small>相交线与角平分线 · 示意图，请根据条件推理</small>
+        </div>
+        <div class="solve">
+          <div class="tabs" role="group" aria-label="选择问题">
+            <button aria-pressed="true" data-problem="0">第一问 · 求角度</button>
+            <button aria-pressed="false" data-problem="1">第二问 · 列方程</button>
+          </div>
+          <p>直线 BC、DE 相交于点 O，AO ⊥ BC，射线 OE 在 ∠AOC 内，OM 平分 ∠BOD。</p>
+          <p id="condition" aria-live="polite">已知 ∠AOE = 50°，求 ∠BOM 的度数，并说出每一步的依据。</p>
+          <form id="answerForm">
+            <label><input aria-label="答案，单位为度" id="answer" placeholder="填度数" inputmode="decimal" autocomplete="off" maxlength="12">°</label>
+            <button class="primary" type="submit">核对答案</button>
+            <button type="button" id="hint">给个提示</button>
+          </form>
+          <p id="feedback" role="status"></p>
+          <ol id="hints" aria-live="polite"></ol>
+          <button class="textlink" id="nextProblem" hidden>换个条件再试 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <noscript>提示：先求 ∠EOC，再用对顶角相等找到 ∠BOD，最后用角平分线求出 20°。启用 JavaScript 后可练第二问。</noscript>
+        </div>
+      </div>
+      <p class="follow">在软件里，家长可以把原题和变式一起录入。孩子还说不清哪一步，就点「再讲一次」，之后从错题本里找回。<a href="./official/errors.png" data-preview>查看错题本截图</a></p>
+    </div>
+  </section>
+  <section class="section install" id="install">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">下载与安装</p>
+        <h2>在家里的电脑上开始</h2>
+        <p>本地版和 WorkBuddy 共用一个安装包。</p>
+        <a class="primary download" href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/FamilyTutor-Setup-x64.exe"><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 安装包</a>
+        <p class="platform">Windows 64 位 <span class="version">· 最新正式版</span></p>
+        <div class="links">
+          <button data-copy="download"><svg aria-hidden="true"><use href="#copy"/></svg>复制下载链接</button>
+          <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">版本说明</a>
+          <a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt">SHA-256 校验</a>
+        </div>
+      </div>
+      <ol class="install-steps">
+        <li><strong>下载后先核对文件</strong><p>下载的文件名为 FamilyTutor-Setup-x64.exe。安装包尚未做代码签名，Windows 可能提示「未知发布者」。请先<a href="#verify">核对文件校验值</a>。</p></li>
+        <li><strong>运行安装程序，默认使用本地版</strong><p>按提示安装，电脑需要 WebView2 运行时。首次打开后，添加孩子，选好年级和教材，再导入一份自己的作业。</p></li>
+        <li><strong>需要专家陪练时，再启用 WorkBuddy</strong><p>在「系统设置 → 客户端设置」选择「启用或连接 WorkBuddy」，按提示完成安装、登录和授权。</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section white" id="faq">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">家长指南</p>
+        <h2>常见问题</h2>
+        <div class="more">
+          <a href="./feature-map.html">浏览功能导图 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/docs/navigation.md">查看操作入口 <svg aria-hidden="true"><use href="#up"/></svg></a>
+        </div>
+      </div>
+      <div class="questions">
+        <details><summary>不填 API Key，能用哪些功能？</summary><p>可以整理作业、录入题目、使用通用讲题提示、复习错题和记录成绩。按具体题目生成 AI 备课内容、继续追问，需要自行连接模型或启用相应的专家服务。外部服务可能单独收费。</p></details>
+        <details><summary>试卷、照片和孩子的成绩存在哪里？</summary><p>本地安装时，资料保存在家里的电脑上。官网展示的是示例数据。启用外部模型、语音或识别服务，相关内容可能发送给所选服务商。建议先遮住姓名、学号、班级等信息，再选择需要处理的部分。</p></details>
+        <details><summary>手机上能用吗？需要装两个客户端吗？</summary><p>下载按钮提供 Windows 电脑安装包。电脑启动家有同桌并打开手机访问后，手机连接同一家庭网络，扫码即可进入。手机不用运行 .exe 文件。请勿把家庭访问二维码发到群里。</p></details>
+        <details><summary>群里的作业能直接同步吗？</summary><p>从微信复制老师发来的文字，粘贴到「导入群作业」，逐条核对后再保存。软件不会自动读取微信群。老师要求交到小管家的录音，仍需自己上传。</p></details>
+        <details><summary>以前装过，怎么更新？</summary><p>先备份家庭资料，在「系统设置 → 客户端设置」查看软件更新。手动升级前，保存进度，从系统托盘退出已打开的客户端。使用专门定制的版本时，请沿用原来的升级渠道。</p></details>
+        <details id="verify"><summary>怎么核对安装包的 SHA-256？</summary><p>下载<a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest/download/SHA256SUMS.txt">同一版本的校验文件</a>。在保存安装包的文件夹中打开 PowerShell，运行下面的命令。把结果与文件中对应安装包的整串字符逐位对照。若不一致，请停止安装并重新下载。</p><code>Get-FileHash .\FamilyTutor-Setup-x64.exe -Algorithm SHA256</code></details>
+        <details><summary>下载没有开始，或者想在 NAS 上用？</summary><p>安装包由 GitHub 托管。可在<a href="https://github.com/zhangping121-bit/family-tutor-local/releases/latest">最新版本页</a>的 Assets 中找到 FamilyTutor-Setup-x64.exe。使用 NAS 或 Docker 的家庭可查看<a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/DOCKER.md">部署说明</a>。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <a class="logo" href="#top"><img src="./official/app.ico" alt="" width="32" height="32">家有同桌 <span>FamilyDesk</span></a>
+  <div class="links">
+    <a href="https://github.com/zhangping121-bit/family-tutor-local">源代码</a><a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/LICENSE">AGPL-3.0</a>
+    <a href="https://github.com/zhangping121-bit/family-tutor-local/blob/main/CHANGELOG.md">更新日志</a><a href="https://github.com/zhangping121-bit/family-tutor-local/issues">反馈问题</a>
+  </div>
+</div></footer>
+<dialog aria-labelledby="zoomTitle" id="photo">
+  <header><span id="zoomTitle">软件截图 · 示例数据</span><div><a target="_blank" rel="noopener" id="original">打开原图</a><button autofocus aria-label="关闭大图">×</button></div></header>
+  <div class="pan"><img alt=""></div>
+</dialog>
+<div id="copyStatus" role="status"></div>
+</body>
+</html>

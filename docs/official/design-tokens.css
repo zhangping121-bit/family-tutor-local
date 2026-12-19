@@ -1,0 +1,47 @@
+/* 家有同桌 · 两个入口共用。仅定义变量，不改变旧版布局。 */
+:root {
+  --jt-brand: #116051;
+  --jt-brand-hover: #0B4D41;
+  --jt-brand-soft: #E1EDE4;
+  --jt-paper: #FAF9F4;
+  --jt-surface: #FFFFFF;
+  --jt-ink: #1D3230;
+  --jt-muted: #526560;
+  --jt-line: #DCE4DF;
+  --jt-control: #71847F;
+  --jt-data: #3952D1;
+  --jt-data-soft: #EBEFFF;
+  --jt-reward: #FFDA65;
+  --jt-reward-ink: #493500;
+  --jt-success: #116051;
+  --jt-warning: #8A4F08;
+  --jt-danger: #B32C28;
+  --jt-focus: #3454D1;
+  --jt-sans: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --jt-serif: "STZhongsong","Songti SC","Noto Serif CJK SC",serif;
+  --jt-math: "Cambria Math","STIX Two Math",serif;
+  --jt-title: 1.875rem;
+  --jt-section: 1.25rem;
+  --jt-body: 1rem;
+  --jt-reading: 1.125rem;
+  --jt-meta: .875rem;
+  --jt-note: .8125rem;
+  --jt-s1: 4px;
+  --jt-s2: 8px;
+  --jt-s3: 12px;
+  --jt-s4: 16px;
+  --jt-s5: 20px;
+  --jt-s6: 24px;
+  --jt-s8: 32px;
+  --jt-s10: 40px;
+  --jt-gutter: 32px;
+  --jt-hit: 44px;
+  --jt-radius: 8px;
+  --jt-panel: 14px;
+  --jt-fast: 120ms;
+  --jt-enter: 200ms;
+  --jt-ease: cubic-bezier(.2,0,0,1);
+}
+@media(max-width:1023px){:root{--jt-gutter:24px;--jt-title:1.625rem}}
+@media(max-width:599px){:root{--jt-gutter:16px;--jt-title:1.5rem;--jt-section:1.125rem}}
+@media(prefers-reduced-motion:reduce){:root{--jt-fast:0ms;--jt-enter:0ms}}

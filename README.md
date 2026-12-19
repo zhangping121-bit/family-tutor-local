@@ -2,7 +2,7 @@
 
 <p align="center"><strong>免费开源的 AI 家庭教育辅导系统</strong><br>让家长辅导有方法，让孩子学习有方向。</p>
 
-<p align="center"><a href="#功能思维导图">功能思维导图</a> · <a href="#新版截图">新版截图</a> · <a href="#功能清单">功能清单</a><br>
+<p align="center"><a href="https://zhangping121-bit.github.io/family-tutor-local/">官方网站</a> · <a href="#功能思维导图">功能思维导图</a> · <a href="#新版截图">新版截图</a> · <a href="#功能清单">功能清单</a><br>
 <a href="#快速体验">快速体验</a> · <a href="#安装与升级">安装与升级</a> · <a href="CHANGELOG.md">更新日志</a></p>
 
 家有同桌从孩子手上的那道题开始。家长导入试卷，备好第一句怎么问。孩子卡住了，再看一条提示。隔几天合上讲解，独立做一遍。看学习记录时，能分清哪道题是听懂了，哪道题已经能自己做了。
