@@ -2,8 +2,6 @@ import os,sys,json,shutil,tempfile,datetime,zipfile,subprocess,ctypes
 from pathlib import Path
 from http.client import HTTPConnection
 import time
-WEB_FILES=tuple('app/_internal/'+name for name in ('coach.html','curriculum.html','worksheet.html','buddy-nav.js','buddy-nav.css',
-    'workbench.html','workbench.js','materials.js','family-ui.js','practice-studio.js','math7-core.js','math7.js','coach60.js','phone53.html','official.html','learning-packs.js','releases.json'))
 PREVIOUS=('1.3.8','1.3.7','1.3.6','1.3.5','1.3.4','1.3.3','1.3.2','1.3.1','1.3.0','1.2.1','1.2.0','1.1.0','1.0.0')
 def upgrade_service(base):
     for version in PREVIOUS:
@@ -29,6 +27,53 @@ def stop_previous(base,version):
         if c.getresponse().status!=200:raise RuntimeError('请先退出旧版专家服务')
     finally:c.close()
     time.sleep(1.5)
+def refresh_package(package, dest, backup):
+    """Keep the bundled server and its web assets together during an in-place update."""
+    if dest.resolve().parent != dest.parent.resolve() or dest.is_symlink():
+        raise ValueError('请检查安装目录。')
+    # Only use files supplied by the clean build. No family profiles, live
+    # databases or unrelated files are scanned or removed on an upgrade.
+    old = backup / 'previous'
+    applied = []
+    with tempfile.TemporaryDirectory(prefix='staging-', dir=backup) as tmp:
+        staging = Path(tmp)
+        staged = []
+        for entry in package.infolist():
+            name = Path(entry.filename)
+            if entry.is_dir() or not name.parts or name.parts[0] not in ('app', 'expert'):
+                continue
+            if name.is_absolute() or '..' in name.parts or ':' in entry.filename:
+                raise ValueError('安装文件名无效。')
+            target = dest / name
+            if not target.resolve().is_relative_to(dest.resolve()) or target.is_symlink():
+                raise ValueError('请检查安装文件路径。')
+            data = package.read(entry)
+            if target.is_file() and target.read_bytes() == data:
+                continue
+            candidate = staging / name
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            with candidate.open('xb') as f:
+                f.write(data)
+            staged.append((candidate, target, old / name))
+        try:
+            # If the running desktop holds its executable open, fail before
+            # changing the browser interface. All moves stay on the same drive.
+            staged.sort(key=lambda item: item[1].suffix.lower() != '.exe')
+            for candidate, target, before in staged:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.exists():
+                    before.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(target, before)
+                candidate.replace(target)
+                applied.append((target, before))
+        except OSError as exc:
+            for target, before in reversed(applied):
+                if before.exists():
+                    before.replace(target)
+                else:
+                    target.unlink(missing_ok=True)
+            raise RuntimeError('程序文件未能更新，已撤销本次替换。请退出家有同桌和专家服务，检查磁盘空间后重试。') from exc
+
 def install(home,base,test=False):
  wb=home/'.workbuddy'
  name='family-tutor-wb'
@@ -69,18 +114,7 @@ def install(home,base,test=False):
   if not dest.exists():z.extractall(dest)
   elif not (dest/'app/TutorBridge.exe').exists():raise RuntimeError('安装目录不完整，请移出旧目录后重试。')
   else:
-   for f in z.namelist():
-    if not f.startswith('expert/') and f not in WEB_FILES:continue
-    oldfile=dest/f
-    if not oldfile.resolve().is_relative_to(dest.resolve()):raise ValueError('请检查专家目录')
-    content=z.read(f)
-    if oldfile.is_file() and oldfile.read_bytes()==content:continue
-    if oldfile.exists():
-     backupfile=backup/f
-     backupfile.parent.mkdir(parents=True,exist_ok=True)
-     shutil.copy2(oldfile,backupfile)
-    oldfile.parent.mkdir(parents=True,exist_ok=True)
-    oldfile.write_bytes(content)
+   refresh_package(z,dest,backup)
  expert=dest/'expert'
  (expert/'mcp.json').write_text(json.dumps({'mcpServers':{'family_tutor_wb':server}},ensure_ascii=False,indent=2),'utf8')
  targets=[(x,wb/'skills'/x.name) for x in (expert/'skills').iterdir()]

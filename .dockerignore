@@ -12,6 +12,7 @@
 !materials.js
 !tutor_server.py
 !scores_io.py
+!learning_text.py
 !review.py
 !study.py
 !workspace.py
@@ -27,6 +28,8 @@
 !phone53.py
 !family47.py
 !family-ui.js
+!wake-engine.js
+!study-notes.js
 !math7-core.js
 !math7.js
 !practice-studio.js
@@ -35,3 +38,6 @@
 !coach60.py
 !coach60.js
 !test_coach60.py
+!market68.py
+!catalog68.py
+!seed68.py

@@ -20,6 +20,9 @@ def recognize(data):
         if not 1600<len(raw)<=2_000_000 or len(raw)%2:raise ValueError()
         with wave.open(str(wd/'dictation.wav'),'wb') as f:
             f.setnchannels(1);f.setsampwidth(2);f.setframerate(16000);f.writeframes(raw)
-        subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),'-NoProfile','-NonInteractive','-Command',RECOGNIZE],
+        command=RECOGNIZE
+        if data.get('language')=='en-US':
+            command=command.replace("'zh-CN'","'en-US'").replace("-join '，'", "-join ' '")
+        subprocess.run([str(Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'),'-NoProfile','-NonInteractive','-Command',command],
                        stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW,cwd=wd,timeout=40,check=True)
         return {'text':(wd/'text.txt').read_text('utf-8-sig')}

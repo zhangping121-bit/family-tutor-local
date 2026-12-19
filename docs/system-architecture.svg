@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+ <title>家有同桌 · 系统架构</title><desc>家庭学习资料如何流转</desc>
+ <rect width="1600" height="1080" fill="#FFFFFF"></rect>
+ <path d="M34 77H1566M34 1022H1566" stroke="#DCE4DF" stroke-width="2"></path>
+<text x="36" y="51" fill="#116051" font-size="21" font-weight="600" text-anchor="start">02   /   02</text>
+<text x="162" y="53" fill="#1D3230" font-size="30" font-weight="700" text-anchor="start">系统架构</text>
+<text x="1564" y="51" fill="#526560" font-size="22" font-weight="400" text-anchor="end">家庭学习资料如何流转</text>
+<text x="36" y="1060" fill="#116051" font-size="20" font-weight="600" text-anchor="start">家有同桌   FamilyDesk      /      2026.12.18</text>
+<text x="1564" y="1060" fill="#526560" font-size="20" font-weight="400" text-anchor="end">含本地测试功能，内容以安装版本和已配置的资源为准。</text>
+<path d="M714 549 C670 549 693 206 638 206 H458" fill="none" stroke="#116051" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="550" y="154" fill="#116051" font-size="19" font-weight="600" text-anchor="middle">01</text>
+<text x="550" y="192" fill="#116051" font-size="28" font-weight="700" text-anchor="middle">使用入口</text>
+<text x="550" y="240" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">同一家庭的不同设备</text>
+<path d="M458 206 C442 206 442 108 408 108" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="108" r="5" fill="#116051"></circle>
+<text x="36" y="116" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">本地版</text>
+<text x="389" y="116" fill="#526560" font-size="20" font-weight="400" text-anchor="end">独立学习</text>
+<path d="M36 136h353" stroke="#DCE4DF"></path>
+<path d="M458 206 C442 206 442 164 408 164" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="164" r="5" fill="#116051"></circle>
+<text x="36" y="172" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">WorkBuddy</text>
+<text x="389" y="172" fill="#526560" font-size="20" font-weight="400" text-anchor="end">授权后使用专家</text>
+<path d="M36 192h353" stroke="#DCE4DF"></path>
+<path d="M458 206 C442 206 442 220 408 220" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="220" r="5" fill="#116051"></circle>
+<text x="36" y="228" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">手机浏览器</text>
+<text x="389" y="228" fill="#526560" font-size="20" font-weight="400" text-anchor="end">限时扫码连接</text>
+<path d="M36 248h353" stroke="#DCE4DF"></path>
+<path d="M458 206 C442 206 442 276 408 276" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="276" r="5" fill="#116051"></circle>
+<text x="36" y="284" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">Docker</text>
+<text x="389" y="284" fill="#526560" font-size="20" font-weight="400" text-anchor="end">单独部署</text>
+<path d="M714 549 C670 549 693 444 638 444 H458" fill="none" stroke="#116051" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="550" y="392" fill="#116051" font-size="19" font-weight="600" text-anchor="middle">02</text>
+<text x="550" y="430" fill="#116051" font-size="28" font-weight="700" text-anchor="middle">家庭身份</text>
+<text x="550" y="478" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">当前在陪谁学习</text>
+<path d="M458 444 C442 444 442 346 408 346" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="346" r="5" fill="#116051"></circle>
+<text x="36" y="354" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">孩子档案</text>
+<text x="389" y="354" fill="#526560" font-size="20" font-weight="400" text-anchor="end">昵称与学段</text>
+<path d="M36 374h353" stroke="#DCE4DF"></path>
+<path d="M458 444 C442 444 442 402 408 402" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="402" r="5" fill="#116051"></circle>
+<text x="36" y="410" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">教材偏好</text>
+<text x="389" y="410" fill="#526560" font-size="20" font-weight="400" text-anchor="end">版本和学期</text>
+<path d="M36 430h353" stroke="#DCE4DF"></path>
+<path d="M458 444 C442 444 442 458 408 458" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="458" r="5" fill="#116051"></circle>
+<text x="36" y="466" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">使用模式</text>
+<text x="389" y="466" fill="#526560" font-size="20" font-weight="400" text-anchor="end">家长和学生</text>
+<path d="M36 486h353" stroke="#DCE4DF"></path>
+<path d="M458 444 C442 444 442 514 408 514" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="514" r="5" fill="#116051"></circle>
+<text x="36" y="522" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">保存选择</text>
+<text x="389" y="522" fill="#526560" font-size="20" font-weight="400" text-anchor="end">留档或临时使用</text>
+<path d="M714 549 C670 549 693 682 638 682 H458" fill="none" stroke="#116051" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="550" y="630" fill="#116051" font-size="19" font-weight="600" text-anchor="middle">03</text>
+<text x="550" y="668" fill="#116051" font-size="28" font-weight="700" text-anchor="middle">输入与识别</text>
+<text x="550" y="716" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">先核对再使用</text>
+<path d="M458 682 C442 682 442 584 408 584" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="584" r="5" fill="#116051"></circle>
+<text x="36" y="592" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">文档与截图</text>
+<text x="389" y="592" fill="#526560" font-size="20" font-weight="400" text-anchor="end">试题、成绩和课文</text>
+<path d="M36 612h353" stroke="#DCE4DF"></path>
+<path d="M458 682 C442 682 442 640 408 640" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="640" r="5" fill="#116051"></circle>
+<text x="36" y="648" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">唤醒与听写</text>
+<text x="389" y="648" fill="#526560" font-size="20" font-weight="400" text-anchor="end">本机语音处理</text>
+<path d="M36 668h353" stroke="#DCE4DF"></path>
+<path d="M458 682 C442 682 442 696 408 696" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="696" r="5" fill="#116051"></circle>
+<text x="36" y="704" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">笔记与课件</text>
+<text x="389" y="704" fill="#526560" font-size="20" font-weight="400" text-anchor="end">提取可读文字</text>
+<path d="M36 724h353" stroke="#DCE4DF"></path>
+<path d="M458 682 C442 682 442 752 408 752" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="752" r="5" fill="#116051"></circle>
+<text x="36" y="760" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">照片收件</text>
+<text x="389" y="760" fill="#526560" font-size="20" font-weight="400" text-anchor="end">手机传到电脑</text>
+<path d="M714 549 C670 549 693 920 638 920 H458" fill="none" stroke="#116051" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="550" y="868" fill="#116051" font-size="19" font-weight="600" text-anchor="middle">04</text>
+<text x="550" y="906" fill="#116051" font-size="28" font-weight="700" text-anchor="middle">辅导服务</text>
+<text x="550" y="954" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">把资料用在一道题上</text>
+<path d="M458 920 C442 920 442 822 408 822" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="822" r="5" fill="#116051"></circle>
+<text x="36" y="830" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">本机备课</text>
+<text x="389" y="830" fill="#526560" font-size="20" font-weight="400" text-anchor="end">原题与分步引导</text>
+<path d="M36 850h353" stroke="#DCE4DF"></path>
+<path d="M458 920 C442 920 442 878 408 878" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="878" r="5" fill="#116051"></circle>
+<text x="36" y="886" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">学科工具</text>
+<text x="389" y="886" fill="#526560" font-size="20" font-weight="400" text-anchor="end">听歌与分句跟读</text>
+<path d="M36 906h353" stroke="#DCE4DF"></path>
+<path d="M458 920 C442 920 442 934 408 934" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="934" r="5" fill="#116051"></circle>
+<text x="36" y="942" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">外部知识库</text>
+<text x="389" y="942" fill="#526560" font-size="20" font-weight="400" text-anchor="end">按需连接 IMA</text>
+<path d="M36 962h353" stroke="#DCE4DF"></path>
+<path d="M458 920 C442 920 442 990 408 990" fill="none" stroke="#116051" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="408" cy="990" r="5" fill="#116051"></circle>
+<text x="36" y="998" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">W 版专家</text>
+<text x="389" y="998" fill="#526560" font-size="20" font-weight="400" text-anchor="end">批改与组卷</text>
+<path d="M886 549 C930 549 907 206 962 206 H1142" fill="none" stroke="#3952D1" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="1050" y="154" fill="#3952D1" font-size="19" font-weight="600" text-anchor="middle">05</text>
+<text x="1050" y="192" fill="#3952D1" font-size="28" font-weight="700" text-anchor="middle">资源管理</text>
+<text x="1050" y="240" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">资料和进度分开</text>
+<path d="M1142 206 C1158 206 1158 108 1192 108" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="108" r="5" fill="#3952D1"></circle>
+<text x="1212" y="116" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">本机文件</text>
+<text x="1564" y="116" fill="#526560" font-size="20" font-weight="400" text-anchor="end">试卷、图片和音频</text>
+<path d="M1212 136h353" stroke="#DCE4DF"></path>
+<path d="M1142 206 C1158 206 1158 164 1192 164" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="164" r="5" fill="#3952D1"></circle>
+<text x="1212" y="172" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">学习资源包</text>
+<text x="1564" y="172" fill="#526560" font-size="20" font-weight="400" text-anchor="end">在线更新与离线导入</text>
+<path d="M1212 192h353" stroke="#DCE4DF"></path>
+<path d="M1142 206 C1158 206 1158 220 1192 220" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="220" r="5" fill="#3952D1"></circle>
+<text x="1212" y="228" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">只读挂载</text>
+<text x="1564" y="228" fill="#526560" font-size="20" font-weight="400" text-anchor="end">核对后激活</text>
+<path d="M1212 248h353" stroke="#DCE4DF"></path>
+<path d="M1142 206 C1158 206 1158 276 1192 276" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="276" r="5" fill="#3952D1"></circle>
+<text x="1212" y="284" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">应用市场</text>
+<text x="1564" y="284" fill="#526560" font-size="20" font-weight="400" text-anchor="end">检查和回退</text>
+<path d="M886 549 C930 549 907 444 962 444 H1142" fill="none" stroke="#3952D1" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="1050" y="392" fill="#3952D1" font-size="19" font-weight="600" text-anchor="middle">06</text>
+<text x="1050" y="430" fill="#3952D1" font-size="28" font-weight="700" text-anchor="middle">学习记录</text>
+<text x="1050" y="478" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">按孩子保存</text>
+<path d="M1142 444 C1158 444 1158 346 1192 346" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="346" r="5" fill="#3952D1"></circle>
+<text x="1212" y="354" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">家庭学习库</text>
+<text x="1564" y="354" fill="#526560" font-size="20" font-weight="400" text-anchor="end">本机 SQLite</text>
+<path d="M1212 374h353" stroke="#DCE4DF"></path>
+<path d="M1142 444 C1158 444 1158 402 1192 402" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="402" r="5" fill="#3952D1"></circle>
+<text x="1212" y="410" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">作答记录</text>
+<text x="1564" y="410" fill="#526560" font-size="20" font-weight="400" text-anchor="end">独立或有提示</text>
+<path d="M1212 430h353" stroke="#DCE4DF"></path>
+<path d="M1142 444 C1158 444 1158 458 1192 458" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="458" r="5" fill="#3952D1"></circle>
+<text x="1212" y="466" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">离线补存</text>
+<text x="1564" y="466" fill="#526560" font-size="20" font-weight="400" text-anchor="end">恢复连接后重试</text>
+<path d="M1212 486h353" stroke="#DCE4DF"></path>
+<path d="M1142 444 C1158 444 1158 514 1192 514" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="514" r="5" fill="#3952D1"></circle>
+<text x="1212" y="522" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">并发校验</text>
+<text x="1564" y="522" fill="#526560" font-size="20" font-weight="400" text-anchor="end">保留最新修改</text>
+<path d="M886 549 C930 549 907 682 962 682 H1142" fill="none" stroke="#3952D1" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="1050" y="630" fill="#3952D1" font-size="19" font-weight="600" text-anchor="middle">07</text>
+<text x="1050" y="668" fill="#3952D1" font-size="28" font-weight="700" text-anchor="middle">反馈与复习</text>
+<text x="1050" y="716" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">从记录回到下一次练习</text>
+<path d="M1142 682 C1158 682 1158 584 1192 584" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="584" r="5" fill="#3952D1"></circle>
+<text x="1212" y="592" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">错因归类</text>
+<text x="1564" y="592" fill="#526560" font-size="20" font-weight="400" text-anchor="end">安排针对练习</text>
+<path d="M1212 612h353" stroke="#DCE4DF"></path>
+<path d="M1142 682 C1158 682 1158 640 1192 640" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="640" r="5" fill="#3952D1"></circle>
+<text x="1212" y="648" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">独立复测</text>
+<text x="1564" y="648" fill="#526560" font-size="20" font-weight="400" text-anchor="end">复习安排</text>
+<path d="M1212 668h353" stroke="#DCE4DF"></path>
+<path d="M1142 682 C1158 682 1158 696 1192 696" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="696" r="5" fill="#3952D1"></circle>
+<text x="1212" y="704" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">考试分析</text>
+<text x="1564" y="704" fill="#526560" font-size="20" font-weight="400" text-anchor="end">同科得分率</text>
+<path d="M1212 724h353" stroke="#DCE4DF"></path>
+<path d="M1142 682 C1158 682 1158 752 1192 752" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="752" r="5" fill="#3952D1"></circle>
+<text x="1212" y="760" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">成长激励</text>
+<text x="1564" y="760" fill="#526560" font-size="20" font-weight="400" text-anchor="end">记录与周报</text>
+<path d="M886 549 C930 549 907 920 962 920 H1142" fill="none" stroke="#3952D1" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"></path>
+<text x="1050" y="868" fill="#3952D1" font-size="19" font-weight="600" text-anchor="middle">08</text>
+<text x="1050" y="906" fill="#3952D1" font-size="28" font-weight="700" text-anchor="middle">备份与迁移</text>
+<text x="1050" y="954" fill="#526560" font-size="19" font-weight="400" text-anchor="middle">换电脑时带走什么</text>
+<path d="M1142 920 C1158 920 1158 822 1192 822" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="822" r="5" fill="#3952D1"></circle>
+<text x="1212" y="830" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">数据库备份</text>
+<text x="1564" y="830" fill="#526560" font-size="20" font-weight="400" text-anchor="end">学习档案和记录</text>
+<path d="M1212 850h353" stroke="#DCE4DF"></path>
+<path d="M1142 920 C1158 920 1158 878 1192 878" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="878" r="5" fill="#3952D1"></circle>
+<text x="1212" y="886" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">资料原件</text>
+<text x="1564" y="886" fill="#526560" font-size="20" font-weight="400" text-anchor="end">学习资源与附件</text>
+<path d="M1212 906h353" stroke="#DCE4DF"></path>
+<path d="M1142 920 C1158 920 1158 934 1192 934" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="934" r="5" fill="#3952D1"></circle>
+<text x="1212" y="942" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">换机助手</text>
+<text x="1564" y="942" fill="#526560" font-size="20" font-weight="400" text-anchor="end">独立版迁移</text>
+<path d="M1212 962h353" stroke="#DCE4DF"></path>
+<path d="M1142 920 C1158 920 1158 990 1192 990" fill="none" stroke="#3952D1" stroke-opacity=".58" stroke-width="2.3"></path>
+   <circle cx="1192" cy="990" r="5" fill="#3952D1"></circle>
+<text x="1212" y="998" fill="#1D3230" font-size="22" font-weight="600" text-anchor="start">恢复检查</text>
+<text x="1564" y="998" fill="#526560" font-size="20" font-weight="400" text-anchor="end">核对和回退</text>
+<rect x="703" y="456" width="194" height="186" rx="24" fill="#1D3230"></rect>
+ <g transform="translate(800 510)"><path d="M-35-11Q-16-10-4 0V28Q-18 17-35 17Z" fill="#FFFFFF"></path><path d="M35-11Q16-10 4 0V28Q18 17 35 17Z" fill="#FFFFFF"></path><circle cy="-13" r="9" fill="#FFDA65"></circle></g>
+<text x="800" y="586" fill="#FFFFFF" font-size="34" font-weight="700" text-anchor="middle">家有同桌</text>
+<text x="800" y="617" fill="#FFFFFF" font-size="21" font-weight="500" text-anchor="middle">FamilyDesk</text>
+</svg>

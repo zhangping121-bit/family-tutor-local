@@ -121,6 +121,16 @@ def install(core):
      put(c,prefix(k)+PACKS,prefs)
    else:raise HTTPException(400,'请选择档案操作。')
    put(c,REG,r);return family(c)
+ @app.get('/api/history47')
+ def history(request:Request,start:int=0,end:int=0,before:int=0,limit:int=30):
+  with closing(connect()) as c:
+   c.execute('begin')
+   p=check_scope(c,request);cond,params=where(p)
+   limit=max(1,min(100,limit))
+   for test,val in (('ts>=?',start),('ts<?',end),('seq<?',before)):
+    if val:cond+=' and '+test;params.append(val)
+   rows=c.execute('select seq,book,num,kind,ts from history where '+cond+' order by seq desc limit ?',params+[limit+1]).fetchall()
+   return {'rows':[[b[len(p):],n,k,t] for i,b,n,k,t in rows[:limit]],'next':rows[limit-1][0] if len(rows)>limit else None}
  @app.get('/api/packs/marks')
  def marks(request:Request):
   with closing(connect()) as c:

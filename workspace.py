@@ -73,6 +73,14 @@ def install(app, root, data, room, port, prepare, container=None):
     def practice_studio():
         return FileResponse(root/'practice-studio.js',media_type='text/javascript')
 
+    @app.get('/study-notes.js')
+    def study_notes():
+        return FileResponse(root/'study-notes.js',media_type='text/javascript')
+
+    @app.get('/wake-engine.js')
+    def wake_engine():
+        return FileResponse(root/'wake-engine.js',media_type='text/javascript')
+
     @app.get('/math7-core.js')
     def math7_core():
         return FileResponse(root/'math7-core.js',media_type='text/javascript')
@@ -201,6 +209,6 @@ def install(app, root, data, room, port, prepare, container=None):
             from speech_windows import recognize
             return recognize(body)
         except Exception:
-            return {'error':'请检查 Windows 中文语音识别组件，或在输入框按 Win + H。'}
+            return {'error':'请检查 Windows 对应语言的语音识别组件，或按 Win + H 使用输入法。'}
 
     return config

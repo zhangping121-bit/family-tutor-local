@@ -147,7 +147,196 @@ const hub47=(()=>{
   await poll()
  }
 
- return {settings,setup,manage53,phone,courseId:()=>''}
+ const day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ const offset=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return day(d)}
+ const nav=(id,text,primary=false)=>`<button type="button" class="${primary?'green':''}" onclick="openPath13('${id}')">${H(text)}</button>`
+ const panel=(title,body)=>`<section class="paper11 panel47"><h2>${H(title)}</h2>${body}</section>`
+ const heading=(title,caption,tools='')=>`<div class="top47"><div><h1>${H(title)}</h1><p>${H(caption)}</p></div><div class="row">${tools}</div></div>`
+ const page=(view,html)=>ui11(view,'<div class="home47">'+html+'</div>')
+ function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ const rate=x=>Math.round(1000*x.score/x.max)/10
+ function exams(selectedKey=''){
+  const list=report23.rows47(level()),groups=new Map()
+  const raw=report23.schoolRows97(level(),list)
+  const groupKey=x=>JSON.stringify([x.date,x.exam47||'',x.type47||'其他'])
+  const school=new Map()
+  for(const x of raw){
+   const id=groupKey(x)
+   if(!school.has(id))school.set(id,[])
+   school.get(id).push(x)
+  }
+  for(const x of list){
+   const id=groupKey(x)
+   if(!groups.has(id))groups.set(id,[])
+   groups.get(id).push(x)
+  }
+  // An unverified exam still belongs in the picker, but never in a rate calculation.
+  for(const [id,rows] of school)if(!groups.has(id))groups.set(id,rows)
+  page('examPage47',heading('考试中心',level()+' · 按考试日期、类型和场次归集各科成绩',nav('scores','成绩管理')+nav('sprint47','考前冲刺')+'<button class="green" id="newExam47">录入考试</button>')+
+    '<div class="row"><select id="type47" aria-label="考试类型">'+opts(kinds,'','全部考试')+'</select><select id="exam47" aria-label="考试场次"></select></div><section id="result47"></section>')
+  const type=$id('type47'),sel=$id('exam47'),out=$id('result47')
+  let data
+  function render(){
+   const a=data[+sel.value]
+   out.parentNode.querySelector('#examSchool98')?.remove()
+   if(!a){out.innerHTML=panel('暂无考试记录','<p>请切换考试类型，或录入一场考试，自动生成复盘。</p>');return}
+   const schoolRows=school.get(groupKey(a[0]))
+   if(schoolRows){
+    const marks=report23.schoolDetail97(schoolRows,level())
+    marks.id='examSchool98'
+    out.before(marks)
+    if(a===schoolRows){
+     out.innerHTML='<p>以上为学校原始成绩。单科满分默认 100 分，补齐学科后可查看复盘。</p>'
+     return
+    }
+   }
+   const x=a[0],sum=k=>Math.round(a.reduce((n,r)=>n+r[k],0)*100)/100
+   const bars=a.map(r=>{
+    const prev=list.find(p=>p.subject===r.subject&&p.date<r.date&&(p.type47||'其他')===(r.type47||'其他'))
+    const diff=prev?Math.round((rate(r)-rate(prev))*10)/10:0
+    return `<div class="mark47"><strong>${H(r.subject)}</strong><div><progress max="100" value="${rate(r)}"></progress><small>${prev?'较 '+H(prev.date)+' 同类考试'+(diff>0?'提高 '+diff:diff<0?'降低 '+(-diff):'持平')+(diff?' 个百分点':''):'暂无更早的同类考试'}</small></div><b>${r.score} / ${r.max}<small>${r.defaultMax98?'默认满分 · ':''}${rate(r)}%</small></b></div>`
+   }).join('')
+   const gaps=[...a].sort((u,v)=>rate(u)-rate(v)),best=gaps.at(-1),weak=gaps[0]
+   const target=r=>r.target45&&r.score*r.target45.max>=r.max*r.target45.score
+   out.innerHTML=panel(x.exam47||x.type47||'历史成绩',`<p>${H(x.date)} · ${H(x.type47||'其他')} · 已录 ${a.length} 科，合计 ${sum('score')} / ${sum('max')} · 得分率 ${rate({score:sum('score'),max:sum('max')})}%</p>${bars}`)+panel('考后复盘',`
+    <p>${a.some(target)?H(a.filter(target).map(x=>x.subject).join('、'))+'达到当时设定的目标。':H(best.subject)+'得分率为 '+rate(best)+'%，挑一道做得顺的题，说说方法。'}</p>
+    <p>${rate(weak)<100?'下次先看'+H(weak.subject)+'，找一道失分题，遮住答案把关键一步再做一遍。':'这次已录入的科目都拿到了满分。换一道新题，看看方法能不能用上。'}</p>
+    <div class="row">${nav('errors','去错题本')}${nav('sprint47','安排下一次复习')}</div>`)
+   const shown=new Set()
+   for(const r of a){
+    if(!r.paper45||shown.has(r.paper45))continue
+    const paper=all.find(o=>o.id===r.paper45)
+    if(!paper)continue
+    shown.add(r.paper45)
+    const row=document.createElement('div')
+    row.className='row linkedExam73'
+    const label=document.createElement('strong')
+    label.textContent=r.subject+' · '+(paper.name||'关联试卷')
+    const view=document.createElement('button'),plan=document.createElement('button')
+    view.type=plan.type='button'
+    view.textContent='看试卷'
+    plan.textContent='按知识点安排'
+    row.append(label,view,plan)
+    out.lastElementChild.append(row)
+    const open=callback=>()=>{
+      const ready=()=>{if(row.isConnected&&all.includes(paper))callback()}
+      if(paper.lazy47&&typeof load47==='function')load47([paper],ready)
+      else ready()
+    }
+    view.onclick=open(()=>choose(all.indexOf(paper)))
+    plan.onclick=open(()=>window.familyPractice73.planner({type:'paper',id:paper.id}))
+   }
+  }
+  function draw(){
+   data=[...groups.values()].sort(([a],[b])=>b.date.localeCompare(a.date)).filter(a=>!type.value||type.value===(a[0].type47||'其他'))
+   sel.innerHTML=data.map(([r],i)=>'<option value="'+i+'">'+H(r.date)+' · '+H([r.type47,r.exam47].filter(Boolean).join(' · ')||'历史成绩')+'</option>').join('')
+    if (selectedKey) {
+      const index=data.findIndex(rows=>rows.some(r=>r.key===selectedKey))
+      if(index>=0)sel.value=String(index)
+      selectedKey=''
+    }
+   sel.hidden=!data.length;render()
+  }
+  sel.onchange=render;type.onchange=draw
+  $id('newExam47').onclick=()=>report23.new47(type.value||'周测')
+  draw()
+ }
+ function sprint(){
+  const tasks=get11('todo23')
+  const plans=Object.entries(tasks).filter(([,t])=>t?.sprint47?.startsWith(level()+'|')&&!t.archived).sort((a,b)=>a[1].date.localeCompare(b[1].date))
+  page('sprintPage47',heading('考前冲刺','从考试日往前排，考前一天留给回顾。',nav('exams47','考试中心')+nav('calendar','打开日历'))+
+  '<div class="cols47">'+panel('制定计划',`<form id="sprint47" class="form47">
+   <label>考试名称<input name="title" maxlength="32" required placeholder="例如，期末数学"></label>
+   <label>考试日期<input type="date" name="date" min="${offset(day(),1)}" max="${offset(day(),365)}" value="${offset(day(),7)}" required></label>
+   <label>范围 · 每行一个知识点<textarea rows="4" name="scope" maxlength="500" required placeholder="有理数运算&#10;一元一次方程"></textarea></label>
+   <label>每天可用时间<select name="minutes"><option value="10">10 分钟</option><option value="20">20 分钟</option><option value="30">30 分钟</option></select></label>
+   <button class="green">预览每日复习安排</button></form><p role="alert" id="planMsg47"></p>`)+
+   panel('每日安排','<div id="preview47">先填写考试日期和范围，预览后再加入日历。</div>')+'</div>'+
+   panel('已排入日历',plans.map(([k,t])=>`<div class="line47"><div><b>${H(t.title)}</b><small>${H(t.date)} · ${Number(t.minutes30)} 分钟</small></div><button data-check="${H(k)}">${t.status===2?'已完成 · 撤销':'完成'}</button></div>`).join('')||'<p>还没有冲刺计划。</p>'))
+  document.querySelectorAll('.home47 [data-check]').forEach(b=>b.onclick=()=>{
+   const t=tasks[b.dataset.check];put11('todo23',b.dataset.check,{...t,status:t.status===2?0:2});sprint()
+  })
+  const f=$id('sprint47'),msg=$id('planMsg47'),out=$id('preview47')
+  f.oninput=()=>{out.textContent='计划有变化，请重新预览。';msg.textContent=''}
+  f.onsubmit=e=>{
+   e.preventDefault()
+   const form=Object.fromEntries(new FormData(f)),title=form.title.trim()
+   const items=[...new Set(form.scope.split(/[，,、；;\n]/).map(x=>x.trim()).filter(Boolean))]
+   if(!items.length||!title){msg.textContent='请写下考试名称和至少一个知识点。';return}
+   const days=Math.round((Date.parse(form.date)-Date.parse(day()))/86400000)
+    if(!Number.isInteger(days)||days<1||days>365){msg.textContent='请选择明天起一年内的考试日期。';return}
+   const id=level()+'|'+form.date+'|'+title
+   const rows=[]
+   for(let i=0;i<days;i++){
+    const date=offset(day(),i)
+    const part=items.length>=days?items.slice(Math.floor(i*items.length/days),Math.floor((i+1)*items.length/days)): [items[i%items.length]]
+    const goal=days===1?'回顾要点':i===days-1?'回顾易错点':i<items.length?'回忆概念并试做一题':i%2?'独立复测':'换一道题练习'
+    rows.push({date,title:title+' · '+goal+' · '+part.join('、'),time:'',status:0,sprint47:id,minutes30:+form.minutes})
+   }
+   out.innerHTML='<p>'+days+' 天 · 每天 '+form.minutes+' 分钟</p>'+rows.map(r=>'<div class="line47"><b>'+r.date.slice(5)+'</b><span>'+H(r.title)+'</span></div>').join('')+'<button id="savePlan47" class="green">加入日历和待办</button>'
+   $id('savePlan47').onclick=async e=>{
+    if(Object.values(tasks).some(t=>t&&!t.archived&&t.sprint47===id)){msg.textContent='同名考试已有计划，可在日历中调整。';return}
+    e.target.disabled=true
+    for(const t of rows)tasks[Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')]=t
+    await save();if(!f.isConnected)return;sprint();$id('planMsg47').textContent=pending28.pending40()?'等待同步，请勿切换。':'已排入日历和待办。'
+   }
+  }
+ }
+ let weekToken=0
+ async function weekly(anchor=day()){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(anchor)||anchor>day())anchor=day()
+  const start=offset(anchor,-((new Date(anchor+'T12:00:00').getDay()+6)%7)),end=offset(start,6)
+  const within=x=>x.date>=start&&x.date<=end
+  const token=++weekToken
+  let source=events
+  if(events.length>=5000){
+   page('weeklyPage47',heading('家庭周报',start+' 至 '+end)+panel('正在读取本周记录','<p id="fetchWeek47">正在核对每天的答题情况…</p>'))
+   const node=$id('fetchWeek47')
+   try{
+    const from=+new Date(start+'T00:00:00'),to=+new Date(offset(start,7)+'T00:00:00')
+    source=[]
+    let before=0
+    do{
+     const batch=await api('history47?limit=100&before='+before+'&start='+from+'&end='+to)
+     if(token!==weekToken||!node.isConnected)return
+     source.push(...batch.rows);before=batch.next
+    }while(before)
+   }catch{
+    if(!node.isConnected)return
+    node.innerHTML='<button>读取中断，点此重试</button>';node.firstChild.onclick=()=>weekly(anchor);return
+   }
+  }
+  const list=log23.rows(source).filter(within),scores=report23.rows47(level()).filter(within)
+  const done=Object.values(get11('todo23')).filter(t=>t&&!t.archived&&(!t.sprint47||t.sprint47.startsWith(level()+'|'))&&within(t)&&t.status===2).length
+  const series=Array.from({length:7},(_,i)=>list.filter(x=>x.date===offset(start,i)).length)
+  const max=Math.max(1,...series),ok=list.filter(x=>x.kind==='ok').length
+  const subjects=new Map()
+  list.forEach(x=>subjects.set(x.subject,(subjects.get(x.subject)||0)+1))
+  const focus=[...subjects].sort((a,b)=>b[1]-a[1])[0],again=list.find(x=>['retry','hint','mistake'].includes(x.kind))
+  const note=again?'下次先试试'+again.subject+'的'+again.ref+'，遮住提示，说出第一步。':focus?'选一道'+focus[0]+'题，讲给家人听听。':'从一道感兴趣的题开始，试着说出自己的想法。'
+  const map65=window.familyMath7?.summary(start,end)||{total:0}
+  const caption=ok?'有 '+ok+' 条独立答对记录，值得记下来。':list.length?'这周愿意开口尝试，就是好的开始。':done?'完成了 '+done+' 项安排，给自己的坚持一个肯定。':map65.total?'这周完成了 '+map65.total+' 次数学知识点小测。':'这周还没有答题记录。'
+  page('weeklyPage47',heading('家庭周报',start+' 至 '+end,'<input id="weekDate47" aria-label="选择周报日期" type="date" value="'+anchor+'" max="'+day()+'"><button id="prior47">上周</button><button id="later47" '+(end>=day()?'disabled':'')+'>下周</button><button class="green" id="poster47">保存成长海报</button>')+
+   '<div class="cols47">'+panel('每天的原题记录',`<div class="week47">${series.map((n,i)=>'<div><b>'+n+'</b><i style="height:'+Math.round(122*n/max)+'px"></i>周'+'一二三四五六日'[i]+'</div>').join('')}</div><p>共 ${list.length} 条 · 独立答对 ${ok} 条 · 完成 ${done} 项安排</p><small>同题每天按最后一次记录统计。独立、提示和浏览分开看。</small>`)+
+    panel('这一周的进步','<p>'+H(caption)+'</p><p>'+H(note)+'</p>'+[...subjects].map(([s,n])=>'<div class="line47"><b>'+H(s)+'</b><span>'+n+' 条</span></div>').join('')+nav('records','查看记录'))+'</div>'+
+   (window.familyMath7?.panel(start,end)||'')+panel('本周考试',scores.map(r=>'<div class="line47"><span>'+H(r.date)+' · '+H(r.subject)+' · '+H(r.exam47||r.type47||'考试')+'</span><b>'+r.score+' / '+r.max+'</b></div>').join('')||'<p>本周暂无考试成绩。</p>')+nav('exams47','考试中心'))
+  $id('weekDate47').onchange=e=>{if(e.target.value&&e.target.validity.valid)weekly(e.target.value)}
+  $id('prior47').onclick=()=>weekly(offset(start,-7));$id('later47').onclick=()=>weekly(offset(start,7))
+  $id('poster47').onclick=()=>{
+   const c=document.createElement('canvas');c.width=1080;c.height=1350
+   const g=c.getContext('2d'),gradient=g.createLinearGradient(0,0,720,1350);gradient.addColorStop(0,'#091f52');gradient.addColorStop(1,'#1d56d6');g.fillStyle=gradient;g.fillRect(0,0,1080,1350)
+   const text=(s,x,y,size,color='#ffffff',weight=600)=>{g.fillStyle=color;g.font=weight+' '+size+'px "Microsoft YaHei",sans-serif';g.fillText(s,x,y,930)}
+   for(let i=0;i<7;i++){g.beginPath();g.arc(915,140,85+i*29,0,2*Math.PI);g.strokeStyle='#ffffff24';g.lineWidth=2;g.stroke()}
+   text('家有同桌   /   FamilyDesk',75,112,35,'#cfe6ff');text('这一周，我走过的路',75,290,77);text(start+'   —   '+end,78,370,35,'#cfe6ff')
+   text('原题独立答对  '+ok+'  条',75,550,65,'#ffd586');if(map65.total)text(map65.line,75,625,28,'#cfe6ff')
+   series.forEach((n,i)=>{const x=96+131*i,h=250*n/max;g.fillStyle=n?'#84eadb':'#527ed0';g.fillRect(x,947-h,62,h+3);text(String(n),x+3,920-h,34);text('周'+'一二三四五六日'[i],x,1004,30,'#d6efff')})
+   text(caption,75,1140,42);text('原题记录 '+list.length+' 条     完成安排 '+done+' 项',75,1230,34,'#cfe6ff',400)
+   c.toBlob(blob=>download(blob,'家庭周报-'+start+'.png'))
+  }
+ }
+ return {settings,setup,manage53,phone,exams,sprint,weekly,courseId:()=>''}
 })()
 
 ;(() => {
@@ -241,6 +430,20 @@ const hub47=(()=>{
   #packs50 .actions61 [data-review][aria-pressed=true]{background:#fff4d8;color:#8b4d04;border-color:#efcb94}
   #packs50 .empty61{text-align:center;padding:40px 4px}
   #packs50 .study61 #notice50:not(:empty){position:sticky;top:66px;background:#f1f6ff;color:#234d9f;padding:8px 12px;border-radius:8px;z-index:2}
+  #packs50 .categories84{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+  #packs50 .categories84 button{font-size:15px;min-height:44px;padding:6px 14px;font-weight:600;line-height:1.4}
+  #packs50 .categories84 button span{font-size:13px;font-weight:500;margin-left:3px;font-variant-numeric:tabular-nums}
+  #packs50 .categories84 button[aria-pressed=true]{background:var(--jt-brand,#215bea);color:white;border-color:var(--jt-brand,#215bea)}
+  #packs50 .tag84{color:var(--jt-brand,#215bea);font-size:14px;font-weight:600}
+  #packs50 [data-kind84],#packs50 #kind51{font-size:14px;min-height:40px;max-width:100%;padding:6px}
+  #packs50 #notice50:empty{margin:0}
+  #packs50 .resourceTitle61{overflow-wrap:anywhere}
+  #packs50 .bar.line strong{overflow-wrap:anywhere}
+  @media(max-width:560px){
+    #packs50 .categories84 button{font-size:14px;padding:6px 10px;flex:1 0 auto}
+    #packs50 .bar.line>div:first-child{flex-basis:100%}
+    #packs50 [data-kind84],#packs50 #kind51{min-height:44px}
+  }
   #packs50 .bar .resourceTitle61{font-size:18px;flex:1 1 180px}
   #packs50 #find61{max-width:260px;flex:1 1 130px}
   @media(max-width:650px){
@@ -284,12 +487,14 @@ const hub47=(()=>{
   const fileURL=m=>'/api/packs/file/'+encodeURIComponent(m.id)
   const doneKey=(m,i)=>'pack50:'+m.id+':'+m.version+':'+i
   const marked=(m,i)=>!!get11('prefs')[doneKey(m,i)]
-  async function open(){
+  let quick81=""
+  async function open(action){
+    quick81=!student()&&["mount","file"].includes(action)?action:""
     if(!familyState47||!navReady13)return tip('请先连接家庭资料库。')
     if(!dlg.open)dlg.showModal()
     dlg.innerHTML='<div class="pad"><button onclick="this.closest(\'dialog\').close()">关闭</button><p id="notice50">正在读取本机资源…</p></div>'
-    catalog61={q:'',page:0};selectGrade(profileGrade45());all=false;await refreshFolders()
-    await run(async()=>{rows=await api('packs');await marks();draw()})
+    catalog61={q:'',page:0};filter84='';selectGrade(profileGrade45());compact84=all=action==='shelf';await refreshFolders()
+    await run(async()=>{rows=await api('packs');await Promise.all([marks(),loadLabels84()]);draw()})
   }
   window.openPacks50=open
   // Directory handles are kept by the current browser, never sent to the server.
@@ -347,6 +552,7 @@ const hub47=(()=>{
     return []
   }
   function linkForm(m){
+    dlg.scrollTop=0
     const prev=active(m),name=m.handle.name
     const gs=[...'一二三四五六七八九'].map((a,i)=>['('+a+'年级|'+(i+1)+'年级|'+a+'[上下]'+(i>=6?'|初'+('一二三'[i-6]):'')+')',a+'年级']).concat([['高一','高一'],['高二','高二'],['高三','高三']])
     const guess=gs.find(([p])=>new RegExp(p).test(name))?.[1]
@@ -376,7 +582,7 @@ const hub47=(()=>{
       await hub47.manage53(async pin=>{
         await api('packs/bind',{id:m.id,link:v,pin})
         get11('prefs')[linkKey(m)]=v
-        if(v){g=v.grade;t=v.term;s=v.subject;e=v.edition;all=false}
+        if(v){g=v.grade;t=v.term;s=v.subject;e=v.edition;all=false;filter84='';catalog61={q:'',page:0}}
         draw(v?'已为'+pupil27.read().name+'激活 · '+[g,t,s,e,v.chapter].filter(Boolean).join(' · '):'已取消当前孩子的激活，进度保留。')
         refreshLinks()
       })
@@ -388,7 +594,7 @@ const hub47=(()=>{
     const a=active(m),z=a||m
     if(student()&&!a||!all&&!matchesScope(z,g,t,s,e))return ''
     const action=student()?'':'<button data-bind="'+i+'">'+(a?'调整匹配':'匹配并激活')+'</button><button data-detach="'+i+'">解除挂载</button>'
-    return '<div class="bar line"><div><strong>'+esc(m.handle.name)+'</strong><small>'+[a?'已激活':'待激活',z.grade,z.term,z.subject,z.edition,z.chapter].filter(Boolean).map(esc).join(' · ')+'</small>'+credit(m)+'</div><button data-browse="'+i+'">'+(a?'浏览资料':'预览')+'</button>'+action+'</div>'
+    return '<div class="bar line"><div><strong>'+esc(m.handle.name)+'</strong><small>'+[a?'已激活':'待激活',z.grade,z.term,z.subject,z.edition,z.chapter].filter(Boolean).map(esc).join(' · ')+'</small>'+credit(m)+'</div>'+label84(m,i,true)+'<button data-browse="'+i+'">'+(a?'浏览资料':'预览')+'</button>'+action+'</div>'
   }
   let lastContext
   async function showLinks(root,subject='',edition='',chapter=''){
@@ -426,16 +632,16 @@ const hub47=(()=>{
     if(!dlg.open){
       dlg.showModal()
       selectGrade(profileGrade45());all=false
-      await refreshFolders();rows=await api('packs')
+      filter84='';catalog61={q:'',page:0};await refreshFolders();rows=await api('packs');await loadLabels84()
     }
     await browse(m,[m.handle])
   }
 
-  function mountPanel(){
+  function mountPanel(matches){
     return `<section class="line"><div class="bar"><b>挂载资料夹</b>${student()?'':'<button id="mount51" class="primary">选择 U 盘或本机文件夹</button>'}</div>
     <small>只读打开，原文件不复制到资料库。请只选择有权使用的学习资料目录，不要选择整个磁盘。目录授权保存在当前浏览器。文件夹名称和学习范围会记入本机换机清单。</small>
     <small>${esc(mountError)}</small>
-    ${folders.map(folderRow).join('')}
+    ${folders.map((m,i)=>matches.has(m)?folderRow(m,i):'').join('')}
     ${folders.length&&!all?'<small>查看其他学期或学科的资料夹，请点「管理全部已安装」。</small>':''}</section>`
   }
   async function keepFolderHints(){
@@ -446,18 +652,30 @@ const hub47=(()=>{
     get11('prefs').folderHints52=unique
   }
   function mountEvents(){
-    if(el('mount51'))el('mount51').onclick=()=>run(async()=>{
-      if(!window.showDirectoryPicker)throw Error('请在电脑端 Edge 或 Chrome 中打开本机版，或改用离线导入。')
+    const mount=async incoming=>{
+      if(student())return
+      const target=el('mount51')
+      if(!incoming&&!window.showDirectoryPicker)throw Error('请在电脑端 Edge 或 Chrome 中打开本机版，或改用离线导入。')
       let handle
-      try{handle=await window.showDirectoryPicker({mode:'read',id:'family-study'})}
+      try{handle=await (incoming||window.showDirectoryPicker({mode:'read',id:'family-study'}))}
       catch(err){if(err.name==='AbortError')return;throw err}
+      if(student()||!dlg.open||!target?.isConnected)return
+      if(!handle||handle.kind&&handle.kind!=='directory')throw Error('请点击选择文件夹，只读挂载。')
+      if(incoming&&!confirm('只读挂载“'+handle.name+'”到 '+g+' · '+t+' · '+s+'？不会复制文件。'))return
       for(const old of folders){
         if(old.grade===g&&old.term===t&&old.subject===s&&old.edition===e&&await old.handle.isSameEntry(handle))throw Error('当前范围已挂载这个文件夹。')
       }
       const m={id:crypto.randomUUID(),handle,grade:g,term:t,subject:s,edition:e,...provenance()}
       await folderDB('put',m)
       await refreshFolders();await keepFolderHints();linkForm(m)
-    })
+    }
+    if(el('mount51')){
+      el('mount51').onclick=()=>run(()=>mount())
+      if(el('file50'))el('file50').mount97=promise=>{
+        if(busy){promise.catch(()=>{});return status('请等当前操作结束再拖入。')}
+        run(()=>mount(promise))
+      }
+    }
     dlg.querySelectorAll('[data-bind]').forEach(b=>b.onclick=()=>linkForm(folders[b.dataset.bind]))
     dlg.querySelectorAll('[data-detach]').forEach(b=>b.onclick=()=>run(async()=>{
       const m=folders[b.dataset.detach]
@@ -487,13 +705,14 @@ const hub47=(()=>{
     items.sort((a,b)=>a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'zh',{numeric:true}))
     const back=()=>draw()
     dlg.innerHTML=`<div class="pad"><div class="bar"><b>只读浏览</b><button id="return51">资源中心</button></div><p style="overflow-wrap:anywhere">${stack.map(h=>esc(h.name)).join(' / ')}</p>
-      ${stack.length>1?'<button id="up51">上一级</button>':''}<input id="find51" placeholder="搜索当前目录" aria-label="搜索当前目录"><p id="notice50" role="status"></p><div id="items51"></div></div>`
+      ${stack.length>1?'<button id="up51">上一级</button>':''}<div class="bar"><input id="find51" placeholder="搜索当前目录" aria-label="搜索当前目录"><select id="kind51" aria-label="当前目录分类"><option value="">全部类型</option>${options(kinds84,'')}</select></div><p id="notice50" role="status"></p><div id="items51"></div></div>`
     el('return51').onclick=back
     if(el('up51'))el('up51').onclick=()=>run(()=>browse(m,stack.slice(0,-1)))
     function list(page=0){
-      const matches=items.filter(x=>x.name.toLowerCase().includes(el('find51').value.toLowerCase()))
+      const wanted=el('kind51').value,term=normalize84(el('find51').value.trim())
+      const matches=items.filter(x=>normalize84(x.name).includes(term)&&(!wanted||x.kind==='directory'||inferred84(x)===wanted))
       const entries=matches.slice(page*50,page*50+50)
-      el('items51').innerHTML=entries.map((x,i)=>`<div class="bar line"><div>${esc(x.name)}</div><button data-item="${i}">${x.kind==='directory'?'进入':'打开'}</button></div>`).join('')||'当前目录没有匹配的资料。支持 PDF、音视频、图片和 JSON 练习包。'
+      el('items51').innerHTML=entries.map((x,i)=>`<div class="bar line"><div>${esc(x.name)}<small>${x.kind==='directory'?'文件夹':inferred84(x)}</small></div><button data-item="${i}">${x.kind==='directory'?'进入':'打开'}</button></div>`).join('')||'当前目录没有匹配的资料。支持 PDF、音视频、图片和 JSON 练习包。'
       el('items51').insertAdjacentHTML('beforeend',`${page?'<button id="prev51">上一页</button>':''}${matches.length>(page+1)*50?'<button id="next51">下一页</button>':''}`)
       if(el('prev51'))el('prev51').onclick=()=>list(page-1)
       if(el('next51'))el('next51').onclick=()=>list(page+1)
@@ -522,7 +741,7 @@ const hub47=(()=>{
         el('back51').onclick=()=>run(async()=>{try{await browse(m,stack)}catch(err){draw(err.message)}})
       }))
     }
-    el('find51').oninput=()=>list()
+    el('kind51').onchange=()=>list();el('find51').oninput=()=>list()
     list()
   }
 
@@ -724,11 +943,117 @@ const hub47=(()=>{
     menu()
   }
 
+  // Resource labels are personal to the current learner. Originals and pack manifests stay intact.
+  const kinds84=['试卷','资料','字帖','音视频']
+  const bucket84=ids11.packs53||ids11.prefs
+  const labelKey84=m=>'shelf84:'+(m.handle?'folder:':'pack:')+m.id
+  const name84=m=>m.handle?.name||m.title||m.name||''
+  const normalize84=text=>String(text||'').normalize('NFKC').toLowerCase()
+  const inferred84=m=>{
+    const name=normalize84(name84(m))
+    if(/字帖|练字|描红|临摹|书法|习字|写字本|抄写纸|田字格|米字格|硬笔|笔顺|handwriting|copybook/.test(name))return '字帖'
+    if(/^(mp3|m4a|mp4|wav|ogg|webm)$/.test(m.type||extension51(name)))return '音视频'
+    if(/试卷|考试|模拟卷|检测卷|测试卷|练习卷|真题|周测|月考|周考|单元测|测验|答题卡|期[中末].{0,8}卷|考卷|卷子|\b(exam|quiz|test paper)\b/.test(name))return '试卷'
+    if(m.handle&&/录音|音频|视频|音视频|听力|歌曲/.test(name))return '音视频'
+    return '资料'
+  }
+  let compact84=false,owner84,labels84={},filter84=''
+  async function loadLabels84(){
+    const learner=learner47
+    owner84=learner;labels84={}
+    if(guard29.visitor)return
+    const stored=(await api('state?section=progress')).progress?.[bucket84]||{}
+    if(learner!==learner47||owner84!==learner)throw Error('学习档案已切换，请重新打开资料。')
+    labels84=Object.fromEntries(Object.entries(stored).filter(([k])=>k.startsWith('shelf84:')))
+  }
+  const category84=m=>kinds84.includes(labels84[labelKey84(m)])?labels84[labelKey84(m)]:inferred84(m)
+  const inCategory84=m=>!filter84||category84(m)===filter84
+  const search84=(m,term,scope=m)=>normalize84([name84(m),scope.edition,scope.grade,scope.subject,scope.chapter,m.provider,category84(m)].join(' ')).includes(term)
+  function label84(m,index,folder=false){
+    const code=labelKey84(m),value=labels84[code]
+    if(student())return '<span class="tag84">'+category84(m)+'</span>'
+    return `<select data-kind84="${folder?'folder':'pack'}" data-index84="${index}" data-key84="${esc(code)}" aria-label="${esc(name84(m))} 的分类">
+      <option value="">自动 · ${inferred84(m)}</option>${options(kinds84,value)}
+    </select>`
+  }
+  function filters84(packs,dirs){
+    const counts={'':packs.length+dirs.length}
+    for(const item of [...packs,...dirs]){
+      const k=category84(item)
+      counts[k]=(counts[k]||0)+1
+    }
+    return '<div class="categories84" role="group" aria-label="资料分类">'+['',...kinds84].map(k=>`<button type="button" data-filter84="${k}" aria-pressed="${k===filter84}">${k||'全部'} <span>${counts[k]||0}</span></button>`).join('')+'</div>'
+  }
+  function redraw84(message=''){
+    const inputs=['source52','provider52','terms52','url50','hash50','find61']
+    const draft=inputs.map(id=>el(id)?.value)
+    const details=el('source52')?.closest('details')?.open
+    draw(message)
+    inputs.forEach((id,i)=>{if(el(id)&&draft[i]!==undefined)el(id).value=draft[i]})
+    if(details&&el('source52'))el('source52').closest('details').open=true
+  }
+  function wireCategories84(visible){
+    const scope=el('scope84')
+    if(scope)scope.ontoggle=()=>{if(scope.isConnected)compact84=!scope.open}
+    const jump=el('toMount84')
+    if(jump)jump.onclick=()=>{
+      const row=dlg.querySelector('[data-browse]')
+      if(row){row.scrollIntoView({block:'center'});row.focus({preventScroll:true})}
+    }
+    for(const b of dlg.querySelectorAll('[data-filter84]'))b.onclick=()=>{
+      if(busy)return
+      filter84=b.dataset.filter84
+      catalog61.q=el('find61').value
+      catalog61.page=0
+      redraw84()
+      dlg.querySelector('[data-filter84][aria-pressed=true]').focus({preventScroll:true})
+    }
+    for(const field of dlg.querySelectorAll('[data-kind84]')){
+      const item=(field.dataset.kind84==='folder'?folders:visible)[Number(field.dataset.index84)]
+      const key=labelKey84(item),before=labels84[key]??null
+      const reset=()=>field.value=kinds84.includes(before)?before:''
+      field.onchange=()=>{
+        const next=field.value||null
+        if(busy||student()||owner84!==learner47||!field.isConnected||next&&!kinds84.includes(next)){reset();return}
+        field.disabled=true
+        const kid=owner84
+        run(async()=>{
+          try{
+            await writes
+            if(!dlg.open||!field.isConnected||student()||kid!==learner47)return
+            const data={[bucket84]:{[key]:next},expected73:{key:bucket84,items:{[key]:before}}}
+            if(!await api('progress',data))throw Error('未收到分类保存确认。')
+            if(kid!==learner47||kid!==owner84)return
+            labels84[key]=next
+            ;(remember[bucket84]??={})[key]=next
+            ;(prev[bucket84]??={})[key]=next
+            if(!dlg.open||!field.isConnected)return
+            const scroll=dlg.scrollTop
+            const msg='已为当前孩子将「'+name84(item)+'」归入'+category84(item)+'。'
+            redraw84(msg)
+            const target=Array.from(dlg.querySelectorAll('[data-kind84]')).find(node=>node.dataset.key84===key)
+            if(target){
+              dlg.scrollTop=scroll
+              target.focus({preventScroll:true})
+            }else el('notice50').scrollIntoView({block:'center'})
+          }catch(err){
+            if(!dlg.open||!field.isConnected)return
+            reset()
+            status(err.status===409?'资料或档案已变动，请关闭后重新打开，核对分类。':'分类没有保存，请检查连接后重试。')
+            el('notice50').scrollIntoView({block:'center'})
+          }finally{field.disabled=false}
+        })
+      }
+    }
+  }
   let catalog61={q:'',page:0}
   function draw(message=''){
     const matches61=rows.filter(m=>all||m.id===graphKey59||(m.grade===g&&(m.term===t||m.term==='全年')&&m.subject===s&&(e==='通用'||m.edition==='通用'||m.edition===e)))
-    const term61=catalog61.q.trim().toLowerCase()
-    const hit61=matches61.filter(m=>[m.title,m.edition,m.grade,m.subject,m.provider].join(' ').toLowerCase().includes(term61))
+    const term61=normalize84(catalog61.q.trim())
+    const results84=matches61.filter(m=>search84(m,term61))
+    const mounts84=folders.filter(m=>(!student()||active(m))&&(all||matchesScope(active(m)||m,g,t,s,e))&&search84(m,term61,active(m)||m))
+    const dirs84=new Set(mounts84.filter(inCategory84))
+    const hit61=results84.filter(inCategory84)
     const last61=Math.max(0,Math.ceil(hit61.length/12)-1)
     catalog61.page=Math.min(catalog61.page,last61)
     const offset61=catalog61.page*12,visible=hit61.slice(offset61,offset61+12)
@@ -738,6 +1063,7 @@ const hub47=(()=>{
     dlg.innerHTML=`<div class="pad">
     <div class="bar"><b>学习资源中心</b>${student()?'':'<button id="phoneLink53">手机联动</button><button id="family53">切换孩子</button>'}<button id="graph59">知识图谱与诊断</button><button id="exit50">关闭</button></div>
     <p>当前学习 · <strong>${esc(pupil27.read().name||'尚未建档')} · ${current}</strong>　<small style="display:inline">已安装 ${rows.length} 份 · ${size(rows.reduce((v,m)=>v+m.size,0))}</small></p>
+    <details id="scope84" ${compact84?'':'open'}><summary>按年级、学期或教材筛选</summary>
     <div class="bar">
     <label>年级<select id="grade50">${options(years,g)}</select></label>
     <label>学期<select id="term50">${options(['上学期','下学期'],t)}</select></label>
@@ -745,25 +1071,27 @@ const hub47=(()=>{
     <label>教材版本<input id="ed50" list="versions50" maxlength="40" value="${esc(e)}"><datalist id="versions50">${options([...new Set(['通用','华东师大版（2024）','人教版','湘教版','华东师大版','浙教版','北师大版','苏科版','外研版','统编版',...rows.map(x=>x.edition)])])}</datalist></label>
     </div>
     <p class="bar"><button id="apply50">筛选</button>${student()?'':`<button id="save50" class="primary">设为学习范围</button>${next?'<button id="up50">升到'+next+'</button>':''}`}<button id="all50">${all?'按学习范围查看':'管理全部已安装'}</button></p>
-    <small>筛选只影响预览，保存学习范围只更新当前孩子。通用可看各版，已核对的教材在教材库更换。</small>
+    <small>筛选只影响预览，保存学习范围只更新当前孩子。通用可看各版，已核对的教材在教材库更换。</small></details>
     <p id="notice50" role="status">${esc(message)}</p>
-    <div class="bar"><b class="resourceTitle61">${all?'全部已安装':g+' · '+t+' · '+esc(s)}　${hit61.length} 份</b>
-    <input id="find61" type="search" placeholder="搜资源名称或版本" aria-label="搜索已安装资源" value="${esc(catalog61.q)}">
+    ${filters84(results84,mounts84)}
+    <div class="bar"><b class="resourceTitle61">${all?'全部学科':g+' · '+t+' · '+esc(s)}　${hit61.length} 份${dirs84.size?' · '+dirs84.size+' 个资料夹':''}</b>
+    <input id="find61" type="search" placeholder="搜名称、学科或版本" aria-label="搜索已安装资源" value="${esc(catalog61.q)}">
     <button id="search61">搜索</button>${term61?'<button id="reset61">清除</button>':''}</div>
     ${visible.map((m,i)=>`<div class="bar line"><div><strong>${esc(m.title)}</strong><small>${ (m.id===graphKey59?['跨年级','12 个学科',size(m.size)]:[m.grade,m.term,m.subject,m.edition,'v'+m.version,size(m.size)]).map(esc).join(' · ')}</small>${credit(m)}${info61(m)}</div>
-    ${m.type==='json'?'<button class="primary" data-read="'+i+'">开始学习</button>':'<a target="_blank" rel="noopener" href="'+fileURL(m)+'">打开</a>'}
+    ${label84(m,i)}${m.type==='json'?'<button class="primary" data-read="'+i+'">开始学习</button>':'<a target="_blank" rel="noopener" href="'+fileURL(m)+'">打开</a>'}
     ${m.source==='原创自制'&&!student()?'<a href="'+fileURL(m)+'?download=true">导出原创</a>':''}
-    ${student()?'':'<button data-update="'+i+'">更新</button><button class="danger" data-delete="'+i+'">卸载</button>'}</div>`).join('')||'<p class="line">还没有匹配的资料。可切换年级或学科，也可导入自备教材。</p>'}
+    ${student()?'':'<button data-update="'+i+'">更新</button><button class="danger" data-delete="'+i+'">卸载</button>'}</div>`).join('')||(dirs84.size?'<p><button id="toMount84">查看下方的资料夹 ↓</button></p>':'<p class="line">没有匹配的资料。试试其他分类、年级或学科。</p>')}
     ${last61?`<div class="pages61"><button id="earlier61" ${catalog61.page?'':'disabled'}>上一页</button><span>${catalog61.page+1} / ${last61+1} 页</span><button id="later61" ${catalog61.page===last61?'disabled':''}>下一页</button></div>`:''}
     ${sourceForm()}
-    ${mountPanel()}
+    ${mountPanel(dirs84)}
     ${student()?'':`<div class="line"><div class="bar"><b>添加资源</b><button class="primary" id="import50">从电脑或 U 盘导入</button></div>
     <small>支持 JSON 练习包、PDF、MP4、MP3、WAV、PNG、JPG。自备文件按上方范围归类，导入会在本机保存一份副本，请先确认许可。仅需阅读时优先选择只读挂载。</small>
-    <input hidden type="file" id="file50" accept=".json,.pdf,.mp4,.mp3,.wav,.png,.jpg">
+    <input hidden type="file" id="file50" accept=".json,.pdf,.mp4,.mp3,.wav,.png,.jpg,.jpeg">
     ${s==='数学'&&!rows.some(x=>x.id===sample.id)?'<p><button id="try50">安装'+g+'数学体验包</button>　仅含 1 道原创例题</p>':''}
     ${institutionPanel()}<details><summary>从下载链接安装或更新练习包</summary><p>仅使用可信来源的直链和发布者提供的 SHA-256。需要网站允许跨域下载，也可先下载再离线导入。</p>
     <label>HTTPS 地址<input id="url50" type="url"></label><label>SHA-256<input id="hash50" maxlength="64"></label><button id="fetch50">下载并校验</button></details></div>`}
     </div>`
+    wireCategories84(visible)
     const find61=()=>{catalog61={q:el('find61').value,page:0};draw()}
     el('search61').onclick=find61
     el('find61').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing)find61()}
@@ -794,14 +1122,88 @@ const hub47=(()=>{
     dlg.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>run(()=>read(visible[b.dataset.read])))
     mountEvents()
     if(student())return
+    if(quick81){
+      const primary=el(quick81==='mount'?'mount51':'import50')
+      const section=primary.parentNode.parentNode
+      if(quick81==='file'){
+        const box=document.createElement('div')
+        box.className='quick81'
+        box.append(primary.parentNode,section.querySelector('small'),el('file50'))
+        el('notice50').after(box)
+      }else {section.classList.add('quick81');el('notice50').after(section)}
+      if(!message){dlg.scrollTop=0;primary.focus({preventScroll:true})}
+      if(message&&!message.includes('解除'))quick81=''
+    }
     setupBank()
     el('save50').onclick=()=>run(()=>saveScope(false))
     if(el('up50'))el('up50').onclick=()=>run(async()=>{if(confirm('升至'+next+'上学期？原有资料、成绩和错题都会保留。')){selectGrade(next);t='上学期';await saveScope(true)}})
+    const file97=el('file50')
+    const drop97=document.createElement('div')
+    drop97.className='drop97'
+    drop97.textContent='拖入图片、PDF、音视频或练习包，也能按 Ctrl + V 粘贴图片。拖入文件夹可只读挂载。'
+    file97.before(drop97)
+    file97.receive97=files=>{
+      if(student()||!dlg.open||!file97.isConnected)return
+      if(busy)return status('正在处理上一份资料，请稍后再试。')
+      if(!files.length||files.length>12)return status('一次可以添加 1 到 12 份资料。')
+      const bad=files.find(f=>!/\.(?:json|pdf|mp4|mp3|wav|png|jpe?g)$/i.test(f.name))
+      if(bad){
+        drop97.textContent=bad.name+' 暂不能作为资源包安装。Word、PPT 和纯文本可在「笔记与资料」中导入。'
+        return
+      }
+      const clean=files.map(f=>/\.jpeg$/i.test(f.name)?new File([f],f.name.replace(/\.jpeg$/i,'.jpg'),{type:f.type}):f)
+      const mixed=clean.length>1&&clean.some(f=>/\.json$/i.test(f.name))
+      if(mixed)return status('练习包有单独的版本和年级信息，请单独添加。')
+      const prepare=document.createElement('div')
+      prepare.textContent=clean.map(f=>f.name).join('、')+'　'
+      const save=document.createElement('button'),cancel=document.createElement('button')
+      save.type=cancel.type='button'
+      save.className='primary'
+      const label=/\.json$/i.test(clean[0].name)?'练习包':g+' · '+t+' · '+s+' · '+e
+      save.textContent='确认导入 '+clean.length+' 份'
+      cancel.textContent='取消'
+      const tip='拖入文件或文件夹，也能按 Ctrl + V 粘贴图片。'
+      cancel.onclick=()=>{drop97.textContent=tip}
+      const scope=JSON.stringify([g,t,s,e])
+      save.onclick=()=>{
+        if(student()||!dlg.open||!file97.isConnected||busy)return
+        if(scope!==JSON.stringify([g,t,s,e]))return status('学习范围已改变，请重新选择资料。')
+        run(async()=>{
+          if(clean.length===1)return add(clean[0],null)
+          const source=provenance()
+          if(source.source==='原创自制'&&!confirm('确认这些资料都由你原创且有权导出？'))return
+          await hub47.manage53(async pin=>{
+            if(!file97.isConnected||!save.isConnected||student())return
+            save.disabled=cancel.disabled=true
+            const failures=[]
+            let done=0,skipped=0
+            try{
+              for(const f of clean){
+                if(!file97.isConnected||!save.isConnected||!dlg.open||student())break
+                try{
+                  if(await add(f,null,'',{pin,source}))done++
+                  else skipped++
+                }catch(err){failures.push(f.name+' '+err.message)}
+              }
+              rows=await api('packs')
+              if(file97.isConnected)draw('已导入 '+done+' 份'+(skipped?'，跳过 '+skipped+' 份重复文件':'')+'。'+failures.join(' / '))
+            }finally{save.disabled=cancel.disabled=false}
+          })
+        })
+      }
+      drop97.replaceChildren(document.createTextNode('将保存到 '+label),prepare,save,cancel)
+      drop97.scrollIntoView({block:'nearest'})
+    }
     const choose=m=>{
-      const input=el('file50')
-      input.value=''
-      input.onchange=()=>{if(input.files[0])run(()=>add(input.files[0],m))}
-      input.click()
+      file97.value=''
+      file97.multiple=!m
+      file97.onchange=()=>{
+        const files=[...file97.files]
+        if(!files.length)return
+        if(m||files.length===1)run(()=>add(files[0],m))
+        else file97.receive97(files)
+      }
+      file97.click()
     }
     el('import50').onclick=()=>choose(null)
     if(el('try50'))el('try50').onclick=()=>run(()=>add(new File([JSON.stringify(sample)],'starter.json')))
@@ -834,9 +1236,15 @@ const hub47=(()=>{
     if(pending28.pending40())throw Error('请先保存待同步的记录。')
     await hub47.manage53(async pin=>{await api('move53/scope',{...data,pin});location.reload()})
   }
-  async function add(file,old,expected=''){
+  async function add(file,old,expected='',batch97=null){
+    if(/\.jpeg$/i.test(file.name))file=new File([file],file.name.replace(/\.jpeg$/i,'.jpg'),{type:file.type})
+    if(!old&&!expected&&file.size<=32*1024**2&&!/\.json$/i.test(file.name)&&crypto.subtle){
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
+      const prior=rows.find(x=>x.sha256===digest&&x.grade===g&&x.subject===s&&x.term===t)
+      if(prior){if(!batch97)draw('已在资料库中 · '+prior.title+'，已跳过重复文件。');return false}
+    }
     const form=new FormData()
-    const declared=provenance()
+    const declared=batch97?.source||provenance()
     if(/\.json$/i.test(file.name)){
       if(file.size>4194304)throw Error('练习包超过 4 MB')
       const pack=JSON.parse(await file.text())
@@ -849,16 +1257,21 @@ const hub47=(()=>{
     }
     if(old&&!confirm('更新“'+old.title+'”？确认后替换本机副本。'))return
     const origin=file.name==='Marble-1810.json'&&!expected?{source:'开放许可',provider:'Marble',terms:'ODbL 1.0 / CC BY-SA 4.0'}:expected?{source:'自备链接',provider:new URL(el('url50').value).hostname,terms:declared.terms}:old?{source:old.source||'个人自备',provider:old.provider||'',terms:old.terms||''}:declared
-    if(origin.source==='原创自制'&&!confirm('确认这份资料由你原创且有权导出？'))return
+    if(!batch97&&origin.source==='原创自制'&&!confirm('确认这份资料由你原创且有权导出？'))return
     for(const k of ['source','provider','terms'])form.append(k,origin[k])
     form.append('file',file);form.append('expected',expected);form.append('previous',old?.sha256||'')
+    if(batch97){
+      form.set('pin',batch97.pin)
+      rows.push(await api('packs/install',form))
+      return true
+    }
     status('正在校验并安装…')
     await hub47.manage53(async pin=>{form.set('pin',pin)
     const result=await api('packs/install',form)
     rows=await api('packs')
     if(result.id===graphKey59){draw('已安装知识图谱，点击上方「知识图谱与诊断」。');return}
     g=result.grade;s=result.subject;e=result.edition;if(result.term!=='全年')t=result.term
-    all=false;catalog61={q:'',page:0};draw('已安装 · '+result.title+'。学习年级未自动改变。')})
+    all=false;filter84='';catalog61={q:'',page:0};draw('已安装 · '+result.title+'。学习年级未自动改变。')})
   }
   const retryKey61=(m,i)=>doneKey(m,i)+':review'
   const needs61=(m,i)=>!marked(m,i)&&!!get11('prefs')[retryKey61(m,i)]

@@ -191,6 +191,5 @@ $('hub').onclick=shortcuts.openHub
 $('actions').append(shortcuts.bell)
 api('updates').then(data=>{
  $('edition').textContent='专家版 1.2 · 内核 '+data.version
- shortcuts.setReleases(data.releases)
 })
 </script><script src="/extensions.js"></script></html>

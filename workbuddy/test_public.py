@@ -38,7 +38,10 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
         for card in cards.all():
             actions = card.locator('button.flex').all_text_contents()
             assert [text.lstrip('0123456789').strip() for text in actions] == ['知识点','知识卡','视频'], actions
-        assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--brand').trim()")=='#10634f'
+        # A blank profile follows the dashboard theme. Both the frame and
+        # the active page must use it, even if a parent previously chose green.
+        assert page.evaluate("""() => [document.body, document.querySelector('#root')]
+            .map(node => getComputedStyle(node).getPropertyValue('--brand').trim())""") == ['#3952d1'] * 2
         page.screenshot(path='qa/empty-subjects.png')
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth<=393')

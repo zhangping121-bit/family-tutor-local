@@ -109,6 +109,8 @@ def browser(url):
         click("关闭")
         page.set_viewport_size({"width": 390, "height": 800})
         open_app("课文背诵")
+        recitation = page.get_by_role("dialog", name="课文背诵", exact=True)
+        passage = recitation.get_by_label("课文原文", exact=True)
         # Only a local voice may be selected; never send the passage to an online voice.
         page.evaluate("""() => {
             const synth = window.speechSynthesis
@@ -118,23 +120,23 @@ def browser(url):
             window.SpeechSynthesisUtterance = class { constructor(text){this.text=text} }
             synth.speak = u => { speechTest.push([u.voice===local,u.rate]); u.onend() }
         }""")
-        page.get_by_label("课文原文", exact=True).fill("A B.\nB C.\nC D.")
+        passage.fill("A B.\nB C.\nC D.")
         click("慢速 0.8×")
         assert page.evaluate("speechTest") == [[True, 0.8]] * 3
         click("提示背诵")
         assert page.locator(".reciteHint button").count() > 0
         click("显示提示")
         page.get_by_label("课文类型").select_option("zh")
-        page.get_by_label("课文原文", exact=True).fill("甲乙丙丁。")
+        passage.fill("甲乙丙丁。")
         click("朗读")
         page.get_by_text("暂未找到本机对应语音", exact=False).wait_for()
         click("提示背诵")
         assert "甲" in page.locator(".reciteHint").inner_text()
         click("完全遮住")
-        assert not page.locator("dialog textarea").is_visible()
+        assert passage.count() == 1 and not passage.is_visible()
         assert not page.locator(".reciteHint").inner_text()
         click("核对原文")
-        assert "甲乙丙丁" in page.locator("dialog textarea").input_value()
+        assert passage.is_visible() and passage.input_value() == "甲乙丙丁。"
         assert page.locator(".studyApp").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
         click("背诵录像")
         page.wait_for_function("document.querySelector('dialog video').currentTime > 0.25")

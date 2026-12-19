@@ -230,11 +230,17 @@ function showFiles(video) {
   ui11(
     page,
     `<div class=tools11><h1>${video ? '本机视频' : '自备资料'}</h1><button onclick="openPath13('apps')">应用中心</button></div>
+ ${video?'':`<section class="paper11 own81"><h2>添加学习资料</h2><div class="row">${window.received97?.count()?'<button onclick="received97.open()">收到的原文与附件</button>':''}
+ ${student24.active()||guard29.visitor?'':'<button class="green" onclick="openPacks50(\'mount\')">挂载文件夹</button><button onclick="openPacks50(\'file\')">导入文件</button>'}
+ <button onclick="openPacks50(\'shelf\')">查看已添加的资料</button><button onclick="familyPractice73.launch('recite','add')">拍照或粘贴课文</button>
+ </div>${student24.active()||guard29.visitor?'<p>挂载或导入资料请切换到家长模式。</p>':'<p>可按试卷、资料、字帖、音视频整理。挂载后核对教材和章节，再确认激活。只读原件，换入口可能需要重新授权。</p><div class="drop97"><b>把图片、资料或文件夹拖到这里</b><br>也可按 Ctrl + V 粘贴截图。图片、PDF 和音视频可保存原件，Word、PPT 和纯文本会转到「笔记与资料」核对文字。</div>'}</section>`}
  <section class=paper11><div class=row><select id=mediaSub>${optionsSubjects(vidSubject || activeSubject)}</select>
  <label>添加${video ? '视频' : '文件'} <input type=file multiple id=adding accept="${video ? 'video/*' : '.mp4,.webm,.mp3,.wav,.m4a,.ogg,.png,.jpg,.jpeg,.webp,.txt,.docx,.pdf'}"></label></div>
  <p>文件复制到这台电脑。视频名称包含知识点时，可在对应讲题页打开。请自行备份“我的资料”文件夹。</p><div role=status id=mediaStatus></div></section>
  ${video ? '<div id="tabs36" data-mode="all"></div>' : ''}<div class=row>${video ? '<select aria-label="筛选视频学科" id="videoSubject57">'+optionsSubjects(vidSubject,true)+'</select>' : ''}<input type=search id=mediaQuery placeholder="${video ? '搜课程、学科或笔记' : '按名称或学科搜索'}" value="${H(vidSearch)}"></div><section id=mediaItems></section>`,
   )
+  const familyOnly81=()=>student24.active()||guard29.visitor
+  if(familyOnly81())$('adding').closest('section').hidden=true
   function drawFiles() {
     const result = $('mediaItems'),
       watch = coach29.watch36
@@ -265,7 +271,7 @@ function showFiles(video) {
 
         .map(
           (x) =>
-            `<div class="row sheet"><small>${H(x.subject)}</small><strong class=flex>${H(x.name)}${video ? watch.badge(x.id) : ''}</strong>${B('打开', "playFile('" + x.id + "')")}${B('移除副本', "removeFile('" + x.id + "'," + video + ')', 'flat')}</div>`,
+            `<div class="row sheet"><small>${H(x.subject)}</small><strong class=flex>${H(x.name)}${video ? watch.badge(x.id) : ''}</strong>${B('打开', "playFile('" + x.id + "')")}${familyOnly81()?'':B('移除副本', "removeFile('" + x.id + "'," + video + ')', 'flat')}</div>`,
         )
         .join('') || '<p class=sheet>暂无匹配的资料。请在上方选择自己的文件。</p>'
   }
@@ -277,6 +283,7 @@ function showFiles(video) {
     drawFiles()
   }
   $('adding').onchange = async (e) => {
+    if(familyOnly81())return
     const status = $('mediaStatus'),
       subject = $('mediaSub').value
     try {
@@ -302,6 +309,7 @@ async function addFile(file, subject, category) {
   return api('library', f)
 }
 async function removeFile(id, video) {
+  if(student24.active()||guard29.visitor)return
   if (!confirm('移除应用中的副本？原始文件仍保留。')) return
   await api('library/remove', { id })
   await refreshLocal()
@@ -427,6 +435,7 @@ function openMaterial(k) {
     'own_' + k,
     `<div class=tools11><h1>${title}</h1>${B('应用中心', "openPath13('apps')")}</div><p>${desc}</p>
  ${k === 'formulas' ? B('对照原卷', 'indexKnowledge()') : ''}
+ ${['english','oral','poems','classical','civic'].includes(k)?`<div class="quick73"><button class=green onclick="familyPractice73.launch('${k==='oral'?'oral':'recite'}','add')">${k==='oral'?'添加口语材料':'添加背诵材料'}</button><button onclick="familyPractice73.launch('${k==='oral'?'oral':'recite'}')">我的课文</button><button onclick="familyPractice73.launch('recite','history')">练习记录</button></div>`:''}
  <details class=paper11 ${list.length ? '' : 'open'}><summary>添加自己的材料</summary>
  <form id=textForm><p><input name=title maxlength=80 placeholder="标题或单元名称" required> <label>导入文本 <input type=file accept=".txt,.csv" id=loadText></label></p>
  <textarea name=body rows=7 maxlength=36000 required style="width:100%" placeholder="${dictKeys.includes(k) ? '每行一个单词或句子，释义可用制表符分隔' : '在这里粘贴课文、笔记或习题'}"></textarea>
@@ -544,6 +553,13 @@ function studyText(k, id) {
     $('nextLine').disabled = i === lines.length - 1
     form.reset()
     msg.textContent = ''
+    form.parentElement.querySelector('.entry73,.recite68')?.remove()
+    if(!dictKeys.includes(k)){
+      const panel=window.familyRecite68.mount(form.parentElement,lines.length>1 && x.text.length<=1300?x.text:current(),{
+        practice:k==='oral'?{kind:'oral',origin:'oral',subject:'英语',title:x.title}:undefined,scope:lines.length>1 && x.text.length<=1300?'本篇':'本句',before:()=>window.speechSynthesis?.cancel()
+      })
+      form.after(panel.closest('.entry73')||panel)
+    }
   }
   original.textContent = x.text
   $('readText').onclick = () => sayText(x.text, lang, opt11().speed)
@@ -579,6 +595,8 @@ function studyText(k, id) {
       const diff = compare40(current(),answer)
       msg.innerHTML = diff.parts.join(' · ') + '<br>对照原文　' + diff.result
     }
+    const score=window.familyRecite68.compare(current(),answer)
+    if(!score.error)msg.append('　背诵正确率 '+score.rate+'%')
     const field = id + '_' + i
     put11('my-spelling', field, { last: day11(), due: day11() + (ok ? 3 : 1), ok })
   }
@@ -662,7 +680,7 @@ function climate() {
     `<h1>气候图解</h1><article><p>按 1 至 12 月依次填入数据，数字之间用空格隔开。</p>
   <label>气温 ℃ <input style="width:80%" id=temperatures></label><p><label>降水 mm <input style="width:80%" id=rainfall></label></p>
   <button class=green id=plot>绘制气候图</button><div id=plotArea></div></article>
-  <article class=climateRecall38><h2>气候特征背诵</h2>
+  <article class=climateRecall38><h2>气候特征背诵</h2><div class="quick73"><button class="green" onclick="familyPractice73.launch('recite','add')">添加背诵材料</button><button onclick="familyPractice73.launch()">我的课文</button><button onclick="familyPractice73.launch('recite','history')">背诵记录</button></div>
   <p>每行写一种气候，名称和特征用空格隔开。先看名称，写完再展开核对。</p>
   <textarea id=traits38 rows=3 maxlength=5000 aria-label="气候与特征" placeholder="气候名称 特征"></textarea>
   <div class=row><label>每轮 <select id=size38><option>2</option><option>3</option><option>4</option></select> 种</label>
@@ -718,6 +736,7 @@ function climate() {
       })
       cards.append(el)
     }
+    if(rows.length)window.familyRecite68.mount(cards,rows.slice(offset,offset+batch).map(r=>r[2]).join('。'),{scope:'依次背本组特征'})
   }
   $('recite38').onclick = () => {
     offset = 0
@@ -887,7 +906,6 @@ function reminder23(subject) {
 
 async function showUpdates() {
   const d = await api('updates')
-  homeHub.markRead()
   ui11(
     'updatesPage',
     '<h1>更新日志</h1>' +
@@ -898,11 +916,12 @@ async function showUpdates() {
         )
         .join(''),
   )
+  window.fdTimeline73.mount()
 }
 function progress11() {
   ui11(
     'statusPage13',
-    `<h1>功能与资料清单</h1><p>共 ${areas13.length} 个栏目、${allApps.length} 项学科工具。本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
+    `<h1>功能与资料清单</h1><button type="button" onclick="fdTimeline73.open()">系统思维导图</button><p>共 ${areas13.length} 个栏目、${allApps.length} 项学科工具。本机共有 ${all.length} 份卷子、${all.reduce((a, o) => a + o.items.length, 0)} 道题、${library.length} 个自备文件。</p>
  <p>学习驾驶舱可查看今日计划、错题订正和学习覆盖。成绩管理支持按年级与学科设目标、导入表格和查看进步。数学独立复测可以核对角度和长度单位。导入自备课文或道法笔记后，可逐句核对默写。${workBuddyEdition ? '在应用中心打开 WorkBuddy，按需授权本机技能和 MCP。' : '自动备份状态见「账号与显示」。'}</p>
  ${areas13.map(([title, , , children]) => `<h2>${title}</h2><div class=row>${children.map(([k, t]) => B(t, "openPath13('" + k + "')")).join('')}</div>`).join('')}
  <h2>学科工具 · ${allApps.length} 项</h2>${allApps.map(([k, title, desc]) => `<div class=row>${B(title, "openPath13('" + k + "')")}<span>${desc}</span><small>${records(k).length} 份自备文本</small></div>`).join('')}`,

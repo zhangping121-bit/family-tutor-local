@@ -949,14 +949,11 @@ body:has(#app13) #toast{bottom:22px;left:calc(50% + var(--rail)/2);z-index:120;m
 .hubDialog .hubBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px}
 .hubDialog .hubBody.hubPanel{background:var(--hub-bg)}
 .hubDialog .hubBody.hubPanel .hubHeading:first-child{margin-top:0}
-.hubDialog .hubBody.hubNews{display:grid;padding:0;grid-template-columns:166px minmax(0,1fr);min-height:min(375px,65dvh)}
-.hubDialog .hubDates{padding:14px 10px;background:var(--hub-bg);overflow:auto;border-right:1px solid var(--hub-line)}
-.hubDialog .hubRelease{padding:25px;overflow:auto;font-size:16px;line-height:1.75}
-.hubDialog .hubRelease h3{font-size:21px;margin:7px 0 16px;color:var(--hub-fg);padding-bottom:14px;border-bottom:2px solid var(--hub-accent)}
-.hubDialog .hubRelease ol{padding-left:1.5em;margin:0 0 18px}
-.hubDialog .hubRelease li{margin:0 0 12px;padding-left:4px}
-.hubDialog .hubRelease li::marker{color:var(--hub-accent);font-weight:600}
-.hubDialog .hubRelease small,.hubDialog .hubBody>small{font-size:14px;color:var(--hub-dim)}
+.hubDialog .hubLetter{max-width:38em;margin:auto;line-height:1.9;font-size:16px;overflow-wrap:anywhere}
+.hubDialog .hubLetter h3{margin:6px 0 20px;font-size:clamp(20px,3vw,24px);line-height:1.45;color:var(--hub-fg)}
+.hubDialog .hubLetter p{margin:0 0 14px}
+.hubDialog .hubLetter small,.hubDialog .hubBody>small{font-size:14px;color:var(--hub-dim)}
+.hubDialog .hubBody>select{max-width:100%;margin-bottom:12px}
 .hubDialog .hubBody textarea{padding:12px;width:100%;font:inherit;line-height:1.65;border:1px solid var(--line,#afc6bd);border-radius:9px;resize:vertical;max-height:50dvh}
 .hubDialog .hubMini{text-align:center}
 .hubDialog .hubMini p{font-size:15px;color:var(--hub-dim)}
@@ -975,11 +972,6 @@ button.hubButton svg{width:20px;height:20px;flex:none}
 :is(#app13,.hubDialog,header) button.hubBell,.hubDialog .hubTop button.hubButton{width:40px;padding:0}
 .hubDialog .hubTop button.hubButton{border-color:transparent}
 button.hubUnread::after{content:"";position:absolute;right:5px;top:4px;border:2px solid white;background:#dc492e;border-radius:50%;width:9px;height:9px;box-sizing:content-box}
-:is(#root,.hubDialog) .hubDates button.hubButton{width:100%;margin:0 0 6px;background:transparent;border:0;align-items:flex-start;flex-direction:column;gap:3px;padding:11px 10px 11px 22px;color:var(--hub-dim);text-align:left;white-space:nowrap}
-.hubDialog .hubDates button.hubButton::before{position:absolute;left:8px;top:18px;border-radius:50%;width:7px;height:7px;background:#c1cfc9;content:""}
-:is(#root,.hubDialog) .hubDates button.hubButton[aria-pressed=true]{color:var(--hub-accent);background:#e0f1ea}
-.hubDialog .hubDates button.hubButton[aria-pressed=true]::before{background:var(--hub-accent)}
-.hubDialog .hubDates small{color:inherit;font-size:13px}
 .hubPanel .hubHeading{margin:24px 0 13px;flex-wrap:wrap}
 .hubPanel .hubStatus{flex:1;font-size:14px;color:var(--hub-accent)}
 .hubPanel .hubEmpty{grid-column:1/-1;padding:18px 0;margin:0;color:var(--hub-dim)}
@@ -1010,10 +1002,6 @@ button.hubUnread::after{content:"";position:absolute;right:5px;top:4px;border:2p
 }
 @media(max-width:680px){
   .hubDialog .hubBody{padding:14px}
-  .hubDialog .hubBody.hubNews{display:flex;flex-direction:column}
-  .hubDialog .hubDates{display:flex;gap:8px;padding:10px;flex:none;border:0}
-  :is(#root,.hubDialog) .hubDates button.hubButton{width:auto;margin:0;padding-block:7px}
-  .hubDialog .hubRelease{padding:16px}
   .hubPanel .hubHeading{gap:6px;margin:16px 0 10px}
   .hubPanel .hubHeading .hubStatus:not(:empty){flex-basis:100%;order:3}
   .hubPanel .hubGrid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1719,7 +1707,9 @@ body :is(#nZoom,#zoom) .photoWindow27 img{flex:none;display:block;min-width:0!im
 @media(max-width:500px){body :is(#nZoom,#zoom) .photoBar27 button{font-size:13px;padding:6px}}
 #pupil27,#school27{width:min(580px,94vw);padding:20px;box-sizing:border-box;max-height:90dvh;overflow:auto}
 :is(#pupil27,#school27) :is(header,footer,.schoolHead27),#root #fileCard27{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-:is(#pupil27,#school27) header{margin-bottom:16px}
+:is(#pupil27,#school27)>header{background:transparent;color:var(--title,var(--jt-ink,#1d3230));flex-wrap:nowrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--rule,var(--jt-line,#dce4df))}
+:is(#pupil27,#school27)>header>button[data-close]{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:var(--jt-hit,44px);min-height:var(--jt-hit,44px);padding:0;font-size:1.25rem}
+.box23:is(#pupil27,#school27)>header>h2{margin:0;color:inherit}
 :is(#pupil27,#school27) footer{margin-top:16px}
 :is(#pupil27,#school27) h2{margin:0}
 :is(#pupil27,#school27) small{color:#576960;line-height:1.6}
@@ -3137,6 +3127,135 @@ html[data-jt] body #root #dash25>.mapSummary65{order:-7}
 }
 @media print{#root .mapSummary65 button{display:none}}
 </style>
+<style id="market68">
+/* 家有同桌 · 两个入口共用。仅定义变量，不改变旧版布局。 */
+:root {
+  --jt-brand: #116051;
+  --jt-brand-hover: #0B4D41;
+  --jt-brand-soft: #E1EDE4;
+  --jt-paper: #FAF9F4;
+  --jt-surface: #FFFFFF;
+  --jt-ink: #1D3230;
+  --jt-muted: #526560;
+  --jt-line: #DCE4DF;
+  --jt-control: #71847F;
+  --jt-data: #3952D1;
+  --jt-data-soft: #EBEFFF;
+  --jt-reward: #FFDA65;
+  --jt-reward-ink: #493500;
+  --jt-success: #116051;
+  --jt-warning: #8A4F08;
+  --jt-danger: #B32C28;
+  --jt-focus: #3454D1;
+  --jt-sans: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --jt-serif: "STZhongsong","Songti SC","Noto Serif CJK SC",serif;
+  --jt-math: "Cambria Math","STIX Two Math",serif;
+  --jt-title: 1.875rem;
+  --jt-section: 1.25rem;
+  --jt-body: 1rem;
+  --jt-reading: 1.125rem;
+  --jt-meta: .875rem;
+  --jt-note: .8125rem;
+  --jt-s1: 4px;
+  --jt-s2: 8px;
+  --jt-s3: 12px;
+  --jt-s4: 16px;
+  --jt-s5: 20px;
+  --jt-s6: 24px;
+  --jt-s8: 32px;
+  --jt-s10: 40px;
+  --jt-gutter: 32px;
+  --jt-hit: 44px;
+  --jt-radius: 8px;
+  --jt-panel: 14px;
+  --jt-fast: 120ms;
+  --jt-enter: 200ms;
+  --jt-ease: cubic-bezier(.2,0,0,1);
+}
+@media(max-width:1023px){:root{--jt-gutter:24px;--jt-title:1.625rem}}
+@media(max-width:599px){:root{--jt-gutter:16px;--jt-title:1.5rem;--jt-section:1.125rem}}
+@media(prefers-reduced-motion:reduce){:root{--jt-fast:0ms;--jt-enter:0ms}}
+
+.fd68{font:400 var(--jt-body)/1.6 var(--jt-sans);color:var(--jt-ink);overflow-wrap:anywhere;min-width:0;max-width:100%;text-align:left}
+.fd68 [hidden],.fd68 .status68:empty,.fd68 .answer68:empty{display:none!important}
+.fd68 *{box-sizing:border-box}
+.fd68 .tabs68,.fd68 .actions68,.fd68 .bar68,.fd68 .filter68,.fd68 .version68{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.fd68 .tabs68{position:static;gap:4px;border-bottom:1px solid var(--jt-line);padding:0;margin:0 0 20px;background:transparent;box-shadow:none;width:auto;height:auto}
+.fd68 :is(button,select,input){min-height:44px;height:auto;padding:8px 14px;line-height:1.45;font:inherit;color:var(--jt-ink);background:var(--jt-surface);border:1px solid var(--jt-control);border-radius:var(--jt-radius);box-shadow:none;max-width:100%;min-width:0;white-space:normal}
+.fd68 :is(button,a,select){cursor:pointer}
+.fd68 button{font-weight:600;font-size:.94rem}
+.fd68 button:hover:not(:disabled){background:var(--jt-brand-soft);color:var(--jt-brand)}
+.fd68 button.main68{background:var(--jt-brand);color:white;border-color:var(--jt-brand)}
+.fd68 button.main68:hover:not(:disabled){background:var(--jt-brand-hover);color:white}
+.fd68 .tabs68 button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--jt-muted);padding:10px 16px;min-height:48px}
+.fd68 .tabs68 button[aria-pressed=true]{color:var(--jt-brand);border-color:var(--jt-brand)}
+.fd68 :is(button,a,select,input):focus-visible{outline:3px solid var(--jt-focus);outline-offset:2px}
+.fd68 a{color:var(--jt-brand);font-weight:600;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;padding-right:14px}
+.fd68 .bar68,.fd68 .version68{justify-content:space-between;gap:12px}
+.fd68 .bar68>div,.fd68 .version68 span{min-width:0}
+.fd68 h2,.fd68 h3,.fd68 p,.fd68 small{display:block;color:inherit;margin:0;padding:0;letter-spacing:normal;text-align:left}
+.fd68 h2{font-size:1.25rem;line-height:1.45}
+.fd68 h3{font-size:1.125rem;line-height:1.5}
+.fd68 p{font-size:1rem;line-height:1.6;margin:6px 0;color:var(--jt-muted)}
+.fd68 small,.fd68 .fine68{font-size:.875rem;color:var(--jt-muted);line-height:1.65;font-variant-numeric:tabular-nums}
+.fd68 .status68{margin:0 0 14px;padding:10px 12px;border-left:3px solid var(--jt-brand);background:var(--jt-brand-soft)}
+.fd68 .err68,.fd68 button.danger68{background:white;color:var(--jt-danger);border-color:var(--jt-danger)}
+.fd68 .filter68{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,24%);margin:10px 0 16px;gap:12px}
+.fd68 label{display:block;color:var(--jt-muted);font-size:.9rem;min-width:0}
+.fd68 label :is(select,input){display:block;font-size:1rem;width:100%;margin-top:4px}
+.fd68 .results68{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:0 28px;background:white;border-block:1px solid var(--jt-line);padding:0 16px;margin-bottom:14px}
+.fd68 .item68{display:grid;grid-template-columns:44px minmax(0,1fr);align-content:start;gap:12px;padding:20px 0;margin:0;border:0;border-radius:0;border-bottom:1px solid var(--jt-line);box-shadow:none}
+.fd68 .glyph68{color:var(--jt-brand);background:var(--jt-brand-soft);display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+.fd68 .glyph68 svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.fd68 .item68 .actions68{grid-column:2;align-self:end}
+.fd68 .item68{grid-template-rows:1fr auto}
+.fd68 .item68 h3{margin:4px 0}
+.fd68 .available68{color:var(--jt-data);font-weight:600}
+.fd68 .stage68,.fd68 .blank68{max-width:780px;margin:0 auto;background:var(--jt-surface);padding:clamp(14px,3vw,32px);border-radius:var(--jt-panel);border:1px solid var(--jt-line)}
+.fd68 .stage68 :is(h2,h3),.fd68 .blank68 button,.fd68 .stage68 .actions68{margin:14px 0 8px}
+.fd68 .version68,.fd68 .dev68{padding:12px 0;border-top:1px solid var(--jt-line);margin-top:14px}
+.fd68 .reading68,.fd68 .answer68{font-size:1.125rem;line-height:1.8;color:var(--jt-ink);max-width:42em}
+.fd68 .exercise68 button{min-height:48px}
+.fd68 .opts68{display:grid;gap:10px;margin:16px 0}
+.fd68 .opts68 button{text-align:left;font-size:1.06rem}
+.fd68 .answer68{padding:12px;margin:12px 0;background:var(--jt-brand-soft)}
+dialog.fd68.dialog68{background:white;width:min(480px,100% - 32px);border:0;border-radius:14px;padding:24px;margin:auto}
+.fd68.dialog68::backdrop{background:#132d2d66}
+.fd68.dialog68 .actions68{justify-content:flex-end;margin-top:20px}
+.fd68.dialog68 p{margin:14px 0}
+@media(max-width:600px){
+.fd68 .tabs68{display:grid;grid-template-columns:repeat(2,1fr)}
+.fd68 .tabs68 button{padding:8px;font-size:.95rem}
+.fd68 .filter68{grid-template-columns:minmax(0,1fr) 100px;gap:8px}
+.fd68 label :is(input,select){padding:7px}
+.fd68 .results68{padding:0 10px}
+.fd68 .item68 .actions68{grid-column:1/-1;justify-content:flex-end}
+.fd68 .item68{gap:8px}
+.fd68 h2{font-size:1.125rem}
+.fd68 .bar68 .actions68 button{padding:8px 10px}
+}
+.fd68 .builtins68{margin:0 0 24px;padding:0;border:0;background:transparent}
+.fd68 .builtins68 summary{font-size:1.05rem;font-weight:650;cursor:pointer;padding:10px 0;min-height:44px}
+.fd68 .grid68{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(228px,100%),1fr));gap:10px;margin-top:6px}
+.fd68 .grid68 button{min-height:82px!important;text-align:left!important;display:block!important;padding:12px 16px!important;white-space:normal!important;height:auto!important}
+.fd68 .grid68 small{margin-top:4px;font-weight:400}
+#lesson11 .fd68 .results68{background:none;padding:0;border:0;gap:14px}
+#lesson11 .fd68 .item68{padding:20px 18px!important}
+#lesson11 .fd68 :is(button,select,input){min-height:44px!important;height:auto!important}
+#lesson11 .fd68 .tabs68 button{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;padding:8px 14px!important;color:var(--jt-muted)!important}
+#lesson11 .fd68 .tabs68 button[aria-pressed=true]{background:var(--jt-brand-soft)!important;color:var(--jt-brand)!important;border-bottom-color:var(--jt-brand)!important}
+#lesson11 .fd68 button.main68,dialog.fd68 button.main68{background:var(--jt-brand)!important;color:white!important;border-color:var(--jt-brand)!important}
+#lesson11 .fd68 button.main68:hover,dialog.fd68 button.main68:hover{background:var(--jt-brand-hover)!important}
+#lesson11 .fd68 button.danger68{color:var(--jt-danger)!important}
+#lesson11 .fd68 .opts68 button{white-space:normal!important;text-align:left!important;overflow-wrap:anywhere!important}
+#lesson11 .fd68 .tabs68{scroll-margin-top:170px}
+@media(max-width:600px){
+ #lesson11 .fd68 .item68{padding:16px 12px!important}
+ #lesson11 .fd68 .grid68{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lesson11 .fd68 .grid68 button{padding:10px!important}
+}
+
+</style>
 <body><header id="app13">
 <aside id=rail13>
 <button type=button id=brand13 onclick="openPath13('dashboard')" aria-label="家有同桌首页"><svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M3 10q9 0 13 5v17Q10 27 3 27Z" fill="#d6f5e8"/><path d="M33 10q-9 0-13 5v17q5-5 13-5Z" fill="#6dd9bb"/><circle cx="18" cy="6" r="4" fill="#ffbe69"/></svg><span style="display:grid;text-align:left;line-height:1.25">家有同桌<small style="font-size:11px;font-weight:500">AI 家庭教育辅导系统</small></span></button>
@@ -3151,7 +3270,30 @@ html[data-jt] body #root #dash25>.mapSummary65{order:-7}
 if(location.protocol==='file:'){location.replace('http://127.0.0.1:17933/'+location.hash)}
 setTimeout(()=>{let p=document.getElementById('bootText13');if(p)p.textContent='正在等待 家有同桌 响应。如果长时间没有变化，请双击桌面「家有同桌」后重新加载。'},5000)
 </script><dialog id="zoom"><button onclick="this.parentElement.close()">关闭大图</button><img alt="原题放大"></dialog><div id="toast" role="status" hidden></div>
-<script src="/family-ui.js"></script><script src="/hub.js"></script><script src="/materials.js"></script><script src="/practice-studio.js"></script><script src="/workbench.js"></script><script src="/learning-packs.js"></script><script src="/math7-core.js"></script><script src="/math7.js"></script><script src="/coach60.js"></script><!--jt62:begin-->
+<style>
+.home47,.home47 .form47{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+.home47 .panel47{margin:0;padding:20px;border-radius:12px;min-width:0;background:#fff;border:1px solid var(--jt-border,#dfe7f4)}
+.home47 h1,.home47 h2{margin:0}
+.home47 h2{border-left:4px solid var(--brand);padding-left:10px;margin-bottom:16px}
+.home47 p,.home47 small{line-height:1.7;color:var(--jt-text-secondary,#495e7c)}
+.home47 small{display:block}
+.home47 :is(.top47,.line47){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.home47 .line47{border-top:1px solid var(--jt-border,#dfe7f4);padding:12px 0}
+.home47 .cols47{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.home47 .form47 label{display:grid;min-width:0;gap:6px;font-weight:600}
+.home47 .form47 :is(input,select,textarea){width:100%;font-weight:400}
+.home47 .row>*,.home47 :is(select,textarea,input){max-width:100%;min-width:0;box-sizing:border-box}
+.home47 .week47{display:flex;justify-content:space-around;height:195px;gap:5px;border-bottom:1px solid var(--jt-border,#dfe7f4);padding-bottom:12px}
+.home47 .week47>div{display:flex;flex-flow:column;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;min-width:0}
+.home47 .week47 i{display:block;width:clamp(10px,3vw,32px);border-radius:5px 5px 0 0;background:var(--brand)}
+.home47 .mark47{display:grid;grid-template-columns:minmax(60px,auto) minmax(0,1fr) minmax(70px,auto);align-items:center;gap:10px;margin:18px 0}
+.home47 .mark47 progress{width:100%;accent-color:var(--brand)}
+#examFields47{display:flex;gap:10px;flex-wrap:wrap}
+#examFields47 label{flex:1;min-width:118px}
+#examFields47 :is(input,select){width:100%;box-sizing:border-box;min-width:0}
+@media(max-width:760px){.home47 .cols47{grid-template-columns:minmax(0,1fr)}.home47 .panel47{padding:14px}.home47 .mark47{grid-template-columns:1fr auto}.home47 .mark47>div{grid-column:1/-1;grid-row:2}}
+</style>
+<script src="/family-ui.js"></script><script src="/hub.js"></script><script src="/materials.js"></script><script src="/practice-studio.js"></script><script src="/study-notes.js"></script><script src="/workbench.js"></script><script src="/learning-packs.js"></script><script src="/math7-core.js"></script><script src="/math7.js"></script><script src="/coach60.js"></script><!--jt62:begin-->
 <script>;(function(){
 'use strict'
 if(window.jtStyle62||!document.querySelector('#app13'))return

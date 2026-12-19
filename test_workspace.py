@@ -82,8 +82,22 @@ def check_climate(page):
     assert "2 月" in page.inner_text("#monthText38")
     page.fill("#traits38","类型甲 特征甲\n类型乙 特征乙\n类型丙 特征丙")
     page.click("#recite38")
-    assert page.locator("#cards38 details").count()==2
-    assert not page.locator("#cards38 details p").first.is_visible()
+    cards=page.locator("#cards38 > section > details")
+    assert cards.count()==2
+    assert all(not item.locator("p").is_visible() for item in cards.all())
+    # Both the older inline control and the grouped control must offer one check.
+    recitation = page.locator("#cards38 details.recite68")
+    assert recitation.count() == 1
+    assert recitation.locator("summary").is_visible()
+    if page.evaluate("Boolean(window.familyPractice73)"):
+        group = page.locator("#cards38 > .entry73")
+        assert group.locator("details.recite68").count() == 1
+        assert group.get_by_role("button", name="开始录音背诵", exact=True).is_visible()
+        # The lesson toolbar can host these commands instead of the controls
+        # directly above the folded text check. Both must remain accessible.
+        for name in ("添加背诵材料", "背诵记录"):
+            commands = page.locator("#lesson11").get_by_role("button", name=name, exact=True)
+            assert sum(button.is_visible() for button in commands.all()) == 1
     page.locator("#cards38 input").first.check()
     page.click("#nextGroup38")
     assert "类型丙" in page.inner_text("#cards38")

@@ -75,7 +75,7 @@ def read_rows(lines,paper=False):
 
 
 def excel_table(raw):
-    """First four columns of the first worksheet. Never extract files to disk."""
+    """First six columns of the first worksheet. Never extract files to disk."""
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         def xml(name):
             info = archive.getinfo(name)
@@ -91,9 +91,9 @@ def excel_table(raw):
             strings = [''.join(x.itertext()) for x in xml('xl/sharedStrings.xml').findall('{*}si')]
         result = []
         for row in xml('xl/worksheets/sheet1.xml').iterfind('.//{*}row'):
-            fields = [''] * 4
+            fields = [''] * 6
             for cell in row.findall('{*}c'):
-                m = re.fullmatch(r'([A-D])\d+', cell.get('r',''))
+                m = re.fullmatch(r'([A-F])\d+', cell.get('r',''))
                 if not m:
                     continue
                 col = ord(m[1]) - ord('A')
@@ -108,7 +108,7 @@ def excel_table(raw):
                     raise ValueError('请使用简短的单元格内容')
                 fields[col] = v
             if any(fields):
-                result.append('\t'.join(fields))
+                result.append('\t'.join(fields).rstrip('\t'))
             if len(result) > 1001:
                 raise ValueError('一次最多导入 1000 条')
         return '\n'.join(result)

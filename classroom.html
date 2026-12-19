@@ -190,7 +190,6 @@ $('hub').onclick=shortcuts.openHub
 $('actions').append(shortcuts.bell)
 api('updates').then(data=>{
  $('edition').textContent=data.version
- shortcuts.setReleases(data.releases)
 })
 </script><script src="/extensions.js"></script></html>
 

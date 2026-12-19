@@ -85,6 +85,15 @@ def hub_css():return FileResponse(ROOT/'hub.css',media_type='text/css')
 import learning_packs
 import family47, phone53
 parent53=family47.install(sys.modules[__name__])
+# Extensions must not prevent the offline classroom from starting.
+try:
+ import market68
+ market68.install(sys.modules[__name__])
+ market68_ready=True
+except Exception:
+ import logging
+ logging.exception('FamilyDesk market disabled')
+ market68_ready=False
 learning_packs.install(app,DB.parent,parent53)
 import coach60
 coach60.install(sys.modules[__name__])
@@ -254,6 +263,7 @@ def progress(data:dict,request:Request=None):
       raise HTTPException(400,'请核对编审稿编号。')
      if draft.get('revision')!=merged.get(sid,{}).get('revision',0)+1:
       raise HTTPException(409,'编审稿已更新，请下载当前稿件并重新打开。')
+   learning_text.check_expected(k[len(p):] if p and k.startswith(p) else k,merged,data.get('expected73'))
    family47.merge_progress(merged,changes,date.today().isoformat())
    c.execute('insert or replace into saved values(?,?)',(k,j(merged)))
  return True
@@ -382,6 +392,9 @@ def read_ocr(im):
  return [(float(min(box[:,1])/im.height),float(min(box[:,0])/im.width),s) for box,s in zip(r.boxes,r.txts)]
 import scores_io
 scores_io.register(app,read_ocr,parse_lock)
+
+import learning_text
+learning_text.register(app,read_ocr,parse_lock)
 
 def render(raw,name):
  if raw.startswith(b'%PDF'):

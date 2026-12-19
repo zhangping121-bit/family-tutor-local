@@ -210,7 +210,15 @@ window.StudyApps = (() => {
     })
     button(controls, '完全遮住', () => { reset(); area.hidden = true })
     button(controls, '核对原文', reset)
-    add(content, 'small', '只在点击录像后申请相机和麦克风。最长 3 分钟，录像不会上传。')
+    function prepareScore(){
+      content.querySelector('.recite68')?.remove()
+      const panel=window.familyRecite68.mount(content,()=>area.value,{scope:'本篇',before:stopSpeech})
+      controls.after(panel)
+    }
+    prepareScore()
+    area.addEventListener('input',prepareScore)
+    language.addEventListener('change',prepareScore)
+    add(content, 'small', '背诵录像最长 3 分钟，录像不会上传。')
     const record = button(content, '背诵录像', capture)
     const video = add(content, 'video', '')
     video.playsInline = true

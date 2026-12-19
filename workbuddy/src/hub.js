@@ -1,4 +1,4 @@
-// Offline shortcuts and release notices. Callers supply only the tools available in their edition.
+// Offline shortcuts and parent notices. Callers supply only the tools available in their edition.
 window.StudyHub = (() => {
   const paths = {
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -52,8 +52,18 @@ window.StudyHub = (() => {
     d.addEventListener('close',()=>d.remove(),{once:true})
     return {d,body}
   }
+  // 家长公告由开发者在这里发布，最新一封放在最前面。每封信使用独立且不变的 id。
+  const parentNotices = [{
+    id:'parents-20261219', date:'2026-12-19', title:'今晚，先听孩子讲一道题',
+    paragraphs:[
+      '各位家长好！',
+      '每天群里发来好几条作业，光是找图片、对页码、抄要求，就要花不少时间。做家有同桌，我最想帮大家省下的就是这段时间。',
+      '今晚可以挑一道孩子做错的题，先别急着讲答案。问问他：“你是从哪一步开始拿不准的？”等他讲完，再一起看那一步。',
+      '哪怕只弄懂一道题，也值得肯定。过两天换一道相似的题，让孩子自己试试。'
+    ]
+  }]
   function create(namespace, entries, defaults) {
-    const menuKey = namespace+'.shortcuts', readKey = namespace+'.readRelease'
+    const menuKey = namespace+'.shortcuts', readKey = 'familydesk.readParentNotice'
     const memory = new Map()
     function read(k) {
       if (memory.has(k)) return memory.get(k)
@@ -182,57 +192,43 @@ window.StudyHub = (() => {
       mount(body,()=>d.close())
       d.showModal()
     }
-    const bell=button('更新公告',showNews,'bell')
+    const bell=button('家长公告',showNews,'bell')
     bell.classList.add('hubBell')
-    let releases=[],fullLog
     function refresh(){
-      const current=releases[0]
-      if(!current) return
-      const unread=read(readKey)!==(current.id||current.version)
+      const latest=parentNotices[0]
+      const unread=!!latest&&read(readKey)!==latest.id
       bell.classList.toggle('hubUnread',unread)
-      bell.title=(unread?'有新版本 · ':'更新公告 · ')+current.version
-      bell.setAttribute('aria-label',unread?'更新公告，有新版本':'更新公告')
-    }
-    function markRead(){
-      if(releases.length)save(readKey,releases[0].id||releases[0].version)
-      refresh()
-    }
-    function setReleases(items,all){
-      releases=items;fullLog=all
-      refresh()
+      bell.title=unread?'家长公告，有新消息':'家长公告'
+      bell.setAttribute('aria-label',bell.title)
     }
     window.addEventListener('storage',e=>{
       if(e.key===readKey||e.key===null)refresh()
       if(e.key===menuKey||e.key===null)document.querySelectorAll('.hubPanel').forEach(p=>p.dispatchEvent(new Event('hubSync')))
     })
     function showNews(){
-      const {d,body}=dialog('更新公告')
-      body.classList.add('hubNews')
-      const nav=el('div','hubDates'), page=el('div','hubRelease')
-      nav.setAttribute('role','group');nav.setAttribute('aria-label','按日期查看版本')
-      if(!releases.length){
-        body.append(el('p','','暂时无法读取更新记录，请刷新页面重试。'))
-        d.showModal();return
+      const {d,body}=dialog('家长公告')
+      const page=el('article','hubLetter')
+      function show(item){
+        page.replaceChildren(el('small','',item.date+'　·　家有同桌开发者'),el('h3','',item.title),
+          ...item.paragraphs.map(p=>el('p','',p)))
+        body.scrollTop=0
       }
-      const buttons=[]
-      function choose(i){
-        const item=releases[i]
-        buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)))
-        const list=el('ol')
-        item.changes.forEach(change=>list.append(el('li','',change)))
-        page.replaceChildren(el('small','',item.date+'  ·  '+item.version),el('h3','',item.title),list)
-        if(fullLog)page.append(button('查看完整日志',()=>{d.close();fullLog()}))
-        page.scrollTop=0
+      if(parentNotices.length>1){
+        const list=el('select')
+        list.setAttribute('aria-label','选择家长公告')
+        parentNotices.forEach(item=>list.append(el('option','',item.date+'　'+item.title)))
+        list.onchange=()=>show(parentNotices[list.selectedIndex])
+        body.append(list)
       }
-      releases.forEach((item,i)=>{
-        const b=button(item.date+' '+item.version,()=>choose(i))
-        b.replaceChildren(el('strong','',item.date),el('small','',item.version))
-        nav.append(b);buttons.push(b)
-      })
-      body.append(nav,page)
-      choose(0);d.showModal();markRead()
+      body.append(page)
+      if(parentNotices.length)show(parentNotices[0])
+      else page.textContent='暂时没有家长公告。'
+      d.showModal()
+      if(parentNotices.length)save(readKey,parentNotices[0].id)
+      refresh()
     }
-    return {mount,openHub,bell,showNews,setReleases,markRead}
+    refresh()
+    return {mount,openHub,bell,showNews}
   }
   return {create, dialog}
 })()

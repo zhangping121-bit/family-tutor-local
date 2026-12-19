@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家有同桌 · 系统思维导图</title>
+<style>
+/* 家有同桌 · 两个入口共用。仅定义变量，不改变旧版布局。 */
+:root {
+  --jt-brand: #116051;
+  --jt-brand-hover: #0B4D41;
+  --jt-brand-soft: #E1EDE4;
+  --jt-paper: #FAF9F4;
+  --jt-surface: #FFFFFF;
+  --jt-ink: #1D3230;
+  --jt-muted: #526560;
+  --jt-line: #DCE4DF;
+  --jt-control: #71847F;
+  --jt-data: #3952D1;
+  --jt-data-soft: #EBEFFF;
+  --jt-reward: #FFDA65;
+  --jt-reward-ink: #493500;
+  --jt-success: #116051;
+  --jt-warning: #8A4F08;
+  --jt-danger: #B32C28;
+  --jt-focus: #3454D1;
+  --jt-sans: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --jt-serif: "STZhongsong","Songti SC","Noto Serif CJK SC",serif;
+  --jt-math: "Cambria Math","STIX Two Math",serif;
+  --jt-title: 1.875rem;
+  --jt-section: 1.25rem;
+  --jt-body: 1rem;
+  --jt-reading: 1.125rem;
+  --jt-meta: .875rem;
+  --jt-note: .8125rem;
+  --jt-s1: 4px;
+  --jt-s2: 8px;
+  --jt-s3: 12px;
+  --jt-s4: 16px;
+  --jt-s5: 20px;
+  --jt-s6: 24px;
+  --jt-s8: 32px;
+  --jt-s10: 40px;
+  --jt-gutter: 32px;
+  --jt-hit: 44px;
+  --jt-radius: 8px;
+  --jt-panel: 14px;
+  --jt-fast: 120ms;
+  --jt-enter: 200ms;
+  --jt-ease: cubic-bezier(.2,0,0,1);
+}
+@media(max-width:1023px){:root{--jt-gutter:24px;--jt-title:1.625rem}}
+@media(max-width:599px){:root{--jt-gutter:16px;--jt-title:1.5rem;--jt-section:1.125rem}}
+@media(prefers-reduced-motion:reduce){:root{--jt-fast:0ms;--jt-enter:0ms}}
+
+*{box-sizing:border-box}
+body{margin:0;color:var(--jt-ink);font:var(--jt-body)/1.6 var(--jt-sans);background:var(--jt-paper)}
+main{max-width:calc(1280px + var(--jt-gutter) * 2);margin:auto;padding:var(--jt-s5) var(--jt-gutter)}
+h1,h2,p{margin:0}
+header,nav,.row,summary,.small{display:flex;align-items:center;gap:var(--jt-s4);flex-wrap:wrap}
+header{justify-content:space-between}
+h1{font-size:var(--jt-title);line-height:1.35;letter-spacing:.03em}
+label{display:flex;align-items:center;gap:var(--jt-s2);font-weight:600;max-width:100%}
+button,input{min-height:var(--jt-hit);font:inherit;border:1px solid var(--jt-control);border-radius:var(--jt-radius);background:var(--jt-surface);color:inherit;padding:6px 14px}
+button,summary{cursor:pointer}
+button{font-weight:600}
+input{min-width:0;width:16rem;max-width:100%;font-weight:400}
+input::placeholder,small,.muted,.small{color:var(--jt-muted)}
+:focus-visible{outline:3px solid var(--jt-focus);outline-offset:2px}
+nav{margin:16px 0 12px;gap:8px;border-bottom:1px solid var(--jt-line);align-items:baseline}
+nav button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none;padding:8px 12px}
+nav button[aria-pressed=true]{border-color:var(--jt-brand);color:var(--jt-brand);font-weight:700}
+#notice{margin-left:auto;color:var(--jt-muted);font-size:.9rem}
+.row{gap:12px;max-width:100%}
+.row label{flex:1;min-width:0;white-space:nowrap}
+[hidden]{display:none!important}
+.map,.list,#results{background:var(--jt-surface);border:1px solid var(--jt-line);border-radius:14px}
+.map{position:relative}
+svg{display:block;height:auto;width:100%}
+.map button{position:absolute;padding:0;border:0;border-radius:4px;background:transparent;min-height:0}
+.map button:hover,.map button:focus-visible{box-shadow:inset 0 0 0 2px var(--jt-brand);background:color-mix(in srgb,var(--jt-brand) 5%,transparent)}
+.list{display:none}
+details+details,#results button+button{border-top:1px solid var(--jt-line)}
+summary{list-style:none;padding:16px;min-height:48px;gap:8px;font-size:1.125rem;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary:before{content:attr(data-n);font-weight:600;font-size:.875rem;color:var(--jt-brand);font-variant-numeric:tabular-nums}
+summary:after{content:'＋';margin-left:auto;color:var(--jt-brand)}
+details[open] summary:after{content:'−'}
+details[open] summary{background:var(--jt-brand-soft)}
+summary small{font-size:.875rem;font-weight:400}
+.list button,#results button{text-align:left;display:grid;grid-template-columns:minmax(8em,auto) 1fr auto;align-items:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:0;padding:12px 16px}
+.list button+button{border-top:1px solid var(--jt-line)}
+.list button:after,#results button:after{content:'›';font-size:20px;color:var(--jt-brand)}
+.list button:hover,#results button:hover,nav button:hover{background:var(--jt-brand-soft)}
+button small{font-size:var(--jt-meta);font-weight:400}
+#results p{padding:20px}
+.small{font-size:var(--jt-meta);margin:12px 0;justify-content:space-between}
+dialog{width:min(480px,calc(100% - 32px));padding:24px;border:0;border-radius:14px;background:var(--jt-surface);color:var(--jt-ink);margin:auto}
+dialog::backdrop{background:color-mix(in srgb,var(--jt-ink) 45%,transparent)}
+dialog h2{font-size:var(--jt-section);margin:8px 0 12px}
+dialog p{font-size:var(--jt-reading);line-height:1.8}
+dialog small{font-weight:600;color:var(--jt-brand);font-size:var(--jt-meta)}
+dialog form{text-align:right;margin-top:20px}
+dialog button{background:var(--jt-brand);color:var(--jt-surface);border:none;min-width:100px}
+@media screen and (max-width:72rem), screen and (pointer:coarse){
+ .map{display:none}.list{display:block;overflow:hidden}
+}
+@media screen and (max-width:44rem){
+ .row{width:100%}label input{flex:1}.row button{padding:6px 9px}
+ nav #notice{margin:0 0 8px 0;width:100%}
+ .list button,#results button{grid-template-columns:minmax(0,1fr) auto;gap:0}
+ .list button:after,#results button:after{grid-area:1/2/3/3}
+ summary{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px}
+ summary small{grid-column:2}
+ summary:after{grid-area:1/3/3/4}
+}
+@page{size:A3 landscape;margin:8mm}
+@media print{
+ body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ main{padding:0;max-width:none}
+ header,nav,dialog,.list,#results,.small,.map button{display:none!important}
+ main>section.sheet[hidden],section.sheet{display:block!important}
+ .sheet+.sheet{break-before:page}
+ .map{display:block;border:0}
+}
+</style>
+</head><body>
+<main>
+<header>
+<h1>系统思维导图</h1>
+<div class="row"><label for="query">查找<input id="query" type="search" placeholder="试试「背诵」「手机」"></label><button id="print">打印两页</button></div>
+</header>
+<nav aria-label="思维导图"><button id="features" aria-pressed="true">功能导航</button><button id="system" aria-pressed="false">系统架构</button><span id="notice" role="status"></span></nav>
+<section id="results" aria-label="两张图中的搜索结果" hidden></section>
+<footer class="small"><span>家有同桌 FamilyDesk　·　2026.12.18</span><span>含本地测试中的功能。教材和资源按需准备，W 版专家需要另行授权。</span></footer>
+</main>
+<dialog aria-labelledby="detail"><small></small><h2 id="detail"></h2><p></p><form method="dialog"><button autofocus>返回导图</button></form></dialog>
+<script>
+'use strict'
+const maps = [
+ {
+  "name": "功能导航",
+  "summary": "七个主栏目和常用的跨栏目操作",
+  "sections": [
+   {
+    "group": "全局看板",
+    "sub": "今天先做什么",
+    "leaves": [
+     [
+      "学习概览",
+      "看计划和进度",
+      "看学习驾驶舱、近期练习趋势和学科分布，接着上次的题往下讲。"
+     ],
+     [
+      "今日学习",
+      "练习与到期复测",
+      "先独立尝试，再按需要查看提示。到期的内容可以回到原题复测。"
+     ],
+     [
+      "学习待办",
+      "按知识点安排",
+      "在「全局看板 → 学习待办 → 按知识点安排」填写主题和日期。挑选笔记、课文、试卷、原题、视频、英文歌或单词，排好顺序，点「加入学习待办」。打开一项，练完点「返回陪学清单」再打勾。每份最多 12 项。日历与任务看板可查看进度。"
+     ],
+     [
+      "学习链接",
+      "收藏常用课程",
+      "按类别整理常用课程和网站，方便下次打开。"
+     ]
+    ]
+   },
+   {
+    "group": "试卷与试题",
+    "sub": "从一道题开始",
+    "leaves": [
+     [
+      "导入试卷",
+      "照片、PDF、Word",
+      "导入整卷和配套答案，检查学科、年级、分题和图片范围。"
+     ],
+     [
+      "导入试题",
+      "粘贴或拍照",
+      "一道或多道题都能录。先核对识别的题干、题号和答案，再备课。"
+     ],
+     [
+      "我的试卷",
+      "回看原题和答案",
+      "选择试卷，按题号或知识点查找。题目旁点「关联学习」，就能把这道原题和笔记、视频等内容放进一份陪学清单。"
+     ],
+     [
+      "进入讲题",
+      "提问、提示、变式",
+      "先听孩子讲思路，再逐步提示。讲完换一道题，看看能否独立完成。"
+     ]
+    ]
+   },
+   {
+    "group": "错题复习",
+    "sub": "找出卡在哪一步",
+    "leaves": [
+     [
+      "错题本",
+      "错因与独立复练",
+      "收录错题时记下错因。展开「薄弱点诊断」可按学科、年级和考点找待复练题，回到原题或换一道变式。"
+     ],
+     [
+      "知识地图",
+      "按考点找题",
+      "按学科和考点回看练习情况。应用中心的数学知识地图还可返回对应原题。"
+     ],
+     [
+      "记忆训练",
+      "备课与复习计划",
+      "按错因和可用时间选题，安排到期复习。需要时可以打印练习单。"
+     ],
+     [
+      "练习包编审",
+      "初测、专练、复测",
+      "家长从错题本的「更多」进入。记录错因，独立编题，逐题审校，核对来源、授权范围和脱敏情况后再导出。"
+     ]
+    ]
+   },
+   {
+    "group": "学科资料",
+    "sub": "从教材找到练习",
+    "leaves": [
+     [
+      "教材库",
+      "年级、版本与册次",
+      "按学科选择对应教材，目录不符时可更换版本。完整教材和配套资料需自行准备。"
+     ],
+     [
+      "笔记与资料",
+      "课件生成讲义",
+      "导入课件或写笔记，勾选后生成提纲、易错提醒和自测题，可导出 Word、Markdown 或打印。打开笔记点「安排复习」可加入陪学清单，也可以直接选「用来背诵」或「练口语」。"
+     ],
+     [
+      "考点动画",
+      "互动图解与试题",
+      "拖动图形、调整参数，再查关联题目。也可以从「试题讲解」按题查找。"
+     ],
+     [
+      "学习资源中心",
+      "资源包与挂载",
+      "下载、更新、卸载或离线导入资源包。挂载文件夹后，核对学科、教材和章节，确认激活。"
+     ]
+    ]
+   },
+   {
+    "group": "成绩与成长",
+    "sub": "看见每次进步",
+    "leaves": [
+     [
+      "成绩管理",
+      "目标与得分趋势",
+      "手动录入、导入表格，或从试卷和学校截图识别。核对后记录，按同学科得分率比较。"
+     ],
+     [
+      "考试中心",
+      "考前冲刺与复盘",
+      "按周测、月考、期中或期末查看场次。考前按日期和范围倒排复习，考后回顾各科表现。"
+     ],
+     [
+      "学情报告",
+      "家庭周报与海报",
+      "结合学习记录、复练情况和成绩回看一周。选择时间范围，还能生成「盘点来时路」长图。"
+     ],
+     [
+      "成长记录",
+      "喜报、勋章与心愿",
+      "同科进步、满分或达成目标可触发喜报。回看独立答对、订正和复述的过程，记录约好的心愿。"
+     ]
+    ]
+   },
+   {
+    "group": "应用中心",
+    "sub": "随手打开学习工具",
+    "leaves": [
+     [
+      "启发辅导",
+      "从问题回到思路",
+      "从一题或一个知识点开始提问。数学知识地图可以帮助定位相关考点。"
+     ],
+     [
+      "背诵与口语",
+      "添加材料与记录",
+      "到「应用中心 → 背诵与口语 → 添加材料」选背诵或口语跟读。拍照、上传图片或文档、粘贴原文，核对后点「保存并练习」。选「加入今日待办」练当前段，或点「关联学习资料」将课文加入陪学清单。结果可在「练习记录」和「成绩与成长 → 学习记录」回看。"
+     ],
+     [
+      "口述创作",
+      "日记与视频文案",
+      "「我的一天」每次可口述三分钟。保存后清空正文，同一天可以再写一篇。从日记本打开旧文修改。「口述写文案」按 15 秒、30 秒或 60 秒整理分镜、画面和口播。"
+     ],
+     [
+      "应用市场",
+      "开发者与技能库",
+      "在「应用中心」查看官方应用、我的应用、公开市场和开发者。开发者可套用词卡、多页课程模板，校验并预览，下载 JSON 留底后再决定是否投稿。另可打开技能库，或在 W 版授权专家。"
+     ]
+    ]
+   },
+   {
+    "group": "系统设置",
+    "sub": "管理全家的使用方式",
+    "leaves": [
+     [
+      "账号与显示",
+      "家庭档案与偏好",
+      "用昵称建档，设置年级、学期和目标。多个孩子分别记录错题、成绩与学习进度。"
+     ],
+     [
+      "模型与连接",
+      "AI 连接与自检",
+      "按需配置本机模型或腾讯 IMA，用环境自检确认服务状态，授权前核对资料范围。部分版本的入口叫「模型与知识库」和「AI 助手授权」。"
+     ],
+     [
+      "讲题与复习",
+      "学习记忆",
+      "按学科记录孩子易错的地方和喜欢的讲法，辅导时回看对应提醒。"
+     ],
+     [
+      "功能清单",
+      "日志与客户端设置",
+      "从「系统设置 → 功能清单」或「更新日志」打开系统思维导图。桌面版另有「系统设置 → 客户端设置」，可在「服务与设备」分组找到。浏览器里没有桌面窗口选项。"
+     ]
+    ]
+   },
+   {
+    "group": "语音与手机",
+    "sub": "跨栏目操作",
+    "leaves": [
+     [
+      "语音唤醒",
+      "你好，同桌",
+      "点顶部麦克风开启语音唤醒。说「你好，同桌」，听到「在呢」后说「打开背诵练习」或「打开口语练习」。也可以点歌或朗诵本机已有的文章。没听清时，请看提示再唤醒一次。"
+     ],
+     [
+      "小米遥控器",
+      "硬件接入",
+      "蓝牙配对后，打开「系统设置 → 硬件接入 → 小米遥控器」，点「设置遥控器」。启用后按住语音键说话，电脑麦克风收音，松开识别。也可用 F5 试按。输入框内先核对文字，其他地方可以说打开栏目的口令。"
+     ],
+     [
+      "手机联动",
+      "同一网络扫码练习",
+      "家长从学习资源中心选孩子和练习包，扫码连接。进度回到电脑，完成标记和独立答对分开记录。"
+     ],
+     [
+      "拍照传回",
+      "电脑端核对再导入",
+      "手机拍题或选照片，电脑端预览，再加入试题或试卷。W 版还可以转入拍题批改。"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "系统架构",
+  "summary": "家庭学习资料如何流转",
+  "sections": [
+   {
+    "group": "使用入口",
+    "sub": "同一家庭的不同设备",
+    "leaves": [
+     [
+      "本地版",
+      "独立学习",
+      "在本机打开试卷、讲题和复习，基础练习不依赖 WorkBuddy。"
+     ],
+     [
+      "WorkBuddy",
+      "授权后使用专家",
+      "W 版保留家庭学习功能。相同 Windows 用户在配对后可共用学习库，原有独立库保留原位置。"
+     ],
+     [
+      "手机浏览器",
+      "限时扫码连接",
+      "电脑端主动开启，限同一可信家庭网络。结束配对后旧连接失效。"
+     ],
+     [
+      "Docker",
+      "单独部署",
+      "使用家庭密码和独立数据卷。容器中的资料和 Windows 家庭学习库需要分别管理。"
+     ]
+    ]
+   },
+   {
+    "group": "家庭身份",
+    "sub": "当前在陪谁学习",
+    "leaves": [
+     [
+      "孩子档案",
+      "昵称与学段",
+      "年级可从一年级选到高三。可选择的年级和已提供的教材内容分开管理。"
+     ],
+     [
+      "教材偏好",
+      "版本和学期",
+      "按孩子选择学科和教材，导入试卷时核对年级和学期。"
+     ],
+     [
+      "使用模式",
+      "家长和学生",
+      "家长和学生按模式使用各自的入口。陪学清单按孩子和模式分别保存，切回创建时的孩子与模式可继续。管理、授权和公开练习包编审由家长操作。"
+     ],
+     [
+      "保存选择",
+      "留档或临时使用",
+      "适用页面可选择仅本次使用。已有档案、原卷和成绩仍按各自的保存规则管理。"
+     ]
+    ]
+   },
+   {
+    "group": "输入与识别",
+    "sub": "先核对再使用",
+    "leaves": [
+     [
+      "文档与截图",
+      "试题、成绩和课文",
+      "添加背诵或口语材料时，可上传 PDF、DOCX、TXT、Markdown，或粘贴文字、截图。图片和扫描页要用本机文字识别组件。请对照原件检查数字、标点和分段。"
+     ],
+     [
+      "唤醒与听写",
+      "本机语音处理",
+      "唤醒词在本机识别。听到「在呢」后说要打开的栏目。未命中快捷口令时可借助本机听写。按键听写和持续唤醒可以分别启用。"
+     ],
+     [
+      "笔记与课件",
+      "提取可读文字",
+      "笔记、课件和批注按孩子与模式显示，生成讲义时保留出处。"
+     ],
+     [
+      "照片收件",
+      "手机传到电脑",
+      "家长先预览照片，再接收或丢弃，未经确认的照片不直接成为试题。"
+     ]
+    ]
+   },
+   {
+    "group": "辅导服务",
+    "sub": "把资料用在一道题上",
+    "leaves": [
+     [
+      "本机备课",
+      "原题与分步引导",
+      "围绕核对过的题干和答案准备提问、提示和变式练习，家长可以检查讲解。"
+     ],
+     [
+      "学科工具",
+      "听歌与分句跟读",
+      "在「听英文歌」添加自己有权使用的音频和歌词。公开源码没有预装音乐和离线示范。本机另配的「听歌学英语」可分开听真人演唱和分句跟读，配对的 W 版也可使用。"
+     ],
+     [
+      "外部知识库",
+      "按需连接 IMA",
+      "开启前确认向外部服务发送的关键词和资料范围，敏感内容先脱敏。"
+     ],
+     [
+      "W 版专家",
+      "批改与组卷",
+      "通过家长授权的连接协助拍题批改、整卷核对、练习组卷和生成家长报告。"
+     ]
+    ]
+   },
+   {
+    "group": "资源管理",
+    "sub": "资料和进度分开",
+    "leaves": [
+     [
+      "本机文件",
+      "试卷、图片和音频",
+      "自备资料和家庭学习库分开保存，换机时记得备份音频、歌词和原卷等自备文件。"
+     ],
+     [
+      "学习资源包",
+      "在线更新与离线导入",
+      "资源按包和版本管理。卸载包后，同版本重新安装可接续原进度。"
+     ],
+     [
+      "只读挂载",
+      "核对后激活",
+      "原件留在选定文件夹，系统登记目录和匹配结果。换机后需要重新授权。"
+     ],
+     [
+      "应用市场",
+      "检查和回退",
+      "按需安装内容，核对来源与版本。连接同一个家庭库时可共用安装结果。"
+     ]
+    ]
+   },
+   {
+    "group": "学习记录",
+    "sub": "按孩子保存",
+    "leaves": [
+     [
+      "家庭学习库",
+      "本机 SQLite",
+      "配对的两个入口读取同一份家庭档案、试卷记录、错题和成绩。"
+     ],
+     [
+      "作答记录",
+      "独立或有提示",
+      "区分独立答对和使用提示。陪学清单逐项打勾记录完成进度，不计入独立答对。背诵与口语按孩子和模式保存练习结果。选择「仅本次使用」后，练习不会写入家庭档案。"
+     ],
+     [
+      "离线补存",
+      "恢复连接后重试",
+      "待补存作答按所属档案检查。切换孩子后，不把旧记录写入新档案。"
+     ],
+     [
+      "并发校验",
+      "保留最新修改",
+      "多窗口修改或删除成绩时校验版本。失效的旧窗口不能覆盖新成绩或把已删记录写回来。"
+     ]
+    ]
+   },
+   {
+    "group": "反馈与复习",
+    "sub": "从记录回到下一次练习",
+    "leaves": [
+     [
+      "错因归类",
+      "安排针对练习",
+      "从同类错因整理概念题、易错点题和迁移题，避免把原卷直接用于公开发布。"
+     ],
+     [
+      "独立复测",
+      "复习安排",
+      "按复习计划回到原题或换情境再试，保留提示情况和结果。"
+     ],
+     [
+      "考试分析",
+      "同科得分率",
+      "按年级、学科和时间比较成绩，核对进步幅度和目标差距。"
+     ],
+     [
+      "成长激励",
+      "记录与周报",
+      "满足条件后生成喜报，结合勋章和周报回看孩子做得到的事。"
+     ]
+    ]
+   },
+   {
+    "group": "备份与迁移",
+    "sub": "换电脑时带走什么",
+    "leaves": [
+     [
+      "数据库备份",
+      "学习档案和记录",
+      "保存家庭数据库，核对备份日期和所在目录。只备份数据库不包含所有附件。"
+     ],
+     [
+      "资料原件",
+      "学习资源与附件",
+      "另存个人资料和资源文件。挂载目录清单不等于目录中的原件。"
+     ],
+     [
+      "换机助手",
+      "独立版迁移",
+      "在旧设备生成迁移包，在新设备校验并恢复至新库。迁移包未加密，请妥善保管。"
+     ],
+     [
+      "恢复检查",
+      "核对和回退",
+      "核对孩子档案、试卷、错题、成绩和附件。确认恢复完整前保留旧库。"
+     ]
+    ]
+   }
+  ]
+ }
+]
+const $ = s => document.querySelector(s)
+const css=getComputedStyle(document.documentElement)
+const [ink,muted,green,blue,line,paper,surface,gold]=['ink','muted','brand','data','line','paper','surface','reward'].map(k=>css.getPropertyValue('--jt-'+k).trim())
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const names=[$('#features'),$('#system')]
+const field=$('#query'),notice=$('#notice'),dialog=$('dialog'),results=$('#results')
+const sheets=[],index=[]
+let active=0
+function label(x,y,s,size=23,weight=400,color=ink,anchor='start'){
+ return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(s)}</text>`
+}
+function openDetail(item){
+ const [topic,sub,text]=item.leaf
+ $('dialog small').textContent=item.map+'　›　'+item.group
+ $('#detail').textContent=topic+' · '+sub
+ $('dialog p').textContent=text
+ dialog.showModal()
+}
+function entry(item,inSearch=false){
+ const b=document.createElement('button')
+ const note=document.createElement('small')
+ b.append(document.createTextNode(item.leaf[0]),note)
+ note.textContent=(inSearch?item.map+' / '+item.group+'　·　':'')+item.leaf[1]
+ b.onclick=()=>openDetail(item)
+ return b
+}
+function makeMap(m,pos){
+ const page=document.createElement('section')
+ page.className='sheet'
+ page.setAttribute('aria-label',m.name)
+ page.hidden=!!pos
+ const tree=document.createElement('div'),list=document.createElement('div')
+ tree.className='map';list.className='list'
+ page.append(tree,list)
+ $('.small').before(page)
+ sheets.push(page)
+ const parts=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" width="1600" height="1080" role="img" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+ <title>家有同桌 · ${m.name}</title><desc>${m.summary}</desc>
+ <rect width="1600" height="1080" fill="${surface}"/>
+ <path d="M34 77H1566M34 1022H1566" stroke="${line}" stroke-width="2"/>`,
+ label(36,51,'0'+(pos+1)+'   /   02',21,600,green),label(162,53,m.name,30,700),
+ label(1564,51,m.summary,22,400,muted,'end'),
+ label(36,1060,'家有同桌   FamilyDesk      /      2026.12.18',20,600,green),
+ label(1564,1060,'含本地测试功能，内容以安装版本和已配置的资源为准。',20,400,muted,'end')]
+ m.sections.forEach(({group,sub,leaves},i)=>{
+  const x=i<4?550:1050,sgn=i<4?-1:1,cy=192+(i%4)*238
+  const color=i<4?green:blue
+  const number='0'+(i+1)
+  const lineY=cy+14
+  const start=800+sgn*86,inner=x-sgn*88
+  parts.push(`<path d="M${start} 549 C${start+sgn*44} 549 ${inner-sgn*55} ${lineY} ${inner} ${lineY} H${x+sgn*92}" fill="none" stroke="${color}" stroke-width="4" stroke-opacity=".75" stroke-linecap="round"/>`,
+  label(x,cy-38,number,19,600,color,'middle'), label(x,cy,group,28,700,color,'middle'),
+  label(x,cy+48,sub,19,400,muted,'middle'))
+  const d=document.createElement('details')
+  d.open=i===0
+  const summary=document.createElement('summary')
+  summary.dataset.n=number;summary.textContent=group
+  const prompt=document.createElement('small');prompt.textContent=sub
+  summary.append(prompt);d.append(summary);list.append(d)
+  leaves.forEach((leaf,j)=>{
+   const y=cy+(j-1.5)*56,xx=i<4?408:1192,point=x+sgn*92,mid=xx-sgn*34
+   const lx=i<4?36:1212
+   parts.push(`<path d="M${point} ${lineY} C${mid} ${lineY} ${mid} ${y} ${xx} ${y}" fill="none" stroke="${color}" stroke-opacity=".58" stroke-width="2.3"/>
+   <circle cx="${xx}" cy="${y}" r="5" fill="${color}"/>`,
+   label(lx,y+8,leaf[0],22,600),label(i<4?389:1564,y+8,leaf[1],20,400,muted,'end'))
+   if(j<3)parts.push(`<path d="M${lx} ${y+28}h353" stroke="${line}"/>`)
+   const item={leaf,group,map:m.name,body:[m.name,group,sub,...leaf].join(' ').toLowerCase()}
+   index.push(item)
+   d.append(entry(item))
+   const area=document.createElement('button')
+   area.setAttribute('aria-label',group+' · '+leaf[0]+' · '+leaf[1])
+   area.onclick=()=>openDetail(item)
+   area.style.cssText=`left:${(lx-8)/16}%;top:${(y-27)/10.8}%;width:23%;height:5%`
+   tree.append(area)
+  })
+ })
+ parts.push(`<rect x="703" y="456" width="194" height="186" rx="24" fill="${ink}"/>
+ <g transform="translate(800 510)"><path d="M-35-11Q-16-10-4 0V28Q-18 17-35 17Z" fill="${surface}"/><path d="M35-11Q16-10 4 0V28Q18 17 35 17Z" fill="${surface}"/><circle cy="-13" r="9" fill="${gold}"/></g>`,
+ label(800,586,'家有同桌',34,700,surface,'middle'),label(800,617,'FamilyDesk',21,500,surface,'middle'),'</svg>')
+ tree.insertAdjacentHTML('afterbegin',parts.join('\n'))
+}
+maps.forEach(makeMap)
+function apply(){
+ const words=field.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+ results.hidden=!words.length
+ results.replaceChildren()
+ sheets.forEach((sheet,i)=>{sheet.hidden=i!==active||!!words.length;names[i].setAttribute('aria-pressed',String(i===active&&!words.length))})
+ if(!words.length){notice.textContent='选择一项，查看使用方法';return}
+ const matched=index.filter(item=>words.every(w=>item.body.includes(w)))
+ notice.textContent='两张图中找到 '+matched.length+' 项'
+ if(!matched.length){
+  const p=document.createElement('p')
+  p.textContent='没有找到。可以试试「听歌」「学习记录」或「备份」。'
+  results.append(p)
+ }
+ for(const item of matched)results.append(entry(item,true))
+}
+names.forEach((b,i)=>b.onclick=()=>{active=i;field.value='';apply()})
+$('#print').onclick=()=>window.print()
+field.oninput=apply
+field.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();results.querySelector('button')?.click()}
+})
+apply()
+</script>
+</body></html>
